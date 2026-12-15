@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 Vánoční Bot v6.1</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  h1 { margin: 0; font-size: 20px; color: #38bdf8; }
+  .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .b-GROWTH { background: #064e3b; color: #6ee7b7; }
+  .b-RESERVE_BUILD { background: #713f12; color: #fef08a; }
+  .b-ENDGAME { background: #7f1d1d; color: #fca5a5; }
+  .b-GOLDEN_HOLD { background: #78350f; color: #fde68a; }
+  .b-NIGHT { background: #1e1b4b; color: #c7d2fe; }
+  .b-ERROR, .b-BANNED { background: #991b1b; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
+  .box { background: #0b1220; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; }
+  .lbl { color: #94a3b8; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: .04em; }
+  .val { font-size: 21px; font-weight: 800; margin-top: 4px; }
+  .sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+  .bar { height: 14px; background: #1e293b; border-radius: 7px; overflow: hidden; margin: 8px 0; }
+  .fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width .4s; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #1e293b; }
+  th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+  tr.best { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; font-weight: 600; }
+  .logs { font-family: ui-monospace, monospace; font-size: 12px; background: #070b13; padding: 12px; border-radius: 8px; line-height: 1.55; color: #cbd5e1; max-height: 280px; overflow-y: auto; white-space: pre-wrap; }
+  .btn { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .err { background: #450a0a; border: 1px solid #dc2626; color: #fecaca; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="errBox" class="err"></div>
+  <div class="card">
+    <div class="top">
+      <div>
+        <h1>🎄 Vánoční Bot v6.1</h1>
+        <div class="sub" id="meta">Načítám data z GitHub Gist...</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" onclick="load()">🔄 Obnovit</button>
+        <span id="phaseBadge" class="badge">...</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="box"><div class="lbl">Cukroví v bance</div><div class="val" style="color:#facc15" id="cookies">-</div><div class="sub" id="cpsSub">-</div></div>
+      <div class="box"><div class="lbl">Hlasy (CodeBreaker)</div><div class="val" style="color:#f43f5e" id="votes">-</div><div class="sub" id="votesSub">-</div></div>
+      <div class="box"><div class="lbl">Kliky tuto hodinu</div><div class="val" style="color:#38bdf8" id="clicks">-</div><div class="sub" id="waveSub">-</div></div>
+      <div class="box"><div class="lbl">Zlatý (+15% Rezerva)</div><div class="val" style="color:#f59e0b" id="golden">-</div><div class="sub" id="goldenSub">-</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="lbl">Aktuální cíl (Rezerva + Frozen Cookies ROI)</div>
+      <div class="sub" id="contestLeft">-</div>
+    </div>
+    <div style="font-size:18px;font-weight:700;color:#38bdf8;margin-top:6px" id="targetTitle">-</div>
+    <div class="bar"><div class="fill" id="targetFill" style="width:0%"></div></div>
+    <div class="top sub"><span id="targetPct">-</span><span id="targetEta">-</span></div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Žebříček ROI v obchodě</div>
+    <table><thead><tr><th>Položka</th><th>Kusů</th><th>Cena</th><th>Efekt. CPS</th><th>Návratnost</th></tr></thead><tbody id="shopBody"></tbody></table>
+  </div>
+
+  <div class="card">
+    <div class="top" style="margin-bottom:8px">
+      <div class="lbl">Události & Audit Log</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="toggleLogBtn" onclick="toggleFullLog()">📄 Celý audit.log</button>
+        <a class="btn" id="gistLink" href="https://gist.github.com/9b40083ff6d65d2ed58249ad187a3b5d" target="_blank">Gist</a>
+      </div>
+    </div>
+    <div class="logs" id="events">Načítám...</div>
+  </div>
+</div>
+<script>
+const GIST_ID = new URLSearchParams(location.search).get('gist') || '9b40083ff6d65d2ed58249ad187a3b5d';
+const f = n => Math.floor(n||0).toLocaleString('cs-CZ');
+const ft = s => {
+  if (s <= 0) return 'Teď';
+  const d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
+};
+const labels = { GROWTH:'🚀 FÁZE 1: RŮST CPS', RESERVE_BUILD:'💰 BUDOVÁNÍ +15% REZERVY', ENDGAME:'🗳️ FÁZE 2: ENDGAME HLASY', GOLDEN_HOLD:'⏳ DRŽÍM NA ZLATÝ', NIGHT:'🌙 NOČNÍ KLID', ERROR:'⚠️ CHYBA', BANNED:'❌ DISKVALIFIKACE' };
+let showFullLog = false, cachedLog = '', cachedEvents = [];
+
+function toggleFullLog() {
+  showFullLog = !showFullLog;
+  document.getElementById('toggleLogBtn').textContent = showFullLog ? '📋 Poslední události' : '📄 Celý audit.log';
+  renderLog();
+}
+function renderLog() {
+  document.getElementById('events').textContent = showFullLog ? (cachedLog || 'Log je zatím prázdný.') : (cachedEvents.length ? cachedEvents.join('\n') : 'Zatím žádné události...');
+}
+
+async function load() {
+  const eb = document.getElementById('errBox');
+  try {
+    const r = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+    if (!r.ok) {
+      eb.style.display = 'block';
+      eb.textContent = r.status === 403 ? '⏳ Dočasný limit GitHub API (60 načtení/hod). Zkus to za chvíli.' : `⚠️ Chyba načítání Gistu (HTTP ${r.status})`;
+      return;
+    }
+    const g = await r.json();
+    const d = JSON.parse(g.files['status.json'].content);
+    if (!d.updatedAt) { document.getElementById('meta').textContent = 'Čekám na první odeslání dat z VPS (do 60 s)...'; return; }
+
+    cachedLog = g.files['audit.log']?.content || '';
+    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · 🌍 Live mimo intranet`;
+    const pb = document.getElementById('phaseBadge');
+    pb.textContent = labels[d.phase] || d.phase;
+    pb.className = 'badge b-' + d.phase;
+    eb.style.display = d.lastError ? 'block' : 'none';
+    eb.textContent = d.lastError ? '⚠️ Poslední chyba bota: ' + d.lastError : '';
+
+    document.getElementById('cookies').textContent = '🍪 ' + f(d.cookies);
+    document.getElementById('cpsSub').textContent = `Pasiv: +${f(d.cps)}/s · Klik: ${d.clickPower} (Efekt: +${f(d.effCps)}/s)`;
+    document.getElementById('votes').textContent = `${d.votes.boughtTotal} koupeno`;
+    document.getElementById('votesSub').textContent = `Odevzdáno: ${d.votes.castSession} · Další za: ${f(d.votes.nextCost)} · Dobití: ${ft(d.votes.nextRegenSec)}`;
+    document.getElementById('clicks').textContent = `${f(d.limits.usedHour)} / ${f(d.limits.targetHour)}`;
+    document.getElementById('waveSub').textContent = `${d.limits.wave} · Zbývá min: ${d.limits.leftMin}`;
+    const capTxt = d.golden.capRatio ? `Strop: ${d.golden.capRatio}× CPS` : 'Hledám strop';
+    document.getElementById('golden').textContent = d.golden.holding ? `⏳ ${d.golden.inSec}s` : `🌟 ${d.golden.inSec}s`;
+    document.getElementById('goldenSub').textContent = `Rezerva: ${f(d.golden.reserve)} (${capTxt}) · Zisk: +${f(d.golden.rewardSession)}`;
+    document.getElementById('contestLeft').textContent = `Do konce soutěže: ${ft(d.contestRemainSec)}`;
+
+    if (d.target) {
+      document.getElementById('targetTitle').textContent = `🎯 ${d.target.name} (cena ${f(d.target.cost)} + rezerva ${f(d.golden.reserve)})`;
+      document.getElementById('targetFill').style.width = d.target.pct + '%';
+      document.getElementById('targetPct').textContent = `Našetřeno celkem: ${d.target.pct}% (volné nad rezervu: ${f(d.golden.spendable)})`;
+      document.getElementById('targetEta').textContent = `Nákup bez zlatých za: ${ft(d.target.etaSec)}`;
+    } else {
+      document.getElementById('targetTitle').textContent = `🗳️ ENDGAME: 100 % produkce jde do bonusových hlasů!`;
+      const vpct = Math.min(100, Math.floor(d.cookies / Math.max(1, d.votes.nextCost) * 100));
+      document.getElementById('targetFill').style.width = vpct + '%';
+      document.getElementById('targetPct').textContent = `Další hlas: ${vpct}%`;
+      document.getElementById('targetEta').textContent = `Cena: ${f(d.votes.nextCost)}`;
+    }
+
+    document.getElementById('shopBody').innerHTML = (d.shop || []).map((s, i) =>
+      `<tr class="${i===0 && s.eligible ? 'best' : ''}"><td>${s.name}</td><td>${s.owned}</td><td>${f(s.cost)}</td><td>+${s.gain}/s</td><td>${s.paybackHrs} h</td></tr>`
+    ).join('');
+    cachedEvents = d.events || [];
+    renderLog();
+  } catch (e) {
+    eb.style.display = 'block';
+    eb.textContent = '⚠️ Nepodařilo se načíst data: ' + e.message;
+  }
+}
+load();
+setInterval(load, 65000);
+</script>
+</body>
+</html>
