@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>✦ Vánoční Bot v11.0</title>
+<title>✦ Vánoční Bot v11.1</title>
 <style>
   :root {
     --bg:#09080c; --shell:#121017; --side:#0d0b12; --card:#100e15; --inner:#17141f;
@@ -12,13 +12,21 @@
   }
   * { box-sizing:border-box; }
   html, body { margin:0; padding:0; width:100%; min-height:100vh; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
-  .shell { width:100%; min-height:100vh; background:radial-gradient(circle at 22% 0%,#1f142e 0%,var(--shell) 45%); display:grid; grid-template-columns:235px 1fr; }
+  .lock-screen { position:fixed; inset:0; z-index:999; background:radial-gradient(circle at 50% 20%,#241538 0%,var(--bg) 65%); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .lock-card { width:100%; max-width:390px; background:var(--card); border:1px solid rgba(196,155,255,.32); border-radius:20px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,.65); text-align:center; }
+  .lock-card h2 { margin:8px 0 6px; font-size:20px; }
+  .lock-in { width:100%; padding:11px 14px; margin-top:10px; border-radius:12px; border:1px solid var(--border); background:var(--inner); color:#fff; font-size:14px; outline:none; }
+  .lock-in:focus { border-color:var(--accent); }
+  .lock-btn { width:100%; margin-top:14px; padding:11px; border-radius:12px; border:none; background:linear-gradient(90deg,var(--accent),var(--pink)); color:#120d1a; font-weight:800; font-size:14px; cursor:pointer; }
+  .lock-err { color:var(--red); font-size:12px; margin-top:10px; min-height:16px; }
+  .shell { width:100%; min-height:100vh; background:radial-gradient(circle at 22% 0%,#1f142e 0%,var(--shell) 45%); display:none; grid-template-columns:235px 1fr; }
+  .shell.unlocked { display:grid; }
   .side { background:var(--side); border-right:1px solid var(--border); padding:24px 14px; display:flex; flex-direction:column; justify-content:space-between; }
   .brand { font-weight:800; font-size:16px; display:flex; align-items:center; gap:8px; padding:4px 10px 22px; }
   .brand span.logo { background:linear-gradient(135deg,var(--accent),var(--pink)); -webkit-background-clip:text; color:transparent; font-size:20px; }
   .nav { display:flex; flex-direction:column; gap:6px; }
-  .nav button, .side-foot a { width:100%; text-align:left; background:transparent; border:1px solid transparent; color:var(--muted); padding:11px 13px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:10px; text-decoration:none; transition:.2s; }
-  .nav button:hover, .side-foot a:hover { color:var(--text); background:rgba(196,155,255,.07); }
+  .nav button, .side-foot button { width:100%; text-align:left; background:transparent; border:1px solid transparent; color:var(--muted); padding:11px 13px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:10px; transition:.2s; }
+  .nav button:hover, .side-foot button:hover { color:var(--text); background:rgba(196,155,255,.07); }
   .nav button.active { color:#fff; background:linear-gradient(90deg,rgba(196,155,255,.32),rgba(196,155,255,.06)); border-color:rgba(196,155,255,.28); box-shadow:0 0 22px rgba(196,155,255,.15); }
   .side-foot { border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:4px; }
   .main { padding:24px 32px; display:flex; flex-direction:column; min-height:100vh; min-width:0; }
@@ -26,9 +34,11 @@
   .welcome h1 { margin:0; font-size:24px; font-weight:700; }
   .welcome h1 span { color:var(--accent); font-weight:600; }
   .sub { font-size:12px; color:var(--muted); margin-top:3px; }
-  .hdr-right { display:flex; align-items:center; gap:8px; }
-  .icon-btn { width:38px; height:38px; border-radius:50%; background:var(--card); border:1px solid var(--border); color:var(--text); cursor:pointer; display:grid; place-items:center; font-size:15px; transition:.2s; }
+  .hdr-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .icon-btn { height:38px; min-width:38px; padding:0 10px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--text); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:700; transition:.2s; }
   .icon-btn:hover { border-color:var(--accent); }
+  .export-btn { background:linear-gradient(90deg,rgba(196,155,255,.26),rgba(240,166,202,.22)); border-color:rgba(196,155,255,.45); padding:0 14px; }
+  .export-btn.ok { background:rgba(74,222,128,.22); border-color:var(--green); color:#dcfce7; }
   .prof { display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:4px 16px 4px 5px; }
   .av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#120d1a; font-weight:800; font-size:13px; display:grid; place-items:center; overflow:hidden; }
   .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
@@ -96,14 +106,27 @@
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .chip { background:var(--inner); border:1px solid var(--border); border-radius:8px; padding:4px 9px; font-size:11px; color:#d8d1e8; }
   .logs { font-family:ui-monospace,monospace; font-size:12px; background:#0a090f; border:1px solid var(--border); border-radius:12px; padding:14px; flex:1; min-height:360px; max-height:66vh; overflow-y:auto; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; color:#d4cfe3; }
-  @media (max-width:980px) { .shell { grid-template-columns:1fr; } .side { display:none; } .main { padding:16px; } .bento, .tree-grid { grid-template-columns:1fr; } }
+  @media (max-width:980px) { .shell.unlocked { grid-template-columns:1fr; } .side { display:none; } .main { padding:16px; } .bento, .tree-grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
-<div class="shell">
+
+<div id="lockScreen" class="lock-screen">
+  <form class="lock-card" onsubmit="submitUnlock(event)">
+    <div style="font-size:34px">🔐</div>
+    <h2>Šifrovaný Dashboard</h2>
+    <div class="sub">Veškerá data jsou šifrována E2E (ChaCha20 + HMAC-SHA256). Bez klíče nelze nic přečíst.</div>
+    <input id="inKey" class="lock-in" type="password" placeholder="Přístupový klíč (DASHBOARD_KEY)" autocomplete="current-password" required>
+    <input id="inGist" class="lock-in" type="text" placeholder="GitHub Gist ID (jen mimo intranet)" style="display:none">
+    <button type="submit" class="lock-btn">Odemknout trezor</button>
+    <div id="lockErr" class="lock-err"></div>
+  </form>
+</div>
+
+<div id="appShell" class="shell">
   <aside class="side">
     <div>
-      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v11.0</span></div>
+      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v11.1</span></div>
       <nav class="nav">
         <button class="active" data-v="dash" onclick="setView('dash')">📊 Dashboard</button>
         <button data-v="tree" onclick="setView('tree')">🌳 Rebirth & Strom</button>
@@ -114,7 +137,8 @@
     </div>
     <div class="side-foot">
       <div style="padding:8px 12px;font-size:12px;color:var(--muted)" id="sideCode">🛡️ Kontrola kódu...</div>
-      <a id="rawLink" href="audit.log" target="_blank">↗ Otevřít audit.log</a>
+      <button onclick="downloadDecryptedLog()">⬇️ Stáhnout audit.log</button>
+      <button onclick="lockVault()" style="color:var(--red)">🔒 Zamknout & Odhlásit</button>
     </div>
   </aside>
 
@@ -128,15 +152,18 @@
 
     <div class="hdr">
       <div class="welcome">
-        <h1>Vítej, <span>Vojto</span></h1>
-        <div class="sub" id="meta">Načítám živá data...</div>
+        <h1>Vítej, <span id="hiName">zpět</span></h1>
+        <div class="sub" id="meta">Načítám šifrovaná data...</div>
       </div>
       <div class="hdr-right">
+        <button class="icon-btn export-btn" id="btnExportCopy" onclick="exportAll(false)" title="Zkopíruje zdroják stránky + celý VPS stav + audit.log do schránky">📦 VŠECHNO pro AI</button>
+        <button class="icon-btn" id="btnExportDl" onclick="exportAll(true)" title="Stáhnout kompletní balík jako .txt soubor">⬇️</button>
         <button class="icon-btn" id="shieldBtn" title="Stav kódu stránky">🛡️</button>
         <button class="icon-btn" onclick="load()" title="Obnovit data">🔄</button>
+        <button class="icon-btn" onclick="lockVault()" title="Zamknout dashboard">🔒</button>
         <div class="prof">
-          <div class="av" id="profAv">V</div>
-          <div><div style="font-size:12px;font-weight:700" id="profName">vojtikkk</div><div style="font-size:10px;color:var(--muted)" id="profRank">#1 · 24/7</div></div>
+          <div class="av" id="profAv">✦</div>
+          <div><div style="font-size:12px;font-weight:700" id="profName">...</div><div style="font-size:10px;color:var(--muted)" id="profRank">...</div></div>
         </div>
       </div>
     </div>
@@ -256,7 +283,7 @@
       </div>
       <div class="card" style="flex:1;display:flex;flex-direction:column">
         <div class="c-head">
-          <span class="c-title">Audit Log & Události (nejnovější nahoře)</span>
+          <span class="c-title">Audit Log & Události (nejnovější nahoře · šifrováno)</span>
           <div class="pills" style="gap:6px">
             <button class="pill active" id="logBtnEv" style="padding:4px 10px" onclick="setLogMode(false)">Důležité události</button>
             <button class="pill" id="logBtnAll" style="padding:4px 10px" onclick="setLogMode(true)">Celý audit.log</button>
@@ -269,9 +296,151 @@
 </div>
 
 <script>
+// =========================================================================
+// E2E DEŠIFROVÁNÍ (ChaCha20 + HMAC-SHA256 + PBKDF2) — funguje i na HTTP!
+// =========================================================================
+const K256 = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+
+function sha256Bytes(msg) {
+  const len = msg.length, bitLen = len * 8;
+  const paddedLen = (((len + 9) + 63) >> 6) << 6;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(msg); buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let off = 0; off < paddedLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((w[i-15]>>>7)|(w[i-15]<<25)) ^ ((w[i-15]>>>18)|(w[i-15]<<14)) ^ (w[i-15]>>>3);
+      const s1 = ((w[i-2]>>>17)|(w[i-2]<<15)) ^ ((w[i-2]>>>19)|(w[i-2]<<13)) ^ (w[i-2]>>>10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K256[i] + w[i]) >>> 0;
+      const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+    h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  const out = new Uint8Array(32), odv = new DataView(out.buffer);
+  [h0,h1,h2,h3,h4,h5,h6,h7].forEach((v,i) => odv.setUint32(i*4, v, false));
+  return out;
+}
+
+function hmac256(key, data) {
+  const k = key.length > 64 ? sha256Bytes(key) : key;
+  const ipad = new Uint8Array(64 + data.length), opad = new Uint8Array(96);
+  for (let i = 0; i < 64; i++) { const b = k[i] || 0; ipad[i] = b ^ 0x36; opad[i] = b ^ 0x5c; }
+  ipad.set(data, 64);
+  opad.set(sha256Bytes(ipad), 64);
+  return sha256Bytes(opad);
+}
+
+function deriveVaultKeys(passStr, saltBytes) {
+  const pass = new TextEncoder().encode(passStr);
+  const block = (idx) => {
+    const s = new Uint8Array(saltBytes.length + 4);
+    s.set(saltBytes); s[saltBytes.length + 3] = idx;
+    let u = hmac256(pass, s);
+    const out = new Uint8Array(u);
+    for (let i = 1; i < 5000; i++) {
+      u = hmac256(pass, u);
+      for (let j = 0; j < 32; j++) out[j] ^= u[j];
+    }
+    return out;
+  };
+  return { encKey: block(1), macKey: block(2) };
+}
+
+function chacha20(key32, nonce12, data) {
+  const rotl = (v, n) => ((v << n) | (v >>> (32 - n))) >>> 0;
+  const q = (s, a, b, c, d) => {
+    s[a]=(s[a]+s[b])>>>0; s[d]=rotl(s[d]^s[a],16);
+    s[c]=(s[c]+s[d])>>>0; s[b]=rotl(s[b]^s[c],12);
+    s[a]=(s[a]+s[b])>>>0; s[d]=rotl(s[d]^s[a],8);
+    s[c]=(s[c]+s[d])>>>0; s[b]=rotl(s[b]^s[c],7);
+  };
+  const kdv = new DataView(key32.buffer, key32.byteOffset, 32);
+  const ndv = new DataView(nonce12.buffer, nonce12.byteOffset, 12);
+  const init = new Uint32Array(16);
+  init[0]=0x61707865; init[1]=0x3320646e; init[2]=0x79622d32; init[3]=0x6b206574;
+  for (let i = 0; i < 8; i++) init[4 + i] = kdv.getUint32(i * 4, true);
+  init[12] = 1;
+  for (let i = 0; i < 3; i++) init[13 + i] = ndv.getUint32(i * 4, true);
+  const out = new Uint8Array(data.length);
+  const st = new Uint32Array(16), blk = new Uint8Array(64), bdv = new DataView(blk.buffer);
+  for (let off = 0, ctr = 1; off < data.length; off += 64, ctr++) {
+    st.set(init); st[12] = ctr >>> 0;
+    for (let r = 0; r < 10; r++) {
+      q(st,0,4,8,12); q(st,1,5,9,13); q(st,2,6,10,14); q(st,3,7,11,15);
+      q(st,0,5,10,15); q(st,1,6,11,12); q(st,2,7,8,13); q(st,3,4,9,14);
+    }
+    for (let i = 0; i < 16; i++) bdv.setUint32(i * 4, (st[i] + (i === 12 ? (ctr >>> 0) : init[i])) >>> 0, true);
+    const end = Math.min(64, data.length - off);
+    for (let i = 0; i < end; i++) out[off + i] = data[off + i] ^ blk[i];
+  }
+  return out;
+}
+
+function b64ToU8(b64) {
+  const bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+let keyCache = { pass: null, saltB64: null, encKey: null, macKey: null };
+function decryptEnvelope(rawJsonText, passStr) {
+  const env = JSON.parse(rawJsonText);
+  if (!env || env.v !== 1 || !env.s || !env.n || !env.m || !env.c) throw new Error('Neplatný formát šifrovaných dat.');
+  const salt = b64ToU8(env.s), nonce = b64ToU8(env.n), macGot = b64ToU8(env.m), ct = b64ToU8(env.c);
+  if (keyCache.pass !== passStr || keyCache.saltB64 !== env.s) {
+    const keys = deriveVaultKeys(passStr, salt);
+    keyCache = { pass: passStr, saltB64: env.s, ...keys };
+  }
+  const macInput = new Uint8Array(salt.length + nonce.length + ct.length);
+  macInput.set(salt, 0); macInput.set(nonce, salt.length); macInput.set(ct, salt.length + nonce.length);
+  const macExp = hmac256(keyCache.macKey, macInput);
+  let diff = 0;
+  for (let i = 0; i < 32; i++) diff |= (macExp[i] ^ macGot[i]);
+  if (diff !== 0) { const e = new Error('Špatný přístupový klíč!'); e.badKey = true; throw e; }
+  return new TextDecoder().decode(chacha20(keyCache.encKey, nonce, ct));
+}
+
+// =========================================================================
+// APLIKACE & ZAMYKÁNÍ (ŽÁDNÁ TAJEMSTVÍ VE ZDROJÁKU)
+// =========================================================================
 const isExternal = location.hostname.includes('github.io') || location.protocol === 'file:' || new URLSearchParams(location.search).has('gist');
-const GIST_ID = new URLSearchParams(location.search).get('gist') || '9b40083ff6d65d2ed58249ad187a3b5d';
 const ghOwner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
+
+// Volitelné 1-tap odemčení přes URL hash #k=HESLO&g=GIST_ID (ihned smaže hash z adresy)
+if (location.hash.length > 1) {
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('k')) localStorage.setItem('pu_vault_key', hp.get('k'));
+  if (hp.get('g')) localStorage.setItem('pu_gist_id', hp.get('g'));
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+let vaultKey = localStorage.getItem('pu_vault_key') || '';
+let gistId = new URLSearchParams(location.search).get('gist') || localStorage.getItem('pu_gist_id') || '';
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f = n => Math.floor(n || 0).toLocaleString('cs-CZ');
 const fShort = n => n >= 1e15 ? (n/1e15).toFixed(2)+' bld.' : n >= 1e12 ? (n/1e12).toFixed(2)+' bil.' : n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : n >= 1e3 ? (n/1e3).toFixed(1)+' tis.' : f(n);
@@ -287,25 +456,124 @@ const phaseMap = {
   FINAL_BOMB:'🔥 FINÁLNÍ BOMBA AKTIVNÍ!', ENDGAME:'🗳️ ENDGAME HLASY', FRAUD_SAFE:'🛡️ FRAUD OCHRANA'
 };
 
-let curData = null, lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '';
+let curData = null, lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '', pollTimer = null;
 
-async function fetchGistRaw(file) {
+function showLock(msg = '') {
+  document.getElementById('appShell').classList.remove('unlocked');
+  document.getElementById('lockScreen').style.display = 'flex';
+  const gIn = document.getElementById('inGist');
+  gIn.style.display = isExternal ? 'block' : 'none';
+  if (gistId) gIn.value = gistId;
+  document.getElementById('lockErr').textContent = msg;
+}
+
+function lockVault() {
+  localStorage.removeItem('pu_vault_key');
+  vaultKey = '';
+  keyCache = { pass: null, saltB64: null, encKey: null, macKey: null };
+  curData = null; cachedLog = '';
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  showLock('Trezor zamčen.');
+}
+
+async function submitUnlock(e) {
+  e.preventDefault();
+  const k = document.getElementById('inKey').value.trim();
+  const g = document.getElementById('inGist').value.trim();
+  if (!k) return;
+  if (isExternal && !g) { document.getElementById('lockErr').textContent = 'Mimo intranet zadej i GitHub Gist ID.'; return; }
+  vaultKey = k;
+  if (isExternal) { gistId = g; localStorage.setItem('pu_gist_id', g); }
+  localStorage.setItem('pu_vault_key', k);
+  document.getElementById('lockErr').textContent = 'Dešifruji...';
+  const ok = await load(true);
+  if (ok) {
+    document.getElementById('inKey').value = '';
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('appShell').classList.add('unlocked');
+    if (!pollTimer) pollTimer = setInterval(() => load(false), isExternal ? 30000 : 3000);
+  }
+}
+
+async function fetchRawFile(file) {
   const ts = Date.now();
+  if (!isExternal) {
+    const r = await fetch(`${file}?t=${ts}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status} (${file})`);
+    return await r.text();
+  }
   const urls = [];
-  if (ghOwner) urls.push(`https://gist.githubusercontent.com/${ghOwner}/${GIST_ID}/raw/${file}?t=${ts}`);
-  urls.push(`https://gist.githubusercontent.com/raw/${GIST_ID}/${file}?t=${ts}`);
+  if (ghOwner) urls.push(`https://gist.githubusercontent.com/${ghOwner}/${gistId}/raw/${file}?t=${ts}`);
+  urls.push(`https://gist.githubusercontent.com/raw/${gistId}/${file}?t=${ts}`);
   for (const u of urls) {
     try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) return await r.text(); } catch {}
   }
-  const r = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+  const r = await fetch(`https://api.github.com/gists/${gistId}`);
   if (!r.ok) throw new Error(`GitHub HTTP ${r.status}`);
-  return (await r.json()).files[file]?.content || '';
+  const j = await r.json();
+  if (!j.files?.[file]) throw new Error(`Soubor ${file} zatím není na Gistu.`);
+  return j.files[file].truncated ? await (await fetch(j.files[file].raw_url)).text() : j.files[file].content;
+}
+
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function triggerDownload(filename, text) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function exportAll(asFile) {
+  const btn = document.getElementById(asFile ? 'btnExportDl' : 'btnExportCopy');
+  const orig = btn.textContent;
+  btn.textContent = '⏳...';
+  try {
+    const enc = await fetchRawFile('bundle.enc');
+    let text = decryptEnvelope(enc, vaultKey);
+    if (curData) {
+      text += `\n\n=== NEJČERSTVĚJŠÍ STATUS Z DASHBOARDU (${curData.updatedAt}) ===\n` + JSON.stringify(curData);
+    }
+    if (asFile) {
+      const stamp = (curData?.updatedAt || 'export').replace(/[^\d]+/g, '-').replace(/^-|-$/g, '');
+      triggerDownload(`vsechno_${stamp}.txt`, text);
+      btn.textContent = '✅';
+    } else {
+      const ok = await copyTextSafe(text);
+      if (ok) { btn.classList.add('ok'); btn.textContent = '✅ Zkopírováno (Ctrl+V)!'; }
+      else { triggerDownload('vsechno.txt', text); btn.textContent = '⬇️ Staženo jako .txt'; }
+    }
+  } catch (e) {
+    btn.textContent = '❌ Chyba';
+    alert('Export selhal: ' + e.message);
+  }
+  setTimeout(() => { btn.classList.remove('ok'); btn.textContent = orig; }, 2800);
+}
+
+async function downloadDecryptedLog() {
+  try {
+    const txt = decryptEnvelope(await fetchRawFile('log.enc'), vaultKey);
+    triggerDownload('audit.log', txt);
+  } catch (e) { alert('Nepodařilo se stáhnout log: ' + e.message); }
 }
 
 function setView(v) {
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
   document.querySelectorAll('[data-v]').forEach(el => el.classList.toggle('active', el.dataset.v === v));
-  if (v === 'log' && fullLog) load();
+  if (v === 'log' && fullLog) load(false);
 }
 function setLbTab(t) {
   lbTab = t;
@@ -322,7 +590,7 @@ function setLogMode(all) {
   fullLog = all;
   document.getElementById('logBtnEv').classList.toggle('active', !all);
   document.getElementById('logBtnAll').classList.toggle('active', all);
-  if (all) load(); else renderLog();
+  if (all) load(false); else renderLog();
 }
 
 function renderLbRows(list, hiId, limit, isGame) {
@@ -443,19 +711,14 @@ function renderLog() {
     : (curData?.events?.length ? curData.events.join('\n') : 'Zatím žádné události...');
 }
 
-async function load() {
+async function load(fromUnlock = false) {
+  if (!vaultKey || (isExternal && !gistId)) { showLock(); return false; }
   const errEl = document.getElementById('errAlert');
   try {
-    let d;
-    if (isExternal) {
-      d = JSON.parse(await fetchGistRaw('status.json'));
-      document.getElementById('rawLink').href = `https://gist.github.com/${GIST_ID}`;
-      if (fullLog) cachedLog = await fetchGistRaw('audit.log');
-    } else {
-      const r = await fetch('status.json?t=' + Date.now());
-      if (!r.ok) return;
-      d = await r.json();
-      if (fullLog) { const lr = await fetch('audit.log?t=' + Date.now()); if (lr.ok) cachedLog = await lr.text(); }
+    const rawEnc = await fetchRawFile('data.enc');
+    const d = JSON.parse(decryptEnvelope(rawEnc, vaultKey));
+    if (fullLog) {
+      try { cachedLog = decryptEnvelope(await fetchRawFile('log.enc'), vaultKey); } catch {}
     }
     curData = d;
 
@@ -476,18 +739,19 @@ async function load() {
       document.getElementById('shieldBtn').textContent = '🚨';
     } else {
       ca.style.display = 'none';
-      document.getElementById('sideCode').innerHTML = '<span class="pos">🛡️ Kód beze změn</span>';
+      document.getElementById('sideCode').innerHTML = '<span class="pos">🛡️ E2E Šifrováno · Kód OK</span>';
       document.getElementById('shieldBtn').textContent = '🛡️';
     }
 
     errEl.style.display = d.lastError ? 'block' : 'none';
     if (d.lastError) errEl.textContent = '⚠️ Poslední chyba bota: ' + d.lastError;
 
-    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · ${isExternal ? '🌍 Mimo intranet (CDN)' : '🏫 Intranet 24/7'}`;
+    document.getElementById('hiName').textContent = d.leaderboards?.myName || 'Vojto';
+    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · 🔐 E2E · ${isExternal ? '🌍 Mimo intranet' : '🏫 Intranet'}`;
     const pb = document.getElementById('phaseBadge');
     pb.textContent = (fin.active ? '🎄 2× FINÁLE · ' : '') + (phaseMap[d.phase] || d.phase);
     pb.className = 'phase-pill p-' + d.phase;
-    document.getElementById('profName').textContent = d.leaderboards?.myName || 'vojtikkk';
+    document.getElementById('profName').textContent = d.leaderboards?.myName || 'Hráč';
     document.getElementById('profRank').textContent = `#${d.leaderboards?.myRank || 1} Hráč · ${d.leaderboards?.myVotes || '?'} hl.`;
     if (d.leaderboards?.myAvatar) {
       document.getElementById('profAv').innerHTML = `<img src="${esc(d.leaderboards.myAvatar)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.textContent='V'">`;
@@ -558,13 +822,28 @@ async function load() {
     renderChat(d);
     renderChart(d.chart || []);
     renderLog();
+    return true;
   } catch (e) {
+    if (fromUnlock || e.badKey) {
+      if (e.badKey) localStorage.removeItem('pu_vault_key');
+      showLock('❌ ' + e.message);
+      return false;
+    }
     errEl.style.display = 'block';
-    errEl.textContent = '⚠️ Chyba načítání dashboardu: ' + e.message;
+    errEl.textContent = '⚠️ Chyba načítání: ' + e.message;
+    return false;
   }
 }
-load();
-setInterval(load, isExternal ? 30000 : 3000);
+
+(async () => {
+  if (!vaultKey || (isExternal && !gistId)) { showLock(); return; }
+  const ok = await load(true);
+  if (ok) {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('appShell').classList.add('unlocked');
+    pollTimer = setInterval(() => load(false), isExternal ? 30000 : 3000);
+  }
+})();
 </script>
 </body>
 </html>
