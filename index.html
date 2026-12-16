@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>✦ Vánoční Bot v8.2</title>
+<title>✦ Vánoční Bot v9.0</title>
 <style>
   :root {
     --bg:#09080c; --shell:#121017; --side:#0d0b12; --card:#100e15; --inner:#17141f;
@@ -40,9 +40,10 @@
   .p-RESERVE_BUILD, .p-GOLDEN_HOLD { color:var(--amber); border-color:rgba(251,191,36,.35); }
   .p-SECRET_VAULT { color:var(--accent); border-color:rgba(196,155,255,.45); box-shadow:0 0 18px rgba(196,155,255,.18); }
   .p-FINAL_BOMB, .p-ENDGAME { color:var(--pink); border-color:rgba(240,166,202,.5); }
+  .p-FRAUD_SAFE { color:#fff; background:#991b1b; border-color:var(--red); }
   .alert-bar { display:none; background:linear-gradient(90deg,rgba(244,63,94,.22),rgba(244,63,94,.08)); border:1px solid rgba(251,113,133,.6); color:#ffe4e6; padding:12px 14px; border-radius:14px; margin-bottom:14px; font-size:13px; }
   .view { display:none; } .view.active { display:flex; flex-direction:column; flex:1; }
-  .bento { display:grid; grid-template-columns:1.05fr 1fr 1.05fr; gap:16px; margin-bottom:16px; }
+  .bento { display:grid; grid-template-columns:1.05fr 1fr 1.08fr; gap:16px; margin-bottom:16px; }
   .col-stack { display:flex; flex-direction:column; gap:16px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; position:relative; overflow:hidden; }
   .glow-top::before { content:""; position:absolute; top:-40px; right:-30px; width:210px; height:170px; background:radial-gradient(circle,rgba(196,155,255,.32),rgba(240,166,202,.12) 45%,transparent 72%); pointer-events:none; }
@@ -80,11 +81,11 @@
 <div class="shell">
   <aside class="side">
     <div>
-      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--muted);font-weight:600">v8.2</span></div>
+      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--muted);font-weight:600">v9.0</span></div>
       <nav class="nav">
         <button class="active" data-v="dash" onclick="setView('dash')">📊 Dashboard</button>
         <button data-v="lb" onclick="setView('lb')">🏆 Žebříčky</button>
-        <button data-v="shop" onclick="setView('shop')">🛒 Obchod & ROI</button>
+        <button data-v="shop" onclick="setView('shop')">🛒 Tech & Budovy</button>
         <button data-v="log" onclick="setView('log')">📄 Audit Log</button>
       </nav>
     </div>
@@ -117,7 +118,7 @@
       <div class="pills">
         <button class="pill active" data-v="dash" onclick="setView('dash')">Dashboard</button>
         <button class="pill" data-v="lb" onclick="setView('lb')">Žebříčky</button>
-        <button class="pill" data-v="shop" onclick="setView('shop')">Obchod ROI</button>
+        <button class="pill" data-v="shop" onclick="setView('shop')">Tech & Budovy</button>
         <button class="pill" data-v="log" onclick="setView('log')">Audit Log</button>
       </div>
       <span id="phaseBadge" class="phase-pill">...</span>
@@ -133,8 +134,8 @@
             <div class="sub" id="resLine">-</div>
           </div>
           <div class="card glow-bot">
-            <div class="c-title">Finální plán (23. 12. 12:00)</div>
-            <div class="sub" style="margin-top:8px;line-height:1.6" id="planText">-</div>
+            <div class="c-title">Rebirth, Strom & Finální plán</div>
+            <div class="sub" style="margin-top:8px;line-height:1.65" id="planText">-</div>
             <button class="cta" id="targetCta" onclick="setView('shop')">Načítám cíl...</button>
           </div>
         </div>
@@ -154,9 +155,9 @@
           <div class="c-head"><span class="c-title">Klíčové metriky</span><span class="sub" id="lbTime">--:--</span></div>
           <div class="mini-grid">
             <div class="mini"><div class="sub">Hlasy celkem</div><div class="mini-v" id="mVotes">-</div><div class="pos" id="mVotesSub">-</div><div class="sub" id="mVotesNext">-</div></div>
-            <div class="mini"><div class="sub">Zlatý (100%)</div><div class="mini-v" id="mGold">-</div><div class="pos" id="mGoldSub">-</div><div class="sub" id="mGoldCap">-</div></div>
-            <div class="mini"><div class="sub">Aktuální cíl</div><div class="mini-v" id="mTarget">-</div><div class="pos" id="mTargetSub">-</div><div class="bar"><div class="bar-f" id="mTargetBar" style="width:0%"></div></div></div>
-            <div class="mini"><div class="sub">Ochrana kódu</div><div class="mini-v" id="mCode">-</div><div class="pos" id="mCodeSub">-</div><div class="sub" id="mClickMode">-</div></div>
+            <div class="mini"><div class="sub">Zlatý & Mléko 🥛</div><div class="mini-v" id="mGold">-</div><div class="pos" id="mGoldSub">-</div><div class="sub" id="mGoldCap">-</div></div>
+            <div class="mini"><div class="sub">Rebirth & Slevy</div><div class="mini-v" id="mReb">-</div><div class="pos" id="mRebSub">-</div><div class="sub" id="mRebDisc">-</div></div>
+            <div class="mini"><div class="sub">Fraud & Kód 🛡️</div><div class="mini-v" id="mFraud">-</div><div class="pos" id="mCodeSub">-</div><div class="sub" id="mFraudSub">-</div></div>
           </div>
         </div>
       </div>
@@ -185,7 +186,7 @@
 
     <section id="v-shop" class="view">
       <div class="card">
-        <div class="c-head"><span class="c-title">Žebříček ROI v obchodě (24/7 násobitel 4.75× se zlatými)</span><span class="sub" id="shopMeta"></span></div>
+        <div class="c-head"><span class="c-title">Společný žebříček ROI (Techy ✨ + Budovy)</span><span class="sub" id="shopMeta"></span></div>
         <table><thead><tr><th>Položka</th><th>Kusů</th><th>Cena</th><th>Reálné CPS</th><th>Návratnost</th><th>Stav</th></tr></thead><tbody id="shopBody"></tbody></table>
       </div>
     </section>
@@ -211,35 +212,30 @@ const GIST_ID = new URLSearchParams(location.search).get('gist') || '9b40083ff6d
 const ghOwner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f = n => Math.floor(n || 0).toLocaleString('cs-CZ');
-const fShort = n => n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : n >= 1e3 ? (n/1e3).toFixed(1)+' tis.' : f(n);
+const fShort = n => n >= 1e12 ? (n/1e12).toFixed(2)+' bil.' : n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : n >= 1e3 ? (n/1e3).toFixed(1)+' tis.' : f(n);
 const ft = s => {
   if (s <= 0) return 'Teď';
   const d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = s%60;
   return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
 };
 const phaseMap = {
-  GROWTH:'🚀 FÁZE 1: RŮST CPS', RESERVE_BUILD:'💰 DOPLŇUJI REZERVU', GOLDEN_HOLD:'⏳ DRŽÍM NA ZLATÝ',
-  SECRET_VAULT:'💣 TAJNÁ REZERVA (ANTI-SNIPE)', FINAL_BOMB:'🔥 FINÁLNÍ BOMBA AKTIVNÍ!', ENDGAME:'🗳️ ENDGAME HLASY'
+  GROWTH:'🚀 FÁZE 1: RŮST & TECHY', RESERVE_BUILD:'💰 DOPLŇUJI REZERVU', GOLDEN_HOLD:'⏳ DRŽÍM NA ZLATÝ',
+  SECRET_VAULT:'💣 TAJNÁ REZERVA (ANTI-SNIPE)', FINAL_BOMB:'🔥 FINÁLNÍ BOMBA AKTIVNÍ!', ENDGAME:'🗳️ ENDGAME HLASY', FRAUD_SAFE:'🛡️ FRAUD OCHRANA'
 };
 
 let curData = null, lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '';
 
-// Bezlimitrové načítání přes gist.githubusercontent.com (žádné HTTP 403!)
 async function fetchGistRaw(file) {
   const ts = Date.now();
   const urls = [];
   if (ghOwner) urls.push(`https://gist.githubusercontent.com/${ghOwner}/${GIST_ID}/raw/${file}?t=${ts}`);
   urls.push(`https://gist.githubusercontent.com/raw/${GIST_ID}/${file}?t=${ts}`);
   for (const u of urls) {
-    try {
-      const r = await fetch(u, { cache: 'no-store' });
-      if (r.ok) return await r.text();
-    } catch {}
+    try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) return await r.text(); } catch {}
   }
   const r = await fetch(`https://api.github.com/gists/${GIST_ID}`);
   if (!r.ok) throw new Error(`GitHub HTTP ${r.status}`);
-  const g = await r.json();
-  return g.files[file]?.content || '';
+  return (await r.json()).files[file]?.content || '';
 }
 
 function setView(v) {
@@ -267,7 +263,7 @@ function setLogMode(all) {
 }
 
 function renderLbRows(list, hiId, limit) {
-  if (!list || !list.length) return '<div class="sub">Čekám na první načtení žebříčku...</div>';
+  if (!list || !list.length) return '<div class="sub">Čekám na načtení žebříčku...</div>';
   const top1 = list[0]?.votes || 0, top2 = list[1]?.votes || 0;
   return list.slice(0, limit).map(x => {
     const isMe = x.id === hiId;
@@ -279,40 +275,29 @@ function renderLbRows(list, hiId, limit) {
 
 function renderLb(d) {
   const lb = d.leaderboards || {};
-  const list = lbTab === 'players' ? lb.players : lb.games;
-  const hi = lbTab === 'players' ? 59 : 19;
-  document.getElementById('lbMini').innerHTML = renderLbRows(list, hi, 5);
+  document.getElementById('lbMini').innerHTML = renderLbRows(lbTab === 'players' ? lb.players : lb.games, lbTab === 'players' ? 59 : 19, 5);
   document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10);
   document.getElementById('lbFullG').innerHTML = renderLbRows(lb.games, 19, 10);
 }
 
 function renderChart(rawPts) {
-  const svg = document.getElementById('chartSvg');
-  const tip = document.getElementById('chartTip');
+  const svg = document.getElementById('chartSvg'), tip = document.getElementById('chartTip');
   if (!rawPts || !rawPts.length) { svg.innerHTML = ''; return; }
   const pts = rawPts.length === 1 ? [rawPts[0], rawPts[0]] : rawPts;
   const vals = pts.map(p => Number(p[chartKey] || 0));
   const minV = Math.min(...vals), maxV = Math.max(...vals);
   const padY = (maxV - minV) * 0.14 || Math.max(1, maxV * 0.08);
   const y0 = Math.max(0, minV - padY), y1 = maxV + padY, span = Math.max(1, y1 - y0);
-  const W = 1000, H = 220, leftM = 74, rightM = 14, topM = 14, botM = 28;
+  const W = 1000, H = 220, leftM = 76, rightM = 14, topM = 14, botM = 28;
   const plotW = W - leftM - rightM, plotH = H - topM - botM;
 
-  const coords = pts.map((p, i) => ({
-    x: leftM + (i / (pts.length - 1)) * plotW,
-    y: topM + (1 - (vals[i] - y0) / span) * plotH,
-    p, v: vals[i]
-  }));
+  const coords = pts.map((p, i) => ({ x: leftM + (i / (pts.length - 1)) * plotW, y: topM + (1 - (vals[i] - y0) / span) * plotH, p, v: vals[i] }));
   const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
   const areaD = `${lineD} L${(leftM + plotW).toFixed(1)},${H - botM} L${leftM},${H - botM} Z`;
-
   const yTicks = [0, 0.5, 1].map(r => {
-    const yy = topM + r * plotH;
-    const vv = y1 - r * span;
-    return `<line x1="${leftM}" y1="${yy.toFixed(1)}" x2="${W-rightM}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>` +
-           `<text x="${leftM-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" fill="#8e86a3" font-size="11">${esc(fShort(vv))}</text>`;
+    const yy = topM + r * plotH, vv = y1 - r * span;
+    return `<line x1="${leftM}" y1="${yy.toFixed(1)}" x2="${W-rightM}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/><text x="${leftM-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" fill="#8e86a3" font-size="11">${esc(fShort(vv))}</text>`;
   }).join('');
-
   const xIdxs = [...new Set([0, Math.floor((pts.length-1)*0.33), Math.floor((pts.length-1)*0.66), pts.length-1])];
   const xTicks = xIdxs.map(i => `<text x="${coords[i].x.toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" fill="#8e86a3" font-size="11">${esc(pts[i].l)}</text>`).join('');
 
@@ -321,8 +306,7 @@ function renderChart(rawPts) {
   const box = document.getElementById('chartBox');
   box.onmousemove = (e) => {
     const rect = box.getBoundingClientRect();
-    const pLeft = rect.width * (leftM / W), pWidth = rect.width * (plotW / W);
-    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left - pLeft) / Math.max(1, pWidth)));
+    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left - rect.width*(leftM/W)) / Math.max(1, rect.width*(plotW/W))));
     const pt = coords[Math.round(rx * (coords.length - 1))];
     const dot = document.getElementById('chDot'), lx = document.getElementById('chX');
     if (dot && lx) { dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); lx.setAttribute('x1', pt.x); lx.setAttribute('x2', pt.x); }
@@ -337,11 +321,9 @@ function renderChart(rawPts) {
 
 function renderLog() {
   const el = document.getElementById('logBox');
-  if (fullLog) {
-    el.textContent = cachedLog ? cachedLog.replace(/^\uFEFF/, '').trim().split('\n').reverse().slice(0, 220).join('\n') : 'Log je zatím prázdný.';
-  } else {
-    el.textContent = curData?.events?.length ? curData.events.join('\n') : 'Zatím žádné události...';
-  }
+  el.textContent = fullLog
+    ? (cachedLog ? cachedLog.replace(/^\uFEFF/, '').trim().split('\n').reverse().slice(0, 220).join('\n') : 'Log je prázdný.')
+    : (curData?.events?.length ? curData.events.join('\n') : 'Zatím žádné události...');
 }
 
 async function load() {
@@ -356,10 +338,7 @@ async function load() {
       const r = await fetch('status.json?t=' + Date.now());
       if (!r.ok) return;
       d = await r.json();
-      if (fullLog) {
-        const lr = await fetch('audit.log?t=' + Date.now());
-        if (lr.ok) cachedLog = await lr.text();
-      }
+      if (fullLog) { const lr = await fetch('audit.log?t=' + Date.now()); if (lr.ok) cachedLog = await lr.text(); }
     }
     curData = d;
 
@@ -367,20 +346,16 @@ async function load() {
     if (d.codeWatch && !d.codeWatch.ok && d.codeWatch.alert) {
       const a = d.codeWatch.alert;
       ca.style.display = 'block';
-      ca.innerHTML = `🚨 <strong>ZMĚNA KÓDU STRÁNKY DETEKOVÁNA (${esc(a.detectedAt)})!</strong> ${esc(a.reason)} · Otisk: <code>${esc(a.oldHash)} → ${esc(a.newHash)}</code>${a.savedFile ? ` (záloha: <code>~/bot/${esc(a.savedFile)}</code>)` : ''}`;
+      ca.innerHTML = `🚨 <strong>ZMĚNA KÓDU (${esc(a.detectedAt)})!</strong> ${esc(a.reason)} · <code>${esc(a.oldHash)} → ${esc(a.newHash)}</code>${a.savedFile ? ` (záloha: <code>~/bot/${esc(a.savedFile)}</code>)` : ''}`;
       document.getElementById('sideCode').innerHTML = '<span class="neg">🚨 Kód se změnil!</span>';
       document.getElementById('shieldBtn').textContent = '🚨';
-      document.getElementById('mCode').textContent = '🚨 ZMĚNA!';
-      document.getElementById('mCode').style.color = 'var(--red)';
-      document.getElementById('mCodeSub').textContent = esc(a.detectedAt);
+      document.getElementById('mCodeSub').textContent = '🚨 Změna kódu!';
       document.getElementById('mCodeSub').className = 'neg';
     } else {
       ca.style.display = 'none';
       document.getElementById('sideCode').innerHTML = '<span class="pos">🛡️ Kód beze změn</span>';
       document.getElementById('shieldBtn').textContent = '🛡️';
-      document.getElementById('mCode').textContent = '✅ OK';
-      document.getElementById('mCode').style.color = 'var(--green)';
-      document.getElementById('mCodeSub').textContent = `Hash: ${d.codeWatch?.hash?.slice(0,8) || '...'}`;
+      document.getElementById('mCodeSub').textContent = `Kód OK (${d.codeWatch?.hash?.slice(0,7) || ''})`;
       document.getElementById('mCodeSub').className = 'pos';
     }
 
@@ -389,42 +364,47 @@ async function load() {
 
     document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · ${isExternal ? '🌍 Mimo intranet (CDN)' : '🏫 Intranet 24/7'}`;
     const pb = document.getElementById('phaseBadge');
-    pb.textContent = phaseMap[d.phase] || d.phase;
+    pb.textContent = (d.finaleActive ? '🎄 2× FINÁLE · ' : '') + (phaseMap[d.phase] || d.phase);
     pb.className = 'phase-pill p-' + d.phase;
     document.getElementById('profRank').textContent = `#${d.leaderboards?.myRank || 1} Hráč · ${d.leaderboards?.myVotes || '?'} hl.`;
     document.getElementById('remainPill').textContent = `Zbývá ${ft(d.contestRemainSec)}`;
 
-    document.getElementById('cookies').textContent = '🍪 ' + f(d.cookies);
-    document.getElementById('cpsLine').textContent = `Pasiv: +${f(d.cps)}/s · Reálně 24/7: ~+${f(d.effCps)}/s`;
-    document.getElementById('resLine').textContent = `Rezerva 900×: ${f(d.golden.reserve)} · Volné: ${f(d.golden.spendable)}`;
+    document.getElementById('cookies').textContent = '🍪 ' + fShort(d.cookies);
+    document.getElementById('cpsLine').textContent = `Pasiv: +${fShort(d.cps)}/s · Reálně se zlatými: ~+${fShort(d.effCps)}/s`;
+    document.getElementById('resLine').textContent = `Rezerva: ${fShort(d.golden.reserve)} · Volné: ${fShort(d.golden.spendable)}`;
 
-    const fc = d.forecast || {};
+    const rb = d.rebirth || {}, fc = d.forecast || {};
     document.getElementById('planText').innerHTML =
-      `Přechod do Endgame: <strong style="color:#fff">${esc(fc.endgameAtStr || '-')}</strong> (špička ~${f(fc.peakCps)} CPS)<br>` +
+      `Rebirthy: <strong style="color:#fff">${rb.count || 0}× (pečení ×${rb.mult || 1})</strong> · Při rebirthu teď: <strong style="color:var(--accent)">+${rb.gainNow || 0} b.</strong><br>` +
       `Tajná bomba: <strong style="color:var(--pink)">${esc(fc.bombAtStr || '-')}</strong> · Odhad banky: <strong style="color:#fff">~${fc.cookiesB || 0} mld.</strong><br>` +
-      `Finální skóre 23. 12.: <strong style="color:var(--green)">~${fc.estTotalVotes || '?'} hlasů</strong> (+${fc.freeLeft || 0} běžných + ${fc.extraBonus || 0} bonus)`;
+      `Odhad skóre 23. 12.: <strong style="color:var(--green)">~${fc.estTotalVotes || '?'} hlasů</strong> (+${fc.freeLeft || 0} běžných + ${fc.extraBonus || 0} bonus)`;
 
     document.getElementById('targetCta').textContent = d.target
       ? `🎯 Cíl: ${d.target.name} (${d.target.pct}% · ETA ${ft(d.target.etaSec)})`
-      : (d.secretBomb ? `💣 Tajná rezerva aktivní · Další hlas: ${fShort(d.votes.nextCost)}` : `🗳️ Endgame nákup hlasů`);
+      : `💣 Tajná rezerva · Další hlas: ${fShort(d.votes.nextCost)}`;
 
     document.getElementById('lbTime').textContent = `Kontrola ${d.leaderboards?.checkedAt || '--:--'}`;
     document.getElementById('mVotes').textContent = `${d.leaderboards?.myVotes || d.votes.boughtTotal} hl.`;
-    document.getElementById('mVotesSub').textContent = `Náskok +${d.leaderboards?.playerLead ?? '?'} · Hra +${d.leaderboards?.gameLead ?? '?'}`;
+    document.getElementById('mVotesSub').textContent = `Hráč +${d.leaderboards?.playerLead ?? '?'} · Hra ${d.leaderboards?.gameLead >= 0 ? '+' : ''}${d.leaderboards?.gameLead ?? '?'}`;
     document.getElementById('mVotesNext').textContent = `Dobití: ${ft(d.votes.nextRegenSec)} · #${d.votes.boughtTotal} bonus`;
 
-    document.getElementById('mGold').textContent = d.golden.holding ? `⏳ ${d.golden.inSec}s` : `🌟 ${d.golden.inSec}s`;
-    document.getElementById('mGoldSub').textContent = `+${fShort(d.golden.rewardSession)} v relaci`;
-    document.getElementById('mGoldCap').textContent = `Max: +${fShort(d.cps * (d.golden.capRatio || 900))}`;
+    const mk = d.milk || {};
+    document.getElementById('mGold').textContent = mk.boostLeft > 0 ? `🥛 ×${mk.boostMult} (${mk.boostLeft}s)` : (d.golden.holding ? `⏳ ${d.golden.inSec}s` : `🌟 ${d.golden.inSec}s`);
+    document.getElementById('mGoldSub').textContent = `+${fShort(d.golden.rewardSession)} · Mléko ${mk.pct || 0}%`;
+    document.getElementById('mGoldCap').textContent = `${d.golden.perHour || 15}/h · Strop ${d.golden.capPerCps || 900}×`;
 
-    document.getElementById('mTarget').textContent = d.target ? `${d.target.pct}%` : 'ENDGAME';
-    document.getElementById('mTargetSub').textContent = d.target ? `${d.target.paybackHrs}h · ${d.target.name}` : `Bomba ${esc(fc.bombAtStr || '')}`;
-    document.getElementById('mTargetBar').style.width = (d.target ? d.target.pct : 100) + '%';
-    document.getElementById('mClickMode').textContent = d.clicksEnabled ? 'Kliky: zapnuto' : 'Kliky: 0 (Optimum A)';
+    document.getElementById('mReb').textContent = `${rb.count || 0}× (×${rb.mult || 1})`;
+    document.getElementById('mRebSub').textContent = `Body: ${rb.points || 0} (+${rb.gainNow || 0} teď)`;
+    document.getElementById('mRebDisc').textContent = `Slevy: budovy -${rb.upgradeDiscount||0}% · hlasy -${rb.voteDiscount||0}%`;
 
-    document.getElementById('shopMeta').textContent = `Volné nad rezervu: ${f(d.golden.spendable)} cukroví`;
+    const fr = d.fraud || { score: 0, limit: 1000 };
+    document.getElementById('mFraud').textContent = `${fr.score} / ${fr.limit}`;
+    document.getElementById('mFraud').style.color = fr.score === 0 ? 'var(--green)' : (fr.score < 300 ? 'var(--amber)' : 'var(--red)');
+    document.getElementById('mFraudSub').textContent = `Wipy: ${fr.wipes || 0} · Kliky: ${d.clicksEnabled ? 'ON' : '0 (Safe)'}`;
+
+    document.getElementById('shopMeta').textContent = `Volné nad rezervu: ${fShort(d.golden.spendable)} cukroví`;
     document.getElementById('shopBody').innerHTML = (d.shop || []).map((s, i) =>
-      `<tr class="${i===0 && s.eligible ? 'best' : ''}"><td>${esc(s.name)}</td><td>${s.owned}</td><td>${f(s.cost)}</td><td>+${s.gain}/s</td><td>${s.paybackHrs == null || s.paybackHrs > 9999 ? '∞' : s.paybackHrs + ' h'}</td><td>${s.eligible ? '<span class="pos">Vhodné</span>' : '<span class="sub">Přeskočit</span>'}</td></tr>`
+      `<tr class="${i===0 && s.eligible ? 'best' : ''}"><td>${esc(s.name)}</td><td>${s.type==='tech'?'Tech':s.owned}</td><td>${fShort(s.cost)}</td><td>+${fShort(s.gain)}/s</td><td>${s.paybackHrs == null || s.paybackHrs > 9999 ? '∞' : s.paybackHrs + ' h'}</td><td>${s.eligible ? '<span class="pos">Vhodné</span>' : '<span class="sub">Přeskočit</span>'}</td></tr>`
     ).join('');
 
     renderLb(d);
