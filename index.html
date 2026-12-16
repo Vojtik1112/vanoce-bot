@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>✦ Vánoční Bot v12.0</title>
+<title>✦ Vánoční Bot v12.1</title>
 <style>
   :root {
     --bg:#09080c; --shell:#121017; --side:#0d0b12; --card:#100e15; --inner:#17141f;
@@ -47,7 +47,8 @@
   .pill.active { color:#fff; background:radial-gradient(circle at 50% 100%,rgba(240,166,202,.45),rgba(196,155,255,.22)); border-color:rgba(196,155,255,.45); }
   .phase-pill { padding:7px 15px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--border); background:var(--card); }
   .p-GROWTH { color:#6ee7b7; border-color:rgba(74,222,128,.35); }
-  .p-RESERVE_BUILD, .p-GOLDEN_HOLD, .p-PAUSED { color:var(--amber); border-color:rgba(251,191,36,.45); }
+  .p-RESERVE_BUILD, .p-GOLDEN_HOLD { color:var(--amber); border-color:rgba(251,191,36,.45); }
+  .p-PAUSED { color:var(--amber); border-color:rgba(251,191,36,.45); }
   .p-REBIRTH_PREP { color:var(--cyan); border-color:rgba(56,189,248,.45); box-shadow:0 0 16px rgba(56,189,248,.18); }
   .p-SECRET_VAULT { color:var(--accent); border-color:rgba(196,155,255,.45); box-shadow:0 0 18px rgba(196,155,255,.18); }
   .p-FINAL_BOMB, .p-ENDGAME { color:var(--pink); border-color:rgba(240,166,202,.5); }
@@ -144,7 +145,7 @@
 <div id="appShell" class="shell">
   <aside class="side">
     <div>
-      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v12.0</span></div>
+      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v12.1</span></div>
       <nav class="nav">
         <button class="active" data-v="dash" onclick="setView('dash')">📊 Dashboard</button>
         <button data-v="ctrl" onclick="setView('ctrl')">🎮 Ovládání</button>
@@ -272,7 +273,8 @@
         <div class="ctrl-grid">
           <div class="tog"><div><strong>Stav bota</strong><div class="sub">Pozastaví herní akce (bot dál hlídá a přijímá příkazy)</div></div><button id="togPause" class="tog-btn" onclick="toggleCfg('PAUSED')">...</button></div>
           <div class="tog"><div><strong>Chytré Safe Kliky</strong><div class="sub">Krátké vlny na mléko & horečku (0 Fraud)</div></div><button id="togClicks" class="tog-btn" onclick="toggleCfg('SMART_SAFE_CLICKS')">...</button></div>
-          <div class="tog"><div><strong>Auto-Rebirth</strong><div class="sub">Automatický Rebirth při dosažení cíle bodů</div></div><button id="togRebirth" class="tog-btn" onclick="toggleCfg('AUTO_REBIRTH')">...</button></div>
+          <div class="tog"><div><strong>Auto-Rebirth (VPS)</strong><div class="sub">Automatický Rebirth na serveru</div></div><button id="togRebirth" class="tog-btn" onclick="toggleCfg('AUTO_REBIRTH')">...</button></div>
+          <div class="tog"><div><strong>🤖 Browser Auto-Rebirth</strong><div class="sub">Opravená pojistka z prohlížeče (hlídá konec boomu a odpálí Rebirth přes Gist)</div></div><button id="togBrowserRb" class="tog-btn" onclick="toggleBrowserRb()">...</button></div>
           <div class="tog"><div><strong>Tajná bomba</strong><div class="sub">Drží banku a odpálí hlasy až před koncem</div></div><button id="togBomb" class="tog-btn" onclick="toggleCfg('SECRET_ENDGAME_BOMB')">...</button></div>
         </div>
       </div>
@@ -313,16 +315,17 @@
     <section id="v-tree" class="view">
       <div class="card" style="margin-bottom:16px">
         <div class="c-head">
-          <span class="c-title">🔁 Rebirth Stratég & Simulátor bodů</span>
-          <div style="display:flex;align-items:center;gap:8px">
+          <span class="c-title">🔁 Rebirth Stratég & Browser Autopilot</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span class="cyan" id="rbStatus">-</span>
+            <button id="rbAutoBtn" class="btn-sm green" onclick="toggleBrowserRb()">🤖 Autopilot: ON</button>
             <button id="rbNowBtn" class="btn-sm danger" style="display:none" onclick="sendCmd('FORCE_REBIRTH',{},'Spustit REBIRTH HNED TEĎ?')">🔁 Rebirth TEĎ</button>
           </div>
         </div>
         <div class="mini-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
           <div class="mini"><div class="sub">Aktuální Rebirthy</div><div class="mini-v" id="rbCur">-</div><div class="sub" id="rbNextMult">-</div></div>
-          <div class="mini"><div class="sub">Cíl dalšího Rebirthu</div><div class="mini-v" style="color:var(--accent)" id="rbTarget">-</div><div class="sub" id="rbEta">-</div></div>
-          <div class="mini"><div class="sub">Body teď vs. Cíl</div><div class="mini-v" style="color:var(--green)" id="rbPts">-</div><div class="sub" id="rbCost">-</div></div>
+          <div class="mini"><div class="sub">Optimální cíl Rebirthu</div><div class="mini-v" style="color:var(--accent)" id="rbTarget">-</div><div class="sub" id="rbEta">-</div></div>
+          <div class="mini"><div class="sub">Body teď vs. Optimální cíl</div><div class="mini-v" style="color:var(--green)" id="rbPts">-</div><div class="sub" id="rbCost">-</div></div>
           <div class="mini"><div class="sub">Další plánovaný uzel</div><div class="mini-v" style="font-size:15px;color:var(--pink)" id="rbNextNode">-</div><div class="sub" id="rbTreeProg">-</div></div>
         </div>
         <div class="bar" style="height:10px;margin-top:12px"><div class="bar-f" id="rbBar" style="width:0%"></div></div>
@@ -378,9 +381,6 @@
 </div>
 
 <script>
-// =========================================================================
-// E2E ŠIFROVÁNÍ & DEŠIFROVÁNÍ (ChaCha20 + HMAC-SHA256 + PBKDF2)
-// =========================================================================
 const K256 = new Uint32Array([
   0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
   0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
@@ -531,9 +531,6 @@ function encryptEnvelope(plaintextStr, passStr) {
   return JSON.stringify({ v: 1, s: saltB64, n: u8ToB64(nonce), m: u8ToB64(mac), c: u8ToB64(ct) });
 }
 
-// =========================================================================
-// APLIKACE, TREZOR & DÁLKOVÉ OVLÁDÁNÍ
-// =========================================================================
 const isExternal = location.hostname.includes('github.io') || location.protocol === 'file:' || new URLSearchParams(location.search).has('gist');
 const ghOwner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
 
@@ -548,6 +545,7 @@ if (location.hash.length > 1) {
 let vaultKey = localStorage.getItem('pu_vault_key') || '';
 let gistId = new URLSearchParams(location.search).get('gist') || localStorage.getItem('pu_gist_id') || '';
 let gistToken = localStorage.getItem('pu_gist_token') || '';
+let browserRbOn = localStorage.getItem('pu_browser_rb') !== '0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f = n => Math.floor(n || 0).toLocaleString('cs-CZ');
@@ -573,6 +571,59 @@ function showToast(msg, cls = '') {
   el.textContent = msg;
   el.className = 'toast-bar ' + cls;
   el.style.display = 'block';
+}
+
+function toggleBrowserRb() {
+  browserRbOn = !browserRbOn;
+  localStorage.setItem('pu_browser_rb', browserRbOn ? '1' : '0');
+  if (curData) { renderControlPanel(curData); renderTree(curData); }
+  showToast(browserRbOn ? '🤖 Browser Auto-Rebirth ZAPNUT (hlídá konec boomu)' : '⛔ Browser Auto-Rebirth VYPNUT', browserRbOn ? 'ok' : '');
+}
+
+// Výpočet opraveného optimálního Rebirth plánu přímo v prohlížeči (řeší bug !almostNextPt z v12.0!)
+const OPTIMAL_RB_TABLE = [8, 12, 14, 15, 16, 15, 14, 12, 10];
+function computeOptimalRbPlan(d) {
+  const rb = d.rebirth || {};
+  const r = rb.count || 0;
+  const cost = rb.cost || 1e8;
+  const base = rb.pointsBase || 3;
+  const bank = d.cookies || 0;
+  const gain = rb.gainNow || 0;
+  const tPts = OPTIMAL_RB_TABLE[Math.min(r, OPTIMAL_RB_TABLE.length - 1)];
+  const tBank = Math.ceil(cost * ((tPts / base) ** 2));
+  const nextPtBank = Math.ceil(cost * (((Math.max(base, gain) + 1) / base) ** 2));
+  const nextPtSec = (nextPtBank - bank) / Math.max(1, d.effCps || 1);
+  const stopSec = (d.config?.rebirthStopHours ?? 42) * 3600;
+  const allowed = !!(d.config?.autoRebirth) && !d.config?.paused && (d.contestRemainSec > stopSec) && !['FINAL_BOMB','SECRET_VAULT','ENDGAME','STOPPED'].includes(d.phase);
+  return { r, tPts, tBank, gain, nextPtSec, allowed };
+}
+
+function checkBrowserAutoRebirth(d) {
+  if (!browserRbOn || !gistId || !gistToken || pendingCmdId) return;
+  const p = computeOptimalRbPlan(d);
+  if (!p.allowed) return;
+
+  if (p.gain >= p.tPts) {
+    let hit = null;
+    try { hit = JSON.parse(localStorage.getItem('pu_rb_hit') || 'null'); } catch {}
+    if (!hit || hit.r !== p.r) {
+      hit = { r: p.r, ts: Date.now() };
+      localStorage.setItem('pu_rb_hit', JSON.stringify(hit));
+    }
+    const elapsedMs = Date.now() - hit.ts;
+    const gSec = d.golden?.inSec ?? 999;
+    const goldenSoon = gSec <= 35 && gSec >= 0;
+    const boomDone = p.nextPtSec > 45 || elapsedMs >= 360000 || p.gain >= p.tPts + 8;
+
+    if (boomDone && !goldenSoon) {
+      let lastSent = null;
+      try { lastSent = JSON.parse(localStorage.getItem('pu_rb_sent') || 'null'); } catch {}
+      if (!lastSent || (lastSent.r !== p.r && (Date.now() - lastSent.ts) > 600000)) {
+        localStorage.setItem('pu_rb_sent', JSON.stringify({ r: p.r, ts: Date.now() }));
+        sendCmd('FORCE_REBIRTH');
+      }
+    }
+  }
 }
 
 function showLock(msg = '') {
@@ -789,6 +840,10 @@ function renderControlPanel(d) {
   bR.textContent = c.autoRebirth ? '✅ ZAPNUTO' : '⛔ VYPNUTO';
   bR.className = 'tog-btn ' + (c.autoRebirth ? 'on' : '');
 
+  const bBR = document.getElementById('togBrowserRb');
+  bBR.textContent = browserRbOn ? (gistToken ? '✅ AKTIVNÍ (hlídá boom)' : '⚠️ Zadej GitHub Token') : '⛔ VYPNUTO';
+  bBR.className = 'tog-btn ' + (browserRbOn && gistToken ? 'on' : (browserRbOn ? 'warn' : ''));
+
   const bB = document.getElementById('togBomb');
   bB.textContent = c.secretBomb ? '💣 ZAPNUTO (Anti-snipe)' : '🗳️ VYPNUTO (Průběžně)';
   bB.className = 'tog-btn ' + (c.secretBomb ? 'on' : '');
@@ -832,21 +887,28 @@ function renderLb(d) {
 
 function renderTree(d) {
   const rb = d.rebirth || {};
-  document.getElementById('rbStatus').textContent = rb.reason || '-';
+  const opt = computeOptimalRbPlan(d);
+  const optEta = Math.ceil(Math.max(0, opt.tBank - (d.cookies || 0)) / Math.max(1, d.effCps || 1));
+
+  document.getElementById('rbStatus').textContent = opt.gain >= opt.tPts ? `🔥 Cíl +${opt.tPts} b. splněn (čekám na konec boomu)` : `Cíl: +${opt.tPts} b. (${fShort(opt.tBank)})`;
   document.getElementById('rbNowBtn').style.display = (rb.gainNow || 0) > 0 ? 'inline-block' : 'none';
+  const ab = document.getElementById('rbAutoBtn');
+  ab.textContent = browserRbOn ? (gistToken ? '🤖 Autopilot: ON' : '🤖 Autopilot: bez tokenu') : '🤖 Autopilot: OFF';
+  ab.className = 'btn-sm ' + (browserRbOn && gistToken ? 'green' : 'danger');
+
   document.getElementById('rbCur').textContent = `${rb.count || 0}× (×${rb.mult || 1})`;
   document.getElementById('rbNextMult').textContent = `Další: ×${rb.nextMult || 1.3} trvale`;
-  document.getElementById('rbTarget').textContent = rb.allowed ? fShort(rb.targetBank) : 'Zastaveno';
-  document.getElementById('rbEta').textContent = rb.allowed ? `ETA: ${ft(rb.etaSec)}` : 'Příprava na 2× Finále';
-  document.getElementById('rbPts').textContent = `+${rb.gainNow || 0} b. / cíl +${rb.targetPts || 0} b.`;
+  document.getElementById('rbTarget').textContent = opt.allowed ? fShort(opt.tBank) : 'Zastaveno';
+  document.getElementById('rbEta').textContent = opt.allowed ? (opt.gain >= opt.tPts ? `Další bod za ${ft(opt.nextPtSec)}` : `Odhad: ${ft(optEta)} (s růstem dřív)`) : 'Příprava na 2× Finále';
+  document.getElementById('rbPts').textContent = `+${rb.gainNow || 0} b. / cíl +${opt.tPts} b.`;
   document.getElementById('rbCost').textContent = `Volné body teď: ${rb.points || 0} b. · Min. cena: ${fShort(rb.cost)}`;
   document.getElementById('rbNextNode').textContent = `🎯 ${rb.nextTreeName || '-'}`;
   document.getElementById('rbTreeProg').textContent = `Strom: ${rb.treeLevelsOwned || 0} / ${rb.treeLevelsMax || 55} úrovní`;
-  const rbPct = rb.targetBank > 0 ? Math.min(100, Math.floor((d.cookies / rb.targetBank) * 100)) : 100;
+  const rbPct = opt.tBank > 0 ? Math.min(100, Math.floor((d.cookies / opt.tBank) * 100)) : 100;
   document.getElementById('rbBar').style.width = rbPct + '%';
 
   const base = rb.pointsBase || 3, cost = rb.cost || 1e8;
-  const ths = [3, 6, 9, 12, 15, 18].map(p => `<strong>+${p} b.</strong>: ${fShort(cost * ((p / base) ** 2))}`).join(' · ');
+  const ths = [3, 6, 9, 12, 15, 16, 18].map(p => `<strong>+${p} b.</strong>: ${fShort(cost * ((p / base) ** 2))}`).join(' · ');
   document.getElementById('rbThresholds').innerHTML = `Prahy bodů pro Rebirth #${(rb.count || 0) + 1}: ${ths}`;
   document.getElementById('treeDiscLine').textContent = `Aktivní slevy: budovy -${rb.upgradeDiscount || 0}% · hlasy -${rb.voteDiscount || 0}%`;
 
@@ -986,15 +1048,17 @@ async function load(fromUnlock = false) {
     document.getElementById('resLine').textContent = `Rezerva: ${fShort(d.golden.reserve)} · Volné: ${fShort(d.golden.spendable)} · Úrok banky: ${ft(d.golden.bankPaybackSec)}`;
 
     const rb = d.rebirth || {}, fc = d.forecast || {};
+    const opt = computeOptimalRbPlan(d);
+    const optEta = Math.ceil(Math.max(0, opt.tBank - (d.cookies || 0)) / Math.max(1, d.effCps || 1));
     document.getElementById('planText').innerHTML =
-      `Rebirthy: <strong style="color:#fff">${rb.count || 0}× (×${rb.mult || 1})</strong> · Další: <strong style="color:var(--accent)">${rb.allowed ? `+${rb.targetPts} b. za ${ft(rb.etaSec)}` : 'Finální run!'}</strong><br>` +
+      `Rebirthy: <strong style="color:#fff">${rb.count || 0}× (×${rb.mult || 1})</strong> · Další cíl: <strong style="color:var(--accent)">${opt.allowed ? `+${opt.tPts} b. (${fShort(opt.tBank)} · ETA ${ft(optEta)})` : 'Finální run!'}</strong><br>` +
       `Tajná bomba: <strong style="color:var(--pink)">${esc(fc.bombAtStr || '-')}</strong> · Min. odhad banky: <strong style="color:#fff">~${fc.cookiesB || 0} mld.</strong><br>` +
       `Odhad skóre 23. 12.: <strong style="color:var(--green)">~${fc.estTotalVotes || '?'} hlasů</strong> (+${fc.freeLeft || 0} běžných + ${fc.extraBonus || 0} bonus)`;
 
     const tPct = d.target ? d.target.pct : 100;
     document.getElementById('targetBar').style.width = tPct + '%';
     document.getElementById('targetCta').textContent = d.config?.paused ? '⏸️ BOT JE POZASTAVEN (klikni na Ovládání)'
-      : rb.prep ? `🔁 REBIRTH PREP: ${fShort(d.cookies)} / ${fShort(rb.targetBank)} (+${rb.targetPts} b.)`
+      : rb.prep ? `🔁 REBIRTH PREP: ${fShort(d.cookies)} / ${fShort(opt.tBank)} (+${opt.tPts} b.)`
       : d.target ? `🎯 Cíl: ${d.target.name}${d.target.beatsBank ? ' ⚡' : ''} (${d.target.pct}% · ETA ${ft(d.target.etaSec)})`
       : `💣 Tajná rezerva · Další hlas: ${fShort(d.votes.nextCost)}`;
 
@@ -1010,7 +1074,7 @@ async function load(fromUnlock = false) {
     document.getElementById('mGoldCap').textContent = `${d.golden.perHour || 15}/h · Strop ${d.golden.capPerCps || 900}×`;
 
     document.getElementById('mReb').textContent = `${rb.count || 0}× (×${rb.mult || 1})`;
-    document.getElementById('mRebSub').textContent = `Strom: ${rb.treeLevelsOwned||0}/${rb.treeLevelsMax||55} · +${rb.gainNow||0} b. teď`;
+    document.getElementById('mRebSub').textContent = `Strom: ${rb.treeLevelsOwned||0}/${rb.treeLevelsMax||55} · +${rb.gainNow||0}/${opt.tPts} b.`;
     document.getElementById('mRebDisc').textContent = `Slevy: budovy -${rb.upgradeDiscount||0}% · hlasy -${rb.voteDiscount||0}%`;
 
     const fr = d.fraud || { score: 0, limit: 1000, flags: [] }, cl = d.clicks || {};
@@ -1048,6 +1112,7 @@ async function load(fromUnlock = false) {
     renderChat(d);
     renderChart(d.chart || []);
     renderLog();
+    checkBrowserAutoRebirth(d);
     return true;
   } catch (e) {
     if (fromUnlock || e.badKey) {
