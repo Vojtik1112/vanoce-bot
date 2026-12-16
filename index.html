@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>✦ Vánoční Bot v10.0</title>
+<title>✦ Vánoční Bot v11.0</title>
 <style>
   :root {
     --bg:#09080c; --shell:#121017; --side:#0d0b12; --card:#100e15; --inner:#17141f;
@@ -30,7 +30,7 @@
   .icon-btn { width:38px; height:38px; border-radius:50%; background:var(--card); border:1px solid var(--border); color:var(--text); cursor:pointer; display:grid; place-items:center; font-size:15px; transition:.2s; }
   .icon-btn:hover { border-color:var(--accent); }
   .prof { display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:4px 16px 4px 5px; }
-  .av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#120d1a; font-weight:800; font-size:13px; display:grid; place-items:center; }
+  .av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#120d1a; font-weight:800; font-size:13px; display:grid; place-items:center; overflow:hidden; }
   .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
   .pills { display:flex; gap:6px; flex-wrap:wrap; }
   .pill { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:7px 14px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; transition:.2s; }
@@ -57,8 +57,10 @@
   .cta { width:100%; margin-top:12px; padding:10px 14px; border-radius:999px; border:1px solid rgba(240,166,202,.45); background:linear-gradient(90deg,rgba(196,155,255,.35),rgba(240,166,202,.35)); color:#fff; font-weight:700; font-size:12px; cursor:pointer; position:relative; }
   .lb-row { display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; }
   .lb-row:last-child { border-bottom:none; }
-  .lb-row.me { background:rgba(196,155,255,.11); border-radius:8px; padding:8px; }
-  .lb-left { display:flex; align-items:center; gap:9px; min-width:0; }
+  .lb-row.me { background:rgba(196,155,255,.12); border-radius:8px; padding:8px; }
+  .lb-left { display:flex; align-items:center; gap:8px; min-width:0; }
+  .lb-img { width:24px; height:24px; border-radius:50%; object-fit:cover; border:1px solid var(--border); flex-shrink:0; background:var(--inner); }
+  .lb-img.sq { border-radius:6px; width:32px; }
   .rk { width:22px; height:22px; border-radius:50%; background:var(--inner); border:1px solid var(--border); font-size:11px; font-weight:700; display:grid; place-items:center; flex-shrink:0; }
   .lb-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
   .pos { color:var(--green); font-size:11px; font-weight:700; }
@@ -101,7 +103,7 @@
 <div class="shell">
   <aside class="side">
     <div>
-      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v10.0</span></div>
+      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v11.0</span></div>
       <nav class="nav">
         <button class="active" data-v="dash" onclick="setView('dash')">📊 Dashboard</button>
         <button data-v="tree" onclick="setView('tree')">🌳 Rebirth & Strom</button>
@@ -133,7 +135,7 @@
         <button class="icon-btn" id="shieldBtn" title="Stav kódu stránky">🛡️</button>
         <button class="icon-btn" onclick="load()" title="Obnovit data">🔄</button>
         <div class="prof">
-          <div class="av">V</div>
+          <div class="av" id="profAv">V</div>
           <div><div style="font-size:12px;font-weight:700" id="profName">vojtikkk</div><div style="font-size:10px;color:var(--muted)" id="profRank">#1 · 24/7</div></div>
         </div>
       </div>
@@ -248,7 +250,8 @@
 
     <section id="v-log" class="view">
       <div class="card" style="margin-bottom:16px">
-        <div class="c-head"><span class="c-title">🛡️ Fraud Score & Bezpečnostní vlajky</span><span class="pos" id="fraudHead">0 / 1000</span></div>
+        <div class="c-head"><span class="c-title">🛡️ Fraud Score, Bezpečnostní vlajky & Rozpočet kliků</span><span class="pos" id="fraudHead">0 / 1000</span></div>
+        <div class="sub" style="margin-bottom:10px" id="clickBudgetLine">-</div>
         <div class="mini-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))" id="fraudFlagsBox"></div>
       </div>
       <div class="card" style="flex:1;display:flex;flex-direction:column">
@@ -322,22 +325,24 @@ function setLogMode(all) {
   if (all) load(); else renderLog();
 }
 
-function renderLbRows(list, hiId, limit) {
+function renderLbRows(list, hiId, limit, isGame) {
   if (!list || !list.length) return '<div class="sub">Čekám na načtení žebříčku...</div>';
   const top1 = list[0]?.votes || 0, top2 = list[1]?.votes || 0;
   return list.slice(0, limit).map(x => {
     const isMe = x.id === hiId;
     const diff = x.rank === 1 ? (x.votes - top2) : (x.votes - top1);
     const diffHtml = x.rank === 1 ? `<span class="pos">+${diff} hl.</span>` : `<span class="neg">${diff} hl.</span>`;
-    return `<div class="lb-row ${isMe ? 'me' : ''}"><div class="lb-left"><span class="rk">${x.rank}</span><span class="lb-name">${esc(x.name)}</span></div><div style="text-align:right"><strong>${x.votes} hl.</strong><div>${diffHtml}</div></div></div>`;
+    const imgUrl = isGame ? x.thumb : x.avatar;
+    const imgHtml = imgUrl ? `<img class="lb-img ${isGame ? 'sq' : ''}" src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+    return `<div class="lb-row ${isMe ? 'me' : ''}"><div class="lb-left"><span class="rk">${x.rank}</span>${imgHtml}<span class="lb-name">${esc(x.name)}</span></div><div style="text-align:right"><strong>${x.votes} hl.</strong><div>${diffHtml}</div></div></div>`;
   }).join('');
 }
 
 function renderLb(d) {
   const lb = d.leaderboards || {};
-  document.getElementById('lbMini').innerHTML = renderLbRows(lbTab === 'players' ? lb.players : lb.games, lbTab === 'players' ? 59 : 19, 5);
-  document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10);
-  document.getElementById('lbFullG').innerHTML = renderLbRows(lb.games, 19, 10);
+  document.getElementById('lbMini').innerHTML = renderLbRows(lbTab === 'players' ? lb.players : lb.games, lbTab === 'players' ? 59 : 19, 5, lbTab === 'games');
+  document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10, false);
+  document.getElementById('lbFullG').innerHTML = renderLbRows(lb.games, 19, 10, true);
 }
 
 function renderTree(d) {
@@ -484,6 +489,9 @@ async function load() {
     pb.className = 'phase-pill p-' + d.phase;
     document.getElementById('profName').textContent = d.leaderboards?.myName || 'vojtikkk';
     document.getElementById('profRank').textContent = `#${d.leaderboards?.myRank || 1} Hráč · ${d.leaderboards?.myVotes || '?'} hl.`;
+    if (d.leaderboards?.myAvatar) {
+      document.getElementById('profAv').innerHTML = `<img src="${esc(d.leaderboards.myAvatar)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.textContent='V'">`;
+    }
     document.getElementById('remainPill').textContent = `Zbývá ${ft(d.contestRemainSec)}`;
 
     document.getElementById('cookies').textContent = '🍪 ' + fShort(d.cookies);
@@ -504,7 +512,7 @@ async function load() {
         ? `🎯 Cíl: ${d.target.name}${d.target.beatsBank ? ' ⚡' : ''} (${d.target.pct}% · ETA ${ft(d.target.etaSec)})`
         : `💣 Tajná rezerva · Další hlas: ${fShort(d.votes.nextCost)}`;
 
-    document.getElementById('lbTime').textContent = `Kontrola ${d.leaderboards?.checkedAt || '--:--'}`;
+    document.getElementById('lbTime').textContent = `Žebříčky ${d.leaderboards?.checkedAt || '--:--'}`;
     document.getElementById('mVotes').textContent = `${d.leaderboards?.myVotes || d.votes.boughtTotal} hl.`;
     document.getElementById('mVotesSub').textContent = `Hráč +${d.leaderboards?.playerLead ?? '?'} · Hra ${d.leaderboards?.gameLead >= 0 ? '+' : ''}${d.leaderboards?.gameLead ?? '?'}`;
     document.getElementById('mVotesNext').textContent = `Dobití: ${ft(d.votes.nextRegenSec)} · #${d.votes.boughtTotal} bonus`;
@@ -524,9 +532,10 @@ async function load() {
     document.getElementById('mFraud').style.color = fr.score === 0 ? 'var(--green)' : (fr.score < 200 ? 'var(--amber)' : 'var(--red)');
     document.getElementById('mCodeSub').textContent = cl.statusLabel || 'Safe';
     document.getElementById('mCodeSub').className = cl.killedByFraud ? 'neg' : 'pos';
-    document.getElementById('mFraudSub').textContent = `Wipy: ${fr.wipes || 0} · Kliky/h: ${f(cl.leftHour)}`;
+    document.getElementById('mFraudSub').textContent = `Kliky: ${f(cl.leftHour)}/${f(cl.maxHour || 30000)} (${ft(cl.hourResetSec)}) · Wipy: ${fr.wipes || 0}`;
 
     document.getElementById('fraudHead').textContent = `${fr.score} / ${fr.limit} bodů (Wipy: ${fr.wipes || 0})`;
+    document.getElementById('clickBudgetLine').textContent = `Rozpočet kliků: Hodina ${f(cl.leftHour)} / ${f(cl.maxHour || 30000)} (reset za ${ft(cl.hourResetSec)}) · Minuta ${f(cl.leftMin)} / ${f(cl.maxMin || 600)} (reset za ${ft(cl.minResetSec)}) · Odesláno v relaci: ${f(cl.sessionSent)}`;
     document.getElementById('fraudFlagsBox').innerHTML = (fr.flags || []).map(fl =>
       `<div class="mini"><div class="sub">${esc(fl.label)}</div><div class="mini-v" style="font-size:15px;color:${fl.count>0?'var(--red)':'var(--green)'}">${fl.count}× · ${fl.points} b.</div></div>`
     ).join('') || '<div class="sub">Žádné záznamy vlajek.</div>';
