@@ -3,83 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>✦ Vánoční Bot v8.0</title>
+<title>✦ Vánoční Bot v8.2</title>
 <style>
   :root {
-    --bg:#09080c; --shell:#141219; --side:#0e0c13; --card:#100e15; --inner:#17141f;
+    --bg:#09080c; --shell:#121017; --side:#0d0b12; --card:#100e15; --inner:#17141f;
     --border:#262133; --text:#f3f0fa; --muted:#8e86a3; --accent:#c49bff; --pink:#f0a6ca;
     --green:#4ade80; --red:#fb7185; --amber:#fbbf24;
   }
   * { box-sizing:border-box; }
-  body { margin:0; padding:18px; background:radial-gradient(circle at 18% 0%,#261838 0%,var(--bg) 52%); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; min-height:100vh; }
-  .shell { max-width:1180px; margin:0 auto; background:var(--shell); border:1px solid var(--border); border-radius:22px; display:grid; grid-template-columns:215px 1fr; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.65); }
-  .side { background:var(--side); border-right:1px solid var(--border); padding:22px 14px; display:flex; flex-direction:column; justify-content:space-between; }
-  .brand { font-weight:800; font-size:15px; display:flex; align-items:center; gap:8px; padding:4px 10px 20px; }
-  .brand span.logo { background:linear-gradient(135deg,var(--accent),var(--pink)); -webkit-background-clip:text; color:transparent; font-size:18px; }
+  html, body { margin:0; padding:0; width:100%; min-height:100vh; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+  .shell { width:100%; min-height:100vh; background:radial-gradient(circle at 22% 0%,#1f142e 0%,var(--shell) 45%); display:grid; grid-template-columns:235px 1fr; }
+  .side { background:var(--side); border-right:1px solid var(--border); padding:24px 14px; display:flex; flex-direction:column; justify-content:space-between; }
+  .brand { font-weight:800; font-size:16px; display:flex; align-items:center; gap:8px; padding:4px 10px 22px; }
+  .brand span.logo { background:linear-gradient(135deg,var(--accent),var(--pink)); -webkit-background-clip:text; color:transparent; font-size:20px; }
   .nav { display:flex; flex-direction:column; gap:6px; }
-  .nav button, .side-foot a { width:100%; text-align:left; background:transparent; border:1px solid transparent; color:var(--muted); padding:10px 12px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:10px; text-decoration:none; transition:.2s; }
+  .nav button, .side-foot a { width:100%; text-align:left; background:transparent; border:1px solid transparent; color:var(--muted); padding:11px 13px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:10px; text-decoration:none; transition:.2s; }
   .nav button:hover, .side-foot a:hover { color:var(--text); background:rgba(196,155,255,.07); }
   .nav button.active { color:#fff; background:linear-gradient(90deg,rgba(196,155,255,.32),rgba(196,155,255,.06)); border-color:rgba(196,155,255,.28); box-shadow:0 0 22px rgba(196,155,255,.15); }
   .side-foot { border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:4px; }
-  .main { padding:22px 24px; min-width:0; }
+  .main { padding:24px 32px; display:flex; flex-direction:column; min-height:100vh; min-width:0; }
   .hdr { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-  .welcome h1 { margin:0; font-size:22px; font-weight:700; }
+  .welcome h1 { margin:0; font-size:24px; font-weight:700; }
   .welcome h1 span { color:var(--accent); font-weight:600; }
   .sub { font-size:12px; color:var(--muted); margin-top:3px; }
   .hdr-right { display:flex; align-items:center; gap:8px; }
-  .icon-btn { width:36px; height:36px; border-radius:50%; background:var(--card); border:1px solid var(--border); color:var(--text); cursor:pointer; display:grid; place-items:center; font-size:15px; transition:.2s; }
+  .icon-btn { width:38px; height:38px; border-radius:50%; background:var(--card); border:1px solid var(--border); color:var(--text); cursor:pointer; display:grid; place-items:center; font-size:15px; transition:.2s; }
   .icon-btn:hover { border-color:var(--accent); }
-  .prof { display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:4px 14px 4px 5px; }
-  .av { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#120d1a; font-weight:800; font-size:13px; display:grid; place-items:center; }
+  .prof { display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:4px 16px 4px 5px; }
+  .av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#120d1a; font-weight:800; font-size:13px; display:grid; place-items:center; }
   .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
   .pills { display:flex; gap:6px; flex-wrap:wrap; }
-  .pill { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:7px 14px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; transition:.2s; }
+  .pill { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:7px 15px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; transition:.2s; }
   .pill.active { color:#fff; background:radial-gradient(circle at 50% 100%,rgba(240,166,202,.45),rgba(196,155,255,.22)); border-color:rgba(196,155,255,.45); }
-  .phase-pill { padding:7px 14px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--border); background:var(--card); }
+  .phase-pill { padding:7px 15px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--border); background:var(--card); }
   .p-GROWTH { color:#6ee7b7; border-color:rgba(74,222,128,.35); }
   .p-RESERVE_BUILD, .p-GOLDEN_HOLD { color:var(--amber); border-color:rgba(251,191,36,.35); }
   .p-SECRET_VAULT { color:var(--accent); border-color:rgba(196,155,255,.45); box-shadow:0 0 18px rgba(196,155,255,.18); }
   .p-FINAL_BOMB, .p-ENDGAME { color:var(--pink); border-color:rgba(240,166,202,.5); }
   .alert-bar { display:none; background:linear-gradient(90deg,rgba(244,63,94,.22),rgba(244,63,94,.08)); border:1px solid rgba(251,113,133,.6); color:#ffe4e6; padding:12px 14px; border-radius:14px; margin-bottom:14px; font-size:13px; }
-  .bento { display:grid; grid-template-columns:1.05fr 1fr 1.05fr; gap:14px; margin-bottom:14px; }
-  .col-stack { display:flex; flex-direction:column; gap:14px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; position:relative; overflow:hidden; }
-  .glow-top::before { content:""; position:absolute; top:-40px; right:-30px; width:190px; height:160px; background:radial-gradient(circle,rgba(196,155,255,.32),rgba(240,166,202,.12) 45%,transparent 72%); pointer-events:none; }
-  .glow-bot::before { content:""; position:absolute; bottom:-55px; left:50%; transform:translateX(-50%); width:230px; height:130px; background:radial-gradient(circle,rgba(240,166,202,.38),rgba(196,155,255,.15) 50%,transparent 75%); pointer-events:none; }
+  .view { display:none; } .view.active { display:flex; flex-direction:column; flex:1; }
+  .bento { display:grid; grid-template-columns:1.05fr 1fr 1.05fr; gap:16px; margin-bottom:16px; }
+  .col-stack { display:flex; flex-direction:column; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; position:relative; overflow:hidden; }
+  .glow-top::before { content:""; position:absolute; top:-40px; right:-30px; width:210px; height:170px; background:radial-gradient(circle,rgba(196,155,255,.32),rgba(240,166,202,.12) 45%,transparent 72%); pointer-events:none; }
+  .glow-bot::before { content:""; position:absolute; bottom:-55px; left:50%; transform:translateX(-50%); width:250px; height:135px; background:radial-gradient(circle,rgba(240,166,202,.38),rgba(196,155,255,.15) 50%,transparent 75%); pointer-events:none; }
   .c-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; position:relative; }
   .c-title { font-size:13px; font-weight:600; color:#d8d1e8; }
-  .big-val { font-size:28px; font-weight:800; letter-spacing:-.02em; margin:6px 0 4px; position:relative; }
-  .cta { width:100%; margin-top:12px; padding:9px 14px; border-radius:999px; border:1px solid rgba(240,166,202,.45); background:linear-gradient(90deg,rgba(196,155,255,.35),rgba(240,166,202,.35)); color:#fff; font-weight:700; font-size:12px; cursor:pointer; position:relative; }
-  .lb-row { display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; }
+  .big-val { font-size:32px; font-weight:800; letter-spacing:-.02em; margin:6px 0 4px; position:relative; }
+  .cta { width:100%; margin-top:12px; padding:10px 14px; border-radius:999px; border:1px solid rgba(240,166,202,.45); background:linear-gradient(90deg,rgba(196,155,255,.35),rgba(240,166,202,.35)); color:#fff; font-weight:700; font-size:12px; cursor:pointer; position:relative; }
+  .lb-row { display:flex; justify-content:space-between; align-items:center; padding:9px 6px; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; }
   .lb-row:last-child { border-bottom:none; }
-  .lb-row.me { background:rgba(196,155,255,.1); border-radius:8px; padding:8px 8px; }
+  .lb-row.me { background:rgba(196,155,255,.1); border-radius:8px; padding:9px 8px; }
   .lb-left { display:flex; align-items:center; gap:9px; min-width:0; }
   .rk { width:22px; height:22px; border-radius:50%; background:var(--inner); border:1px solid var(--border); font-size:11px; font-weight:700; display:grid; place-items:center; flex-shrink:0; }
   .lb-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
   .pos { color:var(--green); font-size:11px; font-weight:700; }
   .neg { color:var(--red); font-size:11px; font-weight:700; }
   .mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .mini { background:var(--inner); border:1px solid var(--border); border-radius:12px; padding:12px; }
-  .mini-v { font-size:17px; font-weight:800; margin:4px 0 2px; }
+  .mini { background:var(--inner); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .mini-v { font-size:18px; font-weight:800; margin:4px 0 2px; }
   .bar { height:6px; background:#231e30; border-radius:999px; overflow:hidden; margin-top:8px; }
   .bar-f { height:100%; background:linear-gradient(90deg,var(--accent),var(--pink)); transition:width .4s; }
-  .chart-wrap { position:relative; height:190px; margin-top:8px; }
+  .chart-card { flex:1; display:flex; flex-direction:column; min-height:260px; }
+  .chart-wrap { position:relative; flex:1; min-height:200px; margin-top:8px; }
   .chart-wrap svg { width:100%; height:100%; display:block; }
   .tip { position:absolute; pointer-events:none; display:none; background:#1c1828; border:1px solid rgba(196,155,255,.45); border-radius:10px; padding:7px 10px; font-size:12px; box-shadow:0 8px 24px rgba(0,0,0,.5); z-index:5; white-space:nowrap; }
   table { width:100%; border-collapse:collapse; font-size:13px; }
-  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid rgba(255,255,255,.06); }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid rgba(255,255,255,.06); }
   th { color:var(--muted); font-size:11px; text-transform:uppercase; }
   tr.best { background:rgba(196,155,255,.12); color:#e9d5ff; font-weight:700; }
-  .logs { font-family:ui-monospace,monospace; font-size:12px; background:#0a090f; border:1px solid var(--border); border-radius:12px; padding:12px; max-height:360px; overflow-y:auto; white-space:pre-wrap; line-height:1.55; color:#d4cfe3; }
-  .view { display:none; } .view.active { display:block; }
-  @media (max-width:960px) { .shell { grid-template-columns:1fr; } .side { display:none; } .bento { grid-template-columns:1fr; } }
+  .logs { font-family:ui-monospace,monospace; font-size:12px; background:#0a090f; border:1px solid var(--border); border-radius:12px; padding:14px; flex:1; min-height:420px; max-height:72vh; overflow-y:auto; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; color:#d4cfe3; }
+  @media (max-width:960px) { .shell { grid-template-columns:1fr; } .side { display:none; } .main { padding:16px; } .bento { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="side">
     <div>
-      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--muted);font-weight:600">v8.0</span></div>
+      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--muted);font-weight:600">v8.2</span></div>
       <nav class="nav">
         <button class="active" data-v="dash" onclick="setView('dash')">📊 Dashboard</button>
         <button data-v="lb" onclick="setView('lb')">🏆 Žebříčky</button>
@@ -160,7 +161,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card chart-card">
         <div class="c-head">
           <div><span class="c-title">Vývoj pekárny</span> <span class="sub" id="chartSub"></span></div>
           <div class="pills" style="gap:4px">
@@ -170,13 +171,13 @@
         </div>
         <div class="chart-wrap" id="chartBox">
           <div class="tip" id="chartTip"></div>
-          <svg id="chartSvg" viewBox="0 0 800 180" preserveAspectRatio="none"></svg>
+          <svg id="chartSvg" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg>
         </div>
       </div>
     </section>
 
     <section id="v-lb" class="view">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
         <div class="card"><div class="c-title" style="margin-bottom:10px">🏆 Top 10 — Nejaktivnější hráč</div><div id="lbFullP"></div></div>
         <div class="card"><div class="c-title" style="margin-bottom:10px">🎮 Top 10 — Nejoblíbenější hra</div><div id="lbFullG"></div></div>
       </div>
@@ -190,7 +191,7 @@
     </section>
 
     <section id="v-log" class="view">
-      <div class="card">
+      <div class="card" style="flex:1;display:flex;flex-direction:column">
         <div class="c-head">
           <span class="c-title">Audit Log & Události (nejnovější nahoře)</span>
           <div class="pills" style="gap:6px">
@@ -207,9 +208,10 @@
 <script>
 const isExternal = location.hostname.includes('github.io') || location.protocol === 'file:' || new URLSearchParams(location.search).has('gist');
 const GIST_ID = new URLSearchParams(location.search).get('gist') || '9b40083ff6d65d2ed58249ad187a3b5d';
+const ghOwner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f = n => Math.floor(n || 0).toLocaleString('cs-CZ');
-const fShort = n => n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : f(n);
+const fShort = n => n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : n >= 1e3 ? (n/1e3).toFixed(1)+' tis.' : f(n);
 const ft = s => {
   if (s <= 0) return 'Teď';
   const d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = s%60;
@@ -222,10 +224,28 @@ const phaseMap = {
 
 let curData = null, lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '';
 
+// Bezlimitrové načítání přes gist.githubusercontent.com (žádné HTTP 403!)
+async function fetchGistRaw(file) {
+  const ts = Date.now();
+  const urls = [];
+  if (ghOwner) urls.push(`https://gist.githubusercontent.com/${ghOwner}/${GIST_ID}/raw/${file}?t=${ts}`);
+  urls.push(`https://gist.githubusercontent.com/raw/${GIST_ID}/${file}?t=${ts}`);
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r.ok) return await r.text();
+    } catch {}
+  }
+  const r = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+  if (!r.ok) throw new Error(`GitHub HTTP ${r.status}`);
+  const g = await r.json();
+  return g.files[file]?.content || '';
+}
+
 function setView(v) {
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
   document.querySelectorAll('[data-v]').forEach(el => el.classList.toggle('active', el.dataset.v === v));
-  if (v === 'log' && fullLog && !isExternal) load();
+  if (v === 'log' && fullLog) load();
 }
 function setLbTab(t) {
   lbTab = t;
@@ -243,7 +263,7 @@ function setLogMode(all) {
   fullLog = all;
   document.getElementById('logBtnEv').classList.toggle('active', !all);
   document.getElementById('logBtnAll').classList.toggle('active', all);
-  if (all && !isExternal) load(); else renderLog();
+  if (all) load(); else renderLog();
 }
 
 function renderLbRows(list, hiId, limit) {
@@ -273,34 +293,46 @@ function renderChart(rawPts) {
   const pts = rawPts.length === 1 ? [rawPts[0], rawPts[0]] : rawPts;
   const vals = pts.map(p => Number(p[chartKey] || 0));
   const minV = Math.min(...vals), maxV = Math.max(...vals);
-  const padY = (maxV - minV) * 0.15 || Math.max(1, maxV * 0.1);
+  const padY = (maxV - minV) * 0.14 || Math.max(1, maxV * 0.08);
   const y0 = Math.max(0, minV - padY), y1 = maxV + padY, span = Math.max(1, y1 - y0);
-  const W = 800, H = 170, topM = 12, botM = 24;
+  const W = 1000, H = 220, leftM = 74, rightM = 14, topM = 14, botM = 28;
+  const plotW = W - leftM - rightM, plotH = H - topM - botM;
+
   const coords = pts.map((p, i) => ({
-    x: (i / (pts.length - 1)) * W,
-    y: topM + (1 - (vals[i] - y0) / span) * (H - topM - botM),
+    x: leftM + (i / (pts.length - 1)) * plotW,
+    y: topM + (1 - (vals[i] - y0) / span) * plotH,
     p, v: vals[i]
   }));
   const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-  const areaD = `${lineD} L${W},${H - botM} L0,${H - botM} Z`;
-  const grid = [0.25, 0.5, 0.75].map(r => `<line x1="0" y1="${(topM + r*(H-topM-botM)).toFixed(1)}" x2="${W}" y2="${(topM + r*(H-topM-botM)).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>`).join('');
-  svg.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.38"/><stop offset="100%" stop-color="#f0a6ca" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${areaD}" fill="url(#cg)"/><path d="${lineD}" fill="none" stroke="#e9d5ff" stroke-width="2.4"/><line id="chX" x1="-10" y1="${topM}" x2="-10" y2="${H-botM}" stroke="rgba(240,166,202,0.45)" stroke-dasharray="3 3"/><circle id="chDot" cx="-10" cy="-10" r="5" fill="#f0a6ca" stroke="#fff" stroke-width="2"/>`;
+  const areaD = `${lineD} L${(leftM + plotW).toFixed(1)},${H - botM} L${leftM},${H - botM} Z`;
+
+  const yTicks = [0, 0.5, 1].map(r => {
+    const yy = topM + r * plotH;
+    const vv = y1 - r * span;
+    return `<line x1="${leftM}" y1="${yy.toFixed(1)}" x2="${W-rightM}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>` +
+           `<text x="${leftM-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" fill="#8e86a3" font-size="11">${esc(fShort(vv))}</text>`;
+  }).join('');
+
+  const xIdxs = [...new Set([0, Math.floor((pts.length-1)*0.33), Math.floor((pts.length-1)*0.66), pts.length-1])];
+  const xTicks = xIdxs.map(i => `<text x="${coords[i].x.toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" fill="#8e86a3" font-size="11">${esc(pts[i].l)}</text>`).join('');
+
+  svg.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.38"/><stop offset="100%" stop-color="#f0a6ca" stop-opacity="0"/></linearGradient></defs>${yTicks}${xTicks}<path d="${areaD}" fill="url(#cg)"/><path d="${lineD}" fill="none" stroke="#e9d5ff" stroke-width="2.4"/><line id="chX" x1="-10" y1="${topM}" x2="-10" y2="${H-botM}" stroke="rgba(240,166,202,0.45)" stroke-dasharray="3 3"/><circle id="chDot" cx="-10" cy="-10" r="5" fill="#f0a6ca" stroke="#fff" stroke-width="2"/>`;
 
   const box = document.getElementById('chartBox');
   box.onmousemove = (e) => {
     const rect = box.getBoundingClientRect();
-    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const idx = Math.round(rx * (coords.length - 1));
-    const pt = coords[idx];
+    const pLeft = rect.width * (leftM / W), pWidth = rect.width * (plotW / W);
+    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left - pLeft) / Math.max(1, pWidth)));
+    const pt = coords[Math.round(rx * (coords.length - 1))];
     const dot = document.getElementById('chDot'), lx = document.getElementById('chX');
     if (dot && lx) { dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); lx.setAttribute('x1', pt.x); lx.setAttribute('x2', pt.x); }
     tip.style.display = 'block';
     tip.innerHTML = `<div style="color:var(--muted);font-size:10px">${esc(pt.p.l)}</div><strong>${chartKey === 'c' ? '🍪 ' + fShort(pt.v) : '⚡ ' + f(pt.v) + '/s'}</strong>`;
-    const leftPx = Math.min(rect.width - 135, Math.max(8, (pt.x / W) * rect.width - 50));
-    tip.style.left = leftPx + 'px'; tip.style.top = Math.max(4, (pt.y / 180) * rect.height - 48) + 'px';
+    tip.style.left = Math.min(rect.width - 140, Math.max(8, (pt.x / W) * rect.width - 55)) + 'px';
+    tip.style.top = Math.max(4, (pt.y / H) * rect.height - 48) + 'px';
   };
   box.onmouseleave = () => { tip.style.display = 'none'; };
-  document.getElementById('chartSub').textContent = `(${pts.length} vzorků · Rozsah: ${fShort(minV)} – ${fShort(maxV)})`;
+  document.getElementById('chartSub').textContent = `(${rawPts.length} vzorků · Rozsah: ${fShort(minV)} – ${fShort(maxV)})`;
 }
 
 function renderLog() {
@@ -317,12 +349,9 @@ async function load() {
   try {
     let d;
     if (isExternal) {
-      const r = await fetch(`https://api.github.com/gists/${GIST_ID}`);
-      if (!r.ok) { errEl.style.display = 'block'; errEl.textContent = `⚠️ GitHub API HTTP ${r.status}`; return; }
-      const g = await r.json();
-      d = JSON.parse(g.files['status.json'].content);
-      cachedLog = g.files['audit.log']?.content || '';
-      document.getElementById('rawLink').href = g.html_url;
+      d = JSON.parse(await fetchGistRaw('status.json'));
+      document.getElementById('rawLink').href = `https://gist.github.com/${GIST_ID}`;
+      if (fullLog) cachedLog = await fetchGistRaw('audit.log');
     } else {
       const r = await fetch('status.json?t=' + Date.now());
       if (!r.ok) return;
@@ -338,7 +367,7 @@ async function load() {
     if (d.codeWatch && !d.codeWatch.ok && d.codeWatch.alert) {
       const a = d.codeWatch.alert;
       ca.style.display = 'block';
-      ca.innerHTML = `🚨 <strong>ZMĚNA KÓDU STRÁNKY DETEKOVÁNA (${esc(a.detectedAt)})!</strong> ${esc(a.reason)} · Otisk: <code>${esc(a.oldHash)} → ${esc(a.newHash)}</code> (záloha: <code>~/bot/${esc(a.savedFile || '')}</code>)`;
+      ca.innerHTML = `🚨 <strong>ZMĚNA KÓDU STRÁNKY DETEKOVÁNA (${esc(a.detectedAt)})!</strong> ${esc(a.reason)} · Otisk: <code>${esc(a.oldHash)} → ${esc(a.newHash)}</code>${a.savedFile ? ` (záloha: <code>~/bot/${esc(a.savedFile)}</code>)` : ''}`;
       document.getElementById('sideCode').innerHTML = '<span class="neg">🚨 Kód se změnil!</span>';
       document.getElementById('shieldBtn').textContent = '🚨';
       document.getElementById('mCode').textContent = '🚨 ZMĚNA!';
@@ -358,7 +387,7 @@ async function load() {
     errEl.style.display = d.lastError ? 'block' : 'none';
     if (d.lastError) errEl.textContent = '⚠️ Poslední chyba bota: ' + d.lastError;
 
-    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · ${isExternal ? '🌍 Mimo intranet' : '🏫 Intranet 24/7'}`;
+    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · ${isExternal ? '🌍 Mimo intranet (CDN)' : '🏫 Intranet 24/7'}`;
     const pb = document.getElementById('phaseBadge');
     pb.textContent = phaseMap[d.phase] || d.phase;
     pb.className = 'phase-pill p-' + d.phase;
@@ -395,7 +424,7 @@ async function load() {
 
     document.getElementById('shopMeta').textContent = `Volné nad rezervu: ${f(d.golden.spendable)} cukroví`;
     document.getElementById('shopBody').innerHTML = (d.shop || []).map((s, i) =>
-      `<tr class="${i===0 && s.eligible ? 'best' : ''}"><td>${esc(s.name)}</td><td>${s.owned}</td><td>${f(s.cost)}</td><td>+${s.gain}/s</td><td>${s.paybackHrs > 9999 ? '∞' : s.paybackHrs + ' h'}</td><td>${s.eligible ? '<span class="pos">Vhodné</span>' : '<span class="sub">Přeskočit</span>'}</td></tr>`
+      `<tr class="${i===0 && s.eligible ? 'best' : ''}"><td>${esc(s.name)}</td><td>${s.owned}</td><td>${f(s.cost)}</td><td>+${s.gain}/s</td><td>${s.paybackHrs == null || s.paybackHrs > 9999 ? '∞' : s.paybackHrs + ' h'}</td><td>${s.eligible ? '<span class="pos">Vhodné</span>' : '<span class="sub">Přeskočit</span>'}</td></tr>`
     ).join('');
 
     renderLb(d);
@@ -407,7 +436,7 @@ async function load() {
   }
 }
 load();
-setInterval(load, isExternal ? 65000 : 3000);
+setInterval(load, isExternal ? 30000 : 3000);
 </script>
 </body>
 </html>
