@@ -3,162 +3,411 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🎄 Vánoční Bot v6.1</title>
+<title>✦ Vánoční Bot v8.0</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
-  .wrap { max-width: 880px; margin: 0 auto; }
-  .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  h1 { margin: 0; font-size: 20px; color: #38bdf8; }
-  .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-  .b-GROWTH { background: #064e3b; color: #6ee7b7; }
-  .b-RESERVE_BUILD { background: #713f12; color: #fef08a; }
-  .b-ENDGAME { background: #7f1d1d; color: #fca5a5; }
-  .b-GOLDEN_HOLD { background: #78350f; color: #fde68a; }
-  .b-NIGHT { background: #1e1b4b; color: #c7d2fe; }
-  .b-ERROR, .b-BANNED { background: #991b1b; color: #fff; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
-  .box { background: #0b1220; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; }
-  .lbl { color: #94a3b8; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: .04em; }
-  .val { font-size: 21px; font-weight: 800; margin-top: 4px; }
-  .sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
-  .bar { height: 14px; background: #1e293b; border-radius: 7px; overflow: hidden; margin: 8px 0; }
-  .fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width .4s; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #1e293b; }
-  th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
-  tr.best { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; font-weight: 600; }
-  .logs { font-family: ui-monospace, monospace; font-size: 12px; background: #070b13; padding: 12px; border-radius: 8px; line-height: 1.55; color: #cbd5e1; max-height: 280px; overflow-y: auto; white-space: pre-wrap; }
-  .btn { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .err { background: #450a0a; border: 1px solid #dc2626; color: #fecaca; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; display: none; }
+  :root {
+    --bg:#09080c; --shell:#141219; --side:#0e0c13; --card:#100e15; --inner:#17141f;
+    --border:#262133; --text:#f3f0fa; --muted:#8e86a3; --accent:#c49bff; --pink:#f0a6ca;
+    --green:#4ade80; --red:#fb7185; --amber:#fbbf24;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px; background:radial-gradient(circle at 18% 0%,#261838 0%,var(--bg) 52%); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,sans-serif; min-height:100vh; }
+  .shell { max-width:1180px; margin:0 auto; background:var(--shell); border:1px solid var(--border); border-radius:22px; display:grid; grid-template-columns:215px 1fr; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.65); }
+  .side { background:var(--side); border-right:1px solid var(--border); padding:22px 14px; display:flex; flex-direction:column; justify-content:space-between; }
+  .brand { font-weight:800; font-size:15px; display:flex; align-items:center; gap:8px; padding:4px 10px 20px; }
+  .brand span.logo { background:linear-gradient(135deg,var(--accent),var(--pink)); -webkit-background-clip:text; color:transparent; font-size:18px; }
+  .nav { display:flex; flex-direction:column; gap:6px; }
+  .nav button, .side-foot a { width:100%; text-align:left; background:transparent; border:1px solid transparent; color:var(--muted); padding:10px 12px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:10px; text-decoration:none; transition:.2s; }
+  .nav button:hover, .side-foot a:hover { color:var(--text); background:rgba(196,155,255,.07); }
+  .nav button.active { color:#fff; background:linear-gradient(90deg,rgba(196,155,255,.32),rgba(196,155,255,.06)); border-color:rgba(196,155,255,.28); box-shadow:0 0 22px rgba(196,155,255,.15); }
+  .side-foot { border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:4px; }
+  .main { padding:22px 24px; min-width:0; }
+  .hdr { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .welcome h1 { margin:0; font-size:22px; font-weight:700; }
+  .welcome h1 span { color:var(--accent); font-weight:600; }
+  .sub { font-size:12px; color:var(--muted); margin-top:3px; }
+  .hdr-right { display:flex; align-items:center; gap:8px; }
+  .icon-btn { width:36px; height:36px; border-radius:50%; background:var(--card); border:1px solid var(--border); color:var(--text); cursor:pointer; display:grid; place-items:center; font-size:15px; transition:.2s; }
+  .icon-btn:hover { border-color:var(--accent); }
+  .prof { display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:4px 14px 4px 5px; }
+  .av { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#120d1a; font-weight:800; font-size:13px; display:grid; place-items:center; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; }
+  .pill { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:7px 14px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; transition:.2s; }
+  .pill.active { color:#fff; background:radial-gradient(circle at 50% 100%,rgba(240,166,202,.45),rgba(196,155,255,.22)); border-color:rgba(196,155,255,.45); }
+  .phase-pill { padding:7px 14px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--border); background:var(--card); }
+  .p-GROWTH { color:#6ee7b7; border-color:rgba(74,222,128,.35); }
+  .p-RESERVE_BUILD, .p-GOLDEN_HOLD { color:var(--amber); border-color:rgba(251,191,36,.35); }
+  .p-SECRET_VAULT { color:var(--accent); border-color:rgba(196,155,255,.45); box-shadow:0 0 18px rgba(196,155,255,.18); }
+  .p-FINAL_BOMB, .p-ENDGAME { color:var(--pink); border-color:rgba(240,166,202,.5); }
+  .alert-bar { display:none; background:linear-gradient(90deg,rgba(244,63,94,.22),rgba(244,63,94,.08)); border:1px solid rgba(251,113,133,.6); color:#ffe4e6; padding:12px 14px; border-radius:14px; margin-bottom:14px; font-size:13px; }
+  .bento { display:grid; grid-template-columns:1.05fr 1fr 1.05fr; gap:14px; margin-bottom:14px; }
+  .col-stack { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; position:relative; overflow:hidden; }
+  .glow-top::before { content:""; position:absolute; top:-40px; right:-30px; width:190px; height:160px; background:radial-gradient(circle,rgba(196,155,255,.32),rgba(240,166,202,.12) 45%,transparent 72%); pointer-events:none; }
+  .glow-bot::before { content:""; position:absolute; bottom:-55px; left:50%; transform:translateX(-50%); width:230px; height:130px; background:radial-gradient(circle,rgba(240,166,202,.38),rgba(196,155,255,.15) 50%,transparent 75%); pointer-events:none; }
+  .c-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; position:relative; }
+  .c-title { font-size:13px; font-weight:600; color:#d8d1e8; }
+  .big-val { font-size:28px; font-weight:800; letter-spacing:-.02em; margin:6px 0 4px; position:relative; }
+  .cta { width:100%; margin-top:12px; padding:9px 14px; border-radius:999px; border:1px solid rgba(240,166,202,.45); background:linear-gradient(90deg,rgba(196,155,255,.35),rgba(240,166,202,.35)); color:#fff; font-weight:700; font-size:12px; cursor:pointer; position:relative; }
+  .lb-row { display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid rgba(255,255,255,.05); font-size:13px; }
+  .lb-row:last-child { border-bottom:none; }
+  .lb-row.me { background:rgba(196,155,255,.1); border-radius:8px; padding:8px 8px; }
+  .lb-left { display:flex; align-items:center; gap:9px; min-width:0; }
+  .rk { width:22px; height:22px; border-radius:50%; background:var(--inner); border:1px solid var(--border); font-size:11px; font-weight:700; display:grid; place-items:center; flex-shrink:0; }
+  .lb-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+  .pos { color:var(--green); font-size:11px; font-weight:700; }
+  .neg { color:var(--red); font-size:11px; font-weight:700; }
+  .mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .mini { background:var(--inner); border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .mini-v { font-size:17px; font-weight:800; margin:4px 0 2px; }
+  .bar { height:6px; background:#231e30; border-radius:999px; overflow:hidden; margin-top:8px; }
+  .bar-f { height:100%; background:linear-gradient(90deg,var(--accent),var(--pink)); transition:width .4s; }
+  .chart-wrap { position:relative; height:190px; margin-top:8px; }
+  .chart-wrap svg { width:100%; height:100%; display:block; }
+  .tip { position:absolute; pointer-events:none; display:none; background:#1c1828; border:1px solid rgba(196,155,255,.45); border-radius:10px; padding:7px 10px; font-size:12px; box-shadow:0 8px 24px rgba(0,0,0,.5); z-index:5; white-space:nowrap; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid rgba(255,255,255,.06); }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+  tr.best { background:rgba(196,155,255,.12); color:#e9d5ff; font-weight:700; }
+  .logs { font-family:ui-monospace,monospace; font-size:12px; background:#0a090f; border:1px solid var(--border); border-radius:12px; padding:12px; max-height:360px; overflow-y:auto; white-space:pre-wrap; line-height:1.55; color:#d4cfe3; }
+  .view { display:none; } .view.active { display:block; }
+  @media (max-width:960px) { .shell { grid-template-columns:1fr; } .side { display:none; } .bento { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div id="errBox" class="err"></div>
-  <div class="card">
-    <div class="top">
-      <div>
-        <h1>🎄 Vánoční Bot v6.1</h1>
-        <div class="sub" id="meta">Načítám data z GitHub Gist...</div>
+<div class="shell">
+  <aside class="side">
+    <div>
+      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--muted);font-weight:600">v8.0</span></div>
+      <nav class="nav">
+        <button class="active" data-v="dash" onclick="setView('dash')">📊 Dashboard</button>
+        <button data-v="lb" onclick="setView('lb')">🏆 Žebříčky</button>
+        <button data-v="shop" onclick="setView('shop')">🛒 Obchod & ROI</button>
+        <button data-v="log" onclick="setView('log')">📄 Audit Log</button>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <div style="padding:8px 12px;font-size:12px;color:var(--muted)" id="sideCode">🛡️ Kontrola kódu...</div>
+      <a id="rawLink" href="audit.log" target="_blank">↗ Otevřít audit.log</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="codeAlert" class="alert-bar"></div>
+    <div id="errAlert" class="alert-bar"></div>
+
+    <div class="hdr">
+      <div class="welcome">
+        <h1>Vítej, <span>Vojto</span></h1>
+        <div class="sub" id="meta">Načítám živá data...</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn" onclick="load()">🔄 Obnovit</button>
-        <span id="phaseBadge" class="badge">...</span>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="box"><div class="lbl">Cukroví v bance</div><div class="val" style="color:#facc15" id="cookies">-</div><div class="sub" id="cpsSub">-</div></div>
-      <div class="box"><div class="lbl">Hlasy (CodeBreaker)</div><div class="val" style="color:#f43f5e" id="votes">-</div><div class="sub" id="votesSub">-</div></div>
-      <div class="box"><div class="lbl">Kliky tuto hodinu</div><div class="val" style="color:#38bdf8" id="clicks">-</div><div class="sub" id="waveSub">-</div></div>
-      <div class="box"><div class="lbl">Zlatý (+15% Rezerva)</div><div class="val" style="color:#f59e0b" id="golden">-</div><div class="sub" id="goldenSub">-</div></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="top">
-      <div class="lbl">Aktuální cíl (Rezerva + Frozen Cookies ROI)</div>
-      <div class="sub" id="contestLeft">-</div>
-    </div>
-    <div style="font-size:18px;font-weight:700;color:#38bdf8;margin-top:6px" id="targetTitle">-</div>
-    <div class="bar"><div class="fill" id="targetFill" style="width:0%"></div></div>
-    <div class="top sub"><span id="targetPct">-</span><span id="targetEta">-</span></div>
-  </div>
-
-  <div class="card">
-    <div class="lbl">Žebříček ROI v obchodě</div>
-    <table><thead><tr><th>Položka</th><th>Kusů</th><th>Cena</th><th>Efekt. CPS</th><th>Návratnost</th></tr></thead><tbody id="shopBody"></tbody></table>
-  </div>
-
-  <div class="card">
-    <div class="top" style="margin-bottom:8px">
-      <div class="lbl">Události & Audit Log</div>
-      <div style="display:flex;gap:8px">
-        <button class="btn" id="toggleLogBtn" onclick="toggleFullLog()">📄 Celý audit.log</button>
-        <a class="btn" id="gistLink" href="https://gist.github.com/9b40083ff6d65d2ed58249ad187a3b5d" target="_blank">Gist</a>
+      <div class="hdr-right">
+        <button class="icon-btn" id="shieldBtn" title="Stav kódu stránky">🛡️</button>
+        <button class="icon-btn" onclick="load()" title="Obnovit data">🔄</button>
+        <div class="prof">
+          <div class="av">V</div>
+          <div><div style="font-size:12px;font-weight:700" id="profName">Vojtěch Novák</div><div style="font-size:10px;color:var(--muted)" id="profRank">#1 · 24/7</div></div>
+        </div>
       </div>
     </div>
-    <div class="logs" id="events">Načítám...</div>
-  </div>
+
+    <div class="toolbar">
+      <div class="pills">
+        <button class="pill active" data-v="dash" onclick="setView('dash')">Dashboard</button>
+        <button class="pill" data-v="lb" onclick="setView('lb')">Žebříčky</button>
+        <button class="pill" data-v="shop" onclick="setView('shop')">Obchod ROI</button>
+        <button class="pill" data-v="log" onclick="setView('log')">Audit Log</button>
+      </div>
+      <span id="phaseBadge" class="phase-pill">...</span>
+    </div>
+
+    <section id="v-dash" class="view active">
+      <div class="bento">
+        <div class="col-stack">
+          <div class="card glow-top">
+            <div class="c-head"><span class="c-title">Celkové cukroví</span><span class="pill" style="padding:3px 9px;font-size:11px;cursor:default" id="remainPill">24/7</span></div>
+            <div class="big-val" id="cookies">-</div>
+            <div class="sub" id="cpsLine">-</div>
+            <div class="sub" id="resLine">-</div>
+          </div>
+          <div class="card glow-bot">
+            <div class="c-title">Finální plán (23. 12. 12:00)</div>
+            <div class="sub" style="margin-top:8px;line-height:1.6" id="planText">-</div>
+            <button class="cta" id="targetCta" onclick="setView('shop')">Načítám cíl...</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="c-head">
+            <span class="c-title">Živý žebříček</span>
+            <div class="pills" style="gap:4px">
+              <button class="pill active" id="lbBtnP" style="padding:3px 10px;font-size:11px" onclick="setLbTab('players')">Hráči</button>
+              <button class="pill" id="lbBtnG" style="padding:3px 10px;font-size:11px" onclick="setLbTab('games')">Hry</button>
+            </div>
+          </div>
+          <div id="lbMini">Načítám žebříček...</div>
+        </div>
+
+        <div class="card">
+          <div class="c-head"><span class="c-title">Klíčové metriky</span><span class="sub" id="lbTime">--:--</span></div>
+          <div class="mini-grid">
+            <div class="mini"><div class="sub">Hlasy celkem</div><div class="mini-v" id="mVotes">-</div><div class="pos" id="mVotesSub">-</div><div class="sub" id="mVotesNext">-</div></div>
+            <div class="mini"><div class="sub">Zlatý (100%)</div><div class="mini-v" id="mGold">-</div><div class="pos" id="mGoldSub">-</div><div class="sub" id="mGoldCap">-</div></div>
+            <div class="mini"><div class="sub">Aktuální cíl</div><div class="mini-v" id="mTarget">-</div><div class="pos" id="mTargetSub">-</div><div class="bar"><div class="bar-f" id="mTargetBar" style="width:0%"></div></div></div>
+            <div class="mini"><div class="sub">Ochrana kódu</div><div class="mini-v" id="mCode">-</div><div class="pos" id="mCodeSub">-</div><div class="sub" id="mClickMode">-</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="c-head">
+          <div><span class="c-title">Vývoj pekárny</span> <span class="sub" id="chartSub"></span></div>
+          <div class="pills" style="gap:4px">
+            <button class="pill active" id="chBtnC" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('c')">Banka 🍪</button>
+            <button class="pill" id="chBtnP" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('p')">Pasivní CPS ⚡</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartBox">
+          <div class="tip" id="chartTip"></div>
+          <svg id="chartSvg" viewBox="0 0 800 180" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-lb" class="view">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+        <div class="card"><div class="c-title" style="margin-bottom:10px">🏆 Top 10 — Nejaktivnější hráč</div><div id="lbFullP"></div></div>
+        <div class="card"><div class="c-title" style="margin-bottom:10px">🎮 Top 10 — Nejoblíbenější hra</div><div id="lbFullG"></div></div>
+      </div>
+    </section>
+
+    <section id="v-shop" class="view">
+      <div class="card">
+        <div class="c-head"><span class="c-title">Žebříček ROI v obchodě (24/7 násobitel 4.75× se zlatými)</span><span class="sub" id="shopMeta"></span></div>
+        <table><thead><tr><th>Položka</th><th>Kusů</th><th>Cena</th><th>Reálné CPS</th><th>Návratnost</th><th>Stav</th></tr></thead><tbody id="shopBody"></tbody></table>
+      </div>
+    </section>
+
+    <section id="v-log" class="view">
+      <div class="card">
+        <div class="c-head">
+          <span class="c-title">Audit Log & Události (nejnovější nahoře)</span>
+          <div class="pills" style="gap:6px">
+            <button class="pill active" id="logBtnEv" style="padding:4px 10px" onclick="setLogMode(false)">Důležité události</button>
+            <button class="pill" id="logBtnAll" style="padding:4px 10px" onclick="setLogMode(true)">Celý audit.log</button>
+          </div>
+        </div>
+        <div class="logs" id="logBox">Načítám...</div>
+      </div>
+    </section>
+  </main>
 </div>
+
 <script>
+const isExternal = location.hostname.includes('github.io') || location.protocol === 'file:' || new URLSearchParams(location.search).has('gist');
 const GIST_ID = new URLSearchParams(location.search).get('gist') || '9b40083ff6d65d2ed58249ad187a3b5d';
-const f = n => Math.floor(n||0).toLocaleString('cs-CZ');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f = n => Math.floor(n || 0).toLocaleString('cs-CZ');
+const fShort = n => n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : f(n);
 const ft = s => {
   if (s <= 0) return 'Teď';
   const d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = s%60;
   return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
 };
-const labels = { GROWTH:'🚀 FÁZE 1: RŮST CPS', RESERVE_BUILD:'💰 BUDOVÁNÍ +15% REZERVY', ENDGAME:'🗳️ FÁZE 2: ENDGAME HLASY', GOLDEN_HOLD:'⏳ DRŽÍM NA ZLATÝ', NIGHT:'🌙 NOČNÍ KLID', ERROR:'⚠️ CHYBA', BANNED:'❌ DISKVALIFIKACE' };
-let showFullLog = false, cachedLog = '', cachedEvents = [];
+const phaseMap = {
+  GROWTH:'🚀 FÁZE 1: RŮST CPS', RESERVE_BUILD:'💰 DOPLŇUJI REZERVU', GOLDEN_HOLD:'⏳ DRŽÍM NA ZLATÝ',
+  SECRET_VAULT:'💣 TAJNÁ REZERVA (ANTI-SNIPE)', FINAL_BOMB:'🔥 FINÁLNÍ BOMBA AKTIVNÍ!', ENDGAME:'🗳️ ENDGAME HLASY'
+};
 
-function toggleFullLog() {
-  showFullLog = !showFullLog;
-  document.getElementById('toggleLogBtn').textContent = showFullLog ? '📋 Poslední události' : '📄 Celý audit.log';
-  renderLog();
+let curData = null, lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '';
+
+function setView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
+  document.querySelectorAll('[data-v]').forEach(el => el.classList.toggle('active', el.dataset.v === v));
+  if (v === 'log' && fullLog && !isExternal) load();
 }
+function setLbTab(t) {
+  lbTab = t;
+  document.getElementById('lbBtnP').classList.toggle('active', t === 'players');
+  document.getElementById('lbBtnG').classList.toggle('active', t === 'games');
+  if (curData) renderLb(curData);
+}
+function setChartMetric(k) {
+  chartKey = k;
+  document.getElementById('chBtnC').classList.toggle('active', k === 'c');
+  document.getElementById('chBtnP').classList.toggle('active', k === 'p');
+  if (curData) renderChart(curData.chart || []);
+}
+function setLogMode(all) {
+  fullLog = all;
+  document.getElementById('logBtnEv').classList.toggle('active', !all);
+  document.getElementById('logBtnAll').classList.toggle('active', all);
+  if (all && !isExternal) load(); else renderLog();
+}
+
+function renderLbRows(list, hiId, limit) {
+  if (!list || !list.length) return '<div class="sub">Čekám na první načtení žebříčku...</div>';
+  const top1 = list[0]?.votes || 0, top2 = list[1]?.votes || 0;
+  return list.slice(0, limit).map(x => {
+    const isMe = x.id === hiId;
+    const diff = x.rank === 1 ? (x.votes - top2) : (x.votes - top1);
+    const diffHtml = x.rank === 1 ? `<span class="pos">+${diff} hl.</span>` : `<span class="neg">${diff} hl.</span>`;
+    return `<div class="lb-row ${isMe ? 'me' : ''}"><div class="lb-left"><span class="rk">${x.rank}</span><span class="lb-name">${esc(x.name)}</span></div><div style="text-align:right"><strong>${x.votes} hl.</strong><div>${diffHtml}</div></div></div>`;
+  }).join('');
+}
+
+function renderLb(d) {
+  const lb = d.leaderboards || {};
+  const list = lbTab === 'players' ? lb.players : lb.games;
+  const hi = lbTab === 'players' ? 59 : 19;
+  document.getElementById('lbMini').innerHTML = renderLbRows(list, hi, 5);
+  document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10);
+  document.getElementById('lbFullG').innerHTML = renderLbRows(lb.games, 19, 10);
+}
+
+function renderChart(rawPts) {
+  const svg = document.getElementById('chartSvg');
+  const tip = document.getElementById('chartTip');
+  if (!rawPts || !rawPts.length) { svg.innerHTML = ''; return; }
+  const pts = rawPts.length === 1 ? [rawPts[0], rawPts[0]] : rawPts;
+  const vals = pts.map(p => Number(p[chartKey] || 0));
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const padY = (maxV - minV) * 0.15 || Math.max(1, maxV * 0.1);
+  const y0 = Math.max(0, minV - padY), y1 = maxV + padY, span = Math.max(1, y1 - y0);
+  const W = 800, H = 170, topM = 12, botM = 24;
+  const coords = pts.map((p, i) => ({
+    x: (i / (pts.length - 1)) * W,
+    y: topM + (1 - (vals[i] - y0) / span) * (H - topM - botM),
+    p, v: vals[i]
+  }));
+  const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const areaD = `${lineD} L${W},${H - botM} L0,${H - botM} Z`;
+  const grid = [0.25, 0.5, 0.75].map(r => `<line x1="0" y1="${(topM + r*(H-topM-botM)).toFixed(1)}" x2="${W}" y2="${(topM + r*(H-topM-botM)).toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>`).join('');
+  svg.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.38"/><stop offset="100%" stop-color="#f0a6ca" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${areaD}" fill="url(#cg)"/><path d="${lineD}" fill="none" stroke="#e9d5ff" stroke-width="2.4"/><line id="chX" x1="-10" y1="${topM}" x2="-10" y2="${H-botM}" stroke="rgba(240,166,202,0.45)" stroke-dasharray="3 3"/><circle id="chDot" cx="-10" cy="-10" r="5" fill="#f0a6ca" stroke="#fff" stroke-width="2"/>`;
+
+  const box = document.getElementById('chartBox');
+  box.onmousemove = (e) => {
+    const rect = box.getBoundingClientRect();
+    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const idx = Math.round(rx * (coords.length - 1));
+    const pt = coords[idx];
+    const dot = document.getElementById('chDot'), lx = document.getElementById('chX');
+    if (dot && lx) { dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); lx.setAttribute('x1', pt.x); lx.setAttribute('x2', pt.x); }
+    tip.style.display = 'block';
+    tip.innerHTML = `<div style="color:var(--muted);font-size:10px">${esc(pt.p.l)}</div><strong>${chartKey === 'c' ? '🍪 ' + fShort(pt.v) : '⚡ ' + f(pt.v) + '/s'}</strong>`;
+    const leftPx = Math.min(rect.width - 135, Math.max(8, (pt.x / W) * rect.width - 50));
+    tip.style.left = leftPx + 'px'; tip.style.top = Math.max(4, (pt.y / 180) * rect.height - 48) + 'px';
+  };
+  box.onmouseleave = () => { tip.style.display = 'none'; };
+  document.getElementById('chartSub').textContent = `(${pts.length} vzorků · Rozsah: ${fShort(minV)} – ${fShort(maxV)})`;
+}
+
 function renderLog() {
-  document.getElementById('events').textContent = showFullLog ? (cachedLog || 'Log je zatím prázdný.') : (cachedEvents.length ? cachedEvents.join('\n') : 'Zatím žádné události...');
+  const el = document.getElementById('logBox');
+  if (fullLog) {
+    el.textContent = cachedLog ? cachedLog.replace(/^\uFEFF/, '').trim().split('\n').reverse().slice(0, 220).join('\n') : 'Log je zatím prázdný.';
+  } else {
+    el.textContent = curData?.events?.length ? curData.events.join('\n') : 'Zatím žádné události...';
+  }
 }
 
 async function load() {
-  const eb = document.getElementById('errBox');
+  const errEl = document.getElementById('errAlert');
   try {
-    const r = await fetch(`https://api.github.com/gists/${GIST_ID}`);
-    if (!r.ok) {
-      eb.style.display = 'block';
-      eb.textContent = r.status === 403 ? '⏳ Dočasný limit GitHub API (60 načtení/hod). Zkus to za chvíli.' : `⚠️ Chyba načítání Gistu (HTTP ${r.status})`;
-      return;
+    let d;
+    if (isExternal) {
+      const r = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+      if (!r.ok) { errEl.style.display = 'block'; errEl.textContent = `⚠️ GitHub API HTTP ${r.status}`; return; }
+      const g = await r.json();
+      d = JSON.parse(g.files['status.json'].content);
+      cachedLog = g.files['audit.log']?.content || '';
+      document.getElementById('rawLink').href = g.html_url;
+    } else {
+      const r = await fetch('status.json?t=' + Date.now());
+      if (!r.ok) return;
+      d = await r.json();
+      if (fullLog) {
+        const lr = await fetch('audit.log?t=' + Date.now());
+        if (lr.ok) cachedLog = await lr.text();
+      }
     }
-    const g = await r.json();
-    const d = JSON.parse(g.files['status.json'].content);
-    if (!d.updatedAt) { document.getElementById('meta').textContent = 'Čekám na první odeslání dat z VPS (do 60 s)...'; return; }
+    curData = d;
 
-    cachedLog = g.files['audit.log']?.content || '';
-    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · 🌍 Live mimo intranet`;
+    const ca = document.getElementById('codeAlert');
+    if (d.codeWatch && !d.codeWatch.ok && d.codeWatch.alert) {
+      const a = d.codeWatch.alert;
+      ca.style.display = 'block';
+      ca.innerHTML = `🚨 <strong>ZMĚNA KÓDU STRÁNKY DETEKOVÁNA (${esc(a.detectedAt)})!</strong> ${esc(a.reason)} · Otisk: <code>${esc(a.oldHash)} → ${esc(a.newHash)}</code> (záloha: <code>~/bot/${esc(a.savedFile || '')}</code>)`;
+      document.getElementById('sideCode').innerHTML = '<span class="neg">🚨 Kód se změnil!</span>';
+      document.getElementById('shieldBtn').textContent = '🚨';
+      document.getElementById('mCode').textContent = '🚨 ZMĚNA!';
+      document.getElementById('mCode').style.color = 'var(--red)';
+      document.getElementById('mCodeSub').textContent = esc(a.detectedAt);
+      document.getElementById('mCodeSub').className = 'neg';
+    } else {
+      ca.style.display = 'none';
+      document.getElementById('sideCode').innerHTML = '<span class="pos">🛡️ Kód beze změn</span>';
+      document.getElementById('shieldBtn').textContent = '🛡️';
+      document.getElementById('mCode').textContent = '✅ OK';
+      document.getElementById('mCode').style.color = 'var(--green)';
+      document.getElementById('mCodeSub').textContent = `Hash: ${d.codeWatch?.hash?.slice(0,8) || '...'}`;
+      document.getElementById('mCodeSub').className = 'pos';
+    }
+
+    errEl.style.display = d.lastError ? 'block' : 'none';
+    if (d.lastError) errEl.textContent = '⚠️ Poslední chyba bota: ' + d.lastError;
+
+    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · ${isExternal ? '🌍 Mimo intranet' : '🏫 Intranet 24/7'}`;
     const pb = document.getElementById('phaseBadge');
-    pb.textContent = labels[d.phase] || d.phase;
-    pb.className = 'badge b-' + d.phase;
-    eb.style.display = d.lastError ? 'block' : 'none';
-    eb.textContent = d.lastError ? '⚠️ Poslední chyba bota: ' + d.lastError : '';
+    pb.textContent = phaseMap[d.phase] || d.phase;
+    pb.className = 'phase-pill p-' + d.phase;
+    document.getElementById('profRank').textContent = `#${d.leaderboards?.myRank || 1} Hráč · ${d.leaderboards?.myVotes || '?'} hl.`;
+    document.getElementById('remainPill').textContent = `Zbývá ${ft(d.contestRemainSec)}`;
 
     document.getElementById('cookies').textContent = '🍪 ' + f(d.cookies);
-    document.getElementById('cpsSub').textContent = `Pasiv: +${f(d.cps)}/s · Klik: ${d.clickPower} (Efekt: +${f(d.effCps)}/s)`;
-    document.getElementById('votes').textContent = `${d.votes.boughtTotal} koupeno`;
-    document.getElementById('votesSub').textContent = `Odevzdáno: ${d.votes.castSession} · Další za: ${f(d.votes.nextCost)} · Dobití: ${ft(d.votes.nextRegenSec)}`;
-    document.getElementById('clicks').textContent = `${f(d.limits.usedHour)} / ${f(d.limits.targetHour)}`;
-    document.getElementById('waveSub').textContent = `${d.limits.wave} · Zbývá min: ${d.limits.leftMin}`;
-    const capTxt = d.golden.capRatio ? `Strop: ${d.golden.capRatio}× CPS` : 'Hledám strop';
-    document.getElementById('golden').textContent = d.golden.holding ? `⏳ ${d.golden.inSec}s` : `🌟 ${d.golden.inSec}s`;
-    document.getElementById('goldenSub').textContent = `Rezerva: ${f(d.golden.reserve)} (${capTxt}) · Zisk: +${f(d.golden.rewardSession)}`;
-    document.getElementById('contestLeft').textContent = `Do konce soutěže: ${ft(d.contestRemainSec)}`;
+    document.getElementById('cpsLine').textContent = `Pasiv: +${f(d.cps)}/s · Reálně 24/7: ~+${f(d.effCps)}/s`;
+    document.getElementById('resLine').textContent = `Rezerva 900×: ${f(d.golden.reserve)} · Volné: ${f(d.golden.spendable)}`;
 
-    if (d.target) {
-      document.getElementById('targetTitle').textContent = `🎯 ${d.target.name} (cena ${f(d.target.cost)} + rezerva ${f(d.golden.reserve)})`;
-      document.getElementById('targetFill').style.width = d.target.pct + '%';
-      document.getElementById('targetPct').textContent = `Našetřeno celkem: ${d.target.pct}% (volné nad rezervu: ${f(d.golden.spendable)})`;
-      document.getElementById('targetEta').textContent = `Nákup bez zlatých za: ${ft(d.target.etaSec)}`;
-    } else {
-      document.getElementById('targetTitle').textContent = `🗳️ ENDGAME: 100 % produkce jde do bonusových hlasů!`;
-      const vpct = Math.min(100, Math.floor(d.cookies / Math.max(1, d.votes.nextCost) * 100));
-      document.getElementById('targetFill').style.width = vpct + '%';
-      document.getElementById('targetPct').textContent = `Další hlas: ${vpct}%`;
-      document.getElementById('targetEta').textContent = `Cena: ${f(d.votes.nextCost)}`;
-    }
+    const fc = d.forecast || {};
+    document.getElementById('planText').innerHTML =
+      `Přechod do Endgame: <strong style="color:#fff">${esc(fc.endgameAtStr || '-')}</strong> (špička ~${f(fc.peakCps)} CPS)<br>` +
+      `Tajná bomba: <strong style="color:var(--pink)">${esc(fc.bombAtStr || '-')}</strong> · Odhad banky: <strong style="color:#fff">~${fc.cookiesB || 0} mld.</strong><br>` +
+      `Finální skóre 23. 12.: <strong style="color:var(--green)">~${fc.estTotalVotes || '?'} hlasů</strong> (+${fc.freeLeft || 0} běžných + ${fc.extraBonus || 0} bonus)`;
 
+    document.getElementById('targetCta').textContent = d.target
+      ? `🎯 Cíl: ${d.target.name} (${d.target.pct}% · ETA ${ft(d.target.etaSec)})`
+      : (d.secretBomb ? `💣 Tajná rezerva aktivní · Další hlas: ${fShort(d.votes.nextCost)}` : `🗳️ Endgame nákup hlasů`);
+
+    document.getElementById('lbTime').textContent = `Kontrola ${d.leaderboards?.checkedAt || '--:--'}`;
+    document.getElementById('mVotes').textContent = `${d.leaderboards?.myVotes || d.votes.boughtTotal} hl.`;
+    document.getElementById('mVotesSub').textContent = `Náskok +${d.leaderboards?.playerLead ?? '?'} · Hra +${d.leaderboards?.gameLead ?? '?'}`;
+    document.getElementById('mVotesNext').textContent = `Dobití: ${ft(d.votes.nextRegenSec)} · #${d.votes.boughtTotal} bonus`;
+
+    document.getElementById('mGold').textContent = d.golden.holding ? `⏳ ${d.golden.inSec}s` : `🌟 ${d.golden.inSec}s`;
+    document.getElementById('mGoldSub').textContent = `+${fShort(d.golden.rewardSession)} v relaci`;
+    document.getElementById('mGoldCap').textContent = `Max: +${fShort(d.cps * (d.golden.capRatio || 900))}`;
+
+    document.getElementById('mTarget').textContent = d.target ? `${d.target.pct}%` : 'ENDGAME';
+    document.getElementById('mTargetSub').textContent = d.target ? `${d.target.paybackHrs}h · ${d.target.name}` : `Bomba ${esc(fc.bombAtStr || '')}`;
+    document.getElementById('mTargetBar').style.width = (d.target ? d.target.pct : 100) + '%';
+    document.getElementById('mClickMode').textContent = d.clicksEnabled ? 'Kliky: zapnuto' : 'Kliky: 0 (Optimum A)';
+
+    document.getElementById('shopMeta').textContent = `Volné nad rezervu: ${f(d.golden.spendable)} cukroví`;
     document.getElementById('shopBody').innerHTML = (d.shop || []).map((s, i) =>
-      `<tr class="${i===0 && s.eligible ? 'best' : ''}"><td>${s.name}</td><td>${s.owned}</td><td>${f(s.cost)}</td><td>+${s.gain}/s</td><td>${s.paybackHrs} h</td></tr>`
+      `<tr class="${i===0 && s.eligible ? 'best' : ''}"><td>${esc(s.name)}</td><td>${s.owned}</td><td>${f(s.cost)}</td><td>+${s.gain}/s</td><td>${s.paybackHrs > 9999 ? '∞' : s.paybackHrs + ' h'}</td><td>${s.eligible ? '<span class="pos">Vhodné</span>' : '<span class="sub">Přeskočit</span>'}</td></tr>`
     ).join('');
-    cachedEvents = d.events || [];
+
+    renderLb(d);
+    renderChart(d.chart || []);
     renderLog();
   } catch (e) {
-    eb.style.display = 'block';
-    eb.textContent = '⚠️ Nepodařilo se načíst data: ' + e.message;
+    errEl.style.display = 'block';
+    errEl.textContent = '⚠️ Chyba načítání dashboardu: ' + e.message;
   }
 }
 load();
-setInterval(load, 65000);
+setInterval(load, isExternal ? 65000 : 3000);
 </script>
 </body>
 </html>
