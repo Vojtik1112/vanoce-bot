@@ -798,10 +798,15 @@
     .act-btn.danger:hover { background: rgba(244, 63, 94, 0.18); }
   }
 
+  .pill.xs {
+    padding: 2px 7px;
+    font-size: 10px;
+  }
+
   /* ---------- View 1: Command Deck Bento Grid ---------- */
   .v-dash {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-rows: auto minmax(0, 1.16fr) minmax(0, 0.88fr);
   }
   .span-3 { grid-column: span 3; }
   .span-4 { grid-column: span 4; }
@@ -832,12 +837,18 @@
   /* Chart panel (Sp500Module aesthetic) */
   .chart-top {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
+    min-width: 0;
   }
   .chart-readout { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .chart-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+  @media (max-width: 1023px) {
+    .chart-top { flex-wrap: wrap; gap: 6px; }
+    .chart-tools { flex-wrap: wrap; }
+  }
   .chart-big { font-family: var(--mono); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
   .chart-delta { font-family: var(--mono); font-size: 12px; }
   .chart-wrap {
@@ -1574,7 +1585,16 @@
               <span class="chart-big" id="chartHeadVal">--</span>
               <span class="chart-delta" id="chartHeadDelta">--</span>
             </div>
-            <span class="gp-meta" id="chartHeadTime">Čekám na data...</span>
+            <div class="chart-tools">
+              <div class="pills" style="gap:3px">
+                <button class="pill xs" id="chRng1h" onclick="setChartRange('1h')">1h</button>
+                <button class="pill xs active" id="chRng6h" onclick="setChartRange('6h')">6h</button>
+                <button class="pill xs" id="chRng24h" onclick="setChartRange('24h')">24h</button>
+                <button class="pill xs" id="chRngAll" onclick="setChartRange('all')">Vše</button>
+              </div>
+              <button class="pill xs" id="chScaleBtn" onclick="toggleChartScale()" title="Přepnout měřítko osy Y (Auto / Log / Lin)">Auto</button>
+              <span class="gp-meta hide-1360" id="chartHeadTime">Čekám na data...</span>
+            </div>
           </div>
           <div class="chart-wrap" id="chartBox">
             <div class="tip" id="chartTip"></div>
@@ -1935,7 +1955,7 @@
 
       <article class="glass-panel">
         <div class="gp-head">
-          <h2 class="gp-title">Audit Log & Události (nejnovější nahoře · šifrováno)</h2>
+          <h2 class="gp-title">Audit Log & Události (nejnovější dole · šifrováno)</h2>
           <div class="pills">
             <button class="pill active" id="logBtnEv" onclick="setLogMode(false)">Důležité události</button>
             <button class="pill" id="logBtnAll" onclick="setLogMode(true)">Celý audit.log</button>
@@ -2213,7 +2233,7 @@ const phaseMap = {
 
 let curData = null, snapshotAtMs = 0, lastSyncOkMs = 0;
 let lastGistEtag = null, cachedGistFiles = null, lastLogEncRaw = null;
-let lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '', logTag = 'ALL';
+let lbTab = 'players', chartKey = 'c', chartRange = '6h', chartScaleMode = 'auto', fullLog = false, cachedLog = '', logTag = 'ALL';
 let pollTimeout = null, rafLiveId = 0, lastTickDomAt = 0, clockTimer = null, toastTimer = null;
 let pendingCmd = null, fastPollUntil = 0, loadInFlight = false, ghRateRemain = 5000, lastFocusSyncAt = 0;
 let chartHoverIdx = null, lastChartGeom = null;
@@ -2480,6 +2500,10 @@ async function submitUnlock(e) {
     document.getElementById('appShell').classList.add('unlocked');
     syncAlertBtn();
     startLoops();
+    requestAnimationFrame(() => {
+      if (curData) renderChart(curData.chart || []);
+      scrollToBottomIfPinned(document.getElementById('dashLiveEvents'), true);
+    });
   }
 }
 
@@ -2643,18 +2667,14 @@ function tickLiveNumbers() {
   const minReset = Math.max(0, (cl.minResetSec || 0) - elapsed);
   setText('clickBudgetLine', `Hodina: ${f(cl.leftHour)} / ${f(cl.maxHour || 30000)} (reset ${ft(hrReset)}) · Minuta: ${f(cl.leftMin)} / ${f(cl.maxMin || 600)} (reset ${ft(minReset)}) · Relace: ${f(cl.sessionSent)}`);
 
-  if (chartKey === 'c' && chartHoverIdx === null && d.chart?.length) {
-    const first = Number(d.chart[0].c || 0);
-    const delta = liveCookies - first;
-    const pct = first > 0 ? ((delta / first) * 100) : 0;
-    const sign = delta >= 0 ? '+' : '';
+  if (chartKey === 'c' && chartHoverIdx === null && lastChartGeom?.pts?.length) {
+    const first = Number(lastChartGeom.pts[0].val || 0);
     setText('chartHeadVal', fShort(liveCookies));
     const hd = document.getElementById('chartHeadDelta');
     if (hd) {
-      const dTxt = `${sign}${fShort(delta)} (${sign}${pct.toFixed(1)}%)`;
-      const dCls = 'chart-delta ' + (delta >= 0 ? 'pos' : 'neg');
-      if (hd.textContent !== dTxt) hd.textContent = dTxt;
-      if (hd.className !== dCls) hd.className = dCls;
+      const d = fmtChartDelta(liveCookies, first, '');
+      if (hd.textContent !== d.text) hd.textContent = d.text;
+      if (hd.className !== d.cls) hd.className = d.cls;
     }
   }
 }
@@ -2702,7 +2722,8 @@ function applyOptimisticCmd(action, params) {
       div.className = 'cmsg';
       div.style.opacity = '0.72';
       div.innerHTML = `<span class="sub-xs num" style="margin-right:6px">teď</span><strong style="color:var(--ice-hi)">${name}:</strong> ${esc(params.body)} <span class="sub-xs">(odesílám...)</span>`;
-      cb.prepend(div);
+      cb.append(div);
+      cb.scrollTop = cb.scrollHeight;
     }
   }
 }
@@ -2990,6 +3011,13 @@ async function downloadDecryptedLog() {
   } catch (e) { showToast('Nepodařilo se stáhnout log: ' + e.message, 'err'); }
 }
 
+function scrollToBottomIfPinned(el, force = false) {
+  if (!el || el.clientHeight <= 0 || el.scrollHeight <= 0) return;
+  const wasPinned = force || el.dataset.pinInit !== '1' || (el.scrollHeight - el.scrollTop - el.clientHeight < 64);
+  el.dataset.pinInit = '1';
+  if (wasPinned) el.scrollTop = el.scrollHeight;
+}
+
 function setView(v) {
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
   document.querySelectorAll('[data-v]').forEach(el => el.classList.toggle('active', el.dataset.v === v));
@@ -2998,7 +3026,11 @@ function setView(v) {
     if (gistId) document.getElementById('ctrlGistIn').value = gistId;
   }
   if (v === 'dash' && curData) requestAnimationFrame(() => renderChart(curData.chart || []));
-  if (v === 'log' && fullLog) load(false, true);
+  if (v === 'lb') requestAnimationFrame(() => scrollToBottomIfPinned(document.getElementById('chatBox'), true));
+  if (v === 'log') {
+    if (fullLog) load(false, true);
+    requestAnimationFrame(() => scrollToBottomIfPinned(document.getElementById('logBox'), true));
+  }
 }
 function setLbTab(t) {
   lbTab = t;
@@ -3010,18 +3042,34 @@ function setChartMetric(k) {
   chartKey = k;
   chartHoverIdx = null;
   ['c','p','r','v'].forEach(x => document.getElementById('chBtn' + x.toUpperCase()).classList.toggle('active', k === x));
-  if (curData) renderChart(curData.chart || []);
+  if (curData) { renderChart(curData.chart || []); tickLiveNumbers(); }
+}
+function setChartRange(r) {
+  chartRange = r;
+  chartHoverIdx = null;
+  ['1h','6h','24h','all'].forEach(x => {
+    const id = 'chRng' + (x === 'all' ? 'All' : x);
+    document.getElementById(id)?.classList.toggle('active', r === x);
+  });
+  if (curData) { renderChart(curData.chart || []); tickLiveNumbers(); }
+}
+function toggleChartScale() {
+  if (chartKey === 'v') { chartScaleMode = 'lin'; }
+  else { chartScaleMode = chartScaleMode === 'auto' ? 'lin' : chartScaleMode === 'lin' ? 'log' : 'auto'; }
+  chartHoverIdx = null;
+  if (curData) { renderChart(curData.chart || []); tickLiveNumbers(); }
 }
 function setLogMode(all) {
   fullLog = all;
   document.getElementById('logBtnEv').classList.toggle('active', !all);
   document.getElementById('logBtnAll').classList.toggle('active', all);
-  if (all) load(false, true); else renderLog();
+  if (all) load(false, true).then(() => renderLog(true));
+  else renderLog(true);
 }
 function setLogTag(tag) {
   logTag = tag;
   document.querySelectorAll('#logTagPills .pill').forEach(el => el.classList.toggle('active', el.dataset.tag === tag));
-  renderLog();
+  renderLog(true);
 }
 async function copySshUpgradeCmd() {
   const txt = document.getElementById('otaSshCmd')?.textContent || '';
@@ -3166,54 +3214,174 @@ function renderTree(d) {
 function renderChat(d) {
   const msgs = d.chat || [];
   document.getElementById('chatCount').textContent = `${msgs.length} zpráv`;
-  document.getElementById('chatBox').innerHTML = msgs.length
-    ? [...msgs].reverse().map(m => {
+  const sorted = [...msgs].sort((a, b) => (Number(a.id || 0) - Number(b.id || 0)) || (new Date(a.at || 0) - new Date(b.at || 0)));
+  const box = document.getElementById('chatBox');
+  box.innerHTML = sorted.length
+    ? sorted.map(m => {
         const tm = m.at ? new Date(m.at).toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit' }) : '';
         return `<div class="cmsg ${m.isAdmin ? 'admin' : ''}"><span class="sub-xs num" style="margin-right:6px">${esc(tm)}</span><strong style="color:${m.isAdmin ? 'var(--amber)' : 'var(--ice-hi)'}">${m.isAdmin ? '[ADMIN] ' : ''}${esc(m.name)}:</strong> ${esc(m.body)}</div>`;
       }).join('')
     : '<div class="sub">Zatím žádné zprávy z chatu...</div>';
+  scrollToBottomIfPinned(box);
 }
 
-/* ---------- Luminous SVG Chart (Catmull-Rom Splines · Sp500Module style) ---------- */
-function buildChartGeometry(points, width, height, padY = 14) {
-  if (!points || points.length < 2 || width <= 0 || height <= 0) {
-    return { linePath: '', areaPath: '', coords: [] };
+/* ---------- Luminous SVG Chart (Monotone Cubic Splines · Log/Lin · Time Zoom) ---------- */
+function filterChartPointsByRange(rawPts, range) {
+  if (!rawPts || rawPts.length <= 2 || range === 'all') return rawPts;
+  const durMs = range === '1h' ? 3600000 : range === '6h' ? 21600000 : 86400000;
+  const lastT = Number(rawPts[rawPts.length - 1]?.t || 0);
+  let out = rawPts;
+  if (lastT > 0 && rawPts.some(p => Number(p.t || 0) > 0)) {
+    const cut = lastT - durMs;
+    out = rawPts.filter(p => Number(p.t || 0) >= cut);
+  } else {
+    const take = range === '1h' ? 16 : range === '6h' ? 48 : 96;
+    out = rawPts.slice(-take);
+  }
+  if (out.length < 6) out = rawPts.slice(-Math.min(rawPts.length, 8));
+  return out;
+}
+
+function resampleChartPoints(pts, maxPts = 44) {
+  if (!pts || pts.length <= maxPts) return pts;
+  const out = [pts[0]];
+  const innerCount = maxPts - 2;
+  const span = (pts.length - 2) / innerCount;
+  for (let b = 0; b < innerCount; b++) {
+    const s = 1 + Math.floor(b * span);
+    const e = Math.min(pts.length - 2, 1 + Math.floor((b + 1) * span) - 1);
+    const hi = Math.max(s, e);
+    let avg = 0;
+    for (let i = s; i <= hi; i++) avg += pts[i].val;
+    avg /= (hi - s + 1);
+    let bestIdx = hi, bestDiff = -1;
+    for (let i = s; i <= hi; i++) {
+      const d = Math.abs(pts[i].val - avg);
+      if (d > bestDiff) { bestDiff = d; bestIdx = i; }
+    }
+    out.push(pts[bestIdx]);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+function buildMonotonePath(xyPts) {
+  const n = xyPts.length;
+  if (!n) return '';
+  if (n === 1) return `M ${xyPts[0].x.toFixed(2)} ${xyPts[0].y.toFixed(2)}`;
+  const dxs = new Array(n - 1), dys = new Array(n - 1), ms = new Array(n - 1);
+  for (let i = 0; i < n - 1; i++) {
+    dxs[i] = Math.max(0.001, xyPts[i + 1].x - xyPts[i].x);
+    dys[i] = xyPts[i + 1].y - xyPts[i].y;
+    ms[i] = dys[i] / dxs[i];
+  }
+  const tangs = new Array(n);
+  tangs[0] = ms[0];
+  tangs[n - 1] = ms[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    const m0 = ms[i - 1], m1 = ms[i];
+    if (m0 * m1 <= 0) tangs[i] = 0;
+    else {
+      const w1 = 2 * dxs[i] + dxs[i - 1], w2 = dxs[i] + 2 * dxs[i - 1];
+      tangs[i] = (w1 + w2) / (w1 / m0 + w2 / m1);
+    }
+  }
+  const f2 = v => v.toFixed(2);
+  let d = `M ${f2(xyPts[0].x)} ${f2(xyPts[0].y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p1 = xyPts[i], p2 = xyPts[i + 1], h = dxs[i] / 3;
+    const cp1x = p1.x + h, cp1y = p1.y + h * tangs[i];
+    const cp2x = p2.x - h, cp2y = p2.y - h * tangs[i + 1];
+    d += ` C ${f2(cp1x)} ${f2(cp1y)} ${f2(cp2x)} ${f2(cp2y)} ${f2(p2.x)} ${f2(p2.y)}`;
+  }
+  return d;
+}
+
+function buildChartGeometry(points, width, height) {
+  const leftM = 58, rightM = 10, padTop = 10, padBot = 20;
+  if (!points || points.length < 2 || width <= leftM + rightM + 10 || height <= padTop + padBot + 10) {
+    return { linePath: '', areaPath: '', rivalPath: '', coords: [], yTicks: [], useLog: false, min: 0, max: 0, leftM, rightM, padTop, yBot: height - padBot };
   }
   let min = Infinity, max = -Infinity;
+  const posVals = [];
   for (const p of points) {
     if (p.val < min) min = p.val;
     if (p.val > max) max = p.val;
+    if (p.val > 0) posVals.push(p.val);
     if (p.rival > 0) {
       if (p.rival < min) min = p.rival;
       if (p.rival > max) max = p.rival;
+      posVals.push(p.rival);
     }
   }
-  const span = max - min;
-  const yMin = padY;
-  const yMax = Math.max(padY, height - padY - 12);
-  const clampY = y => Math.max(yMin, Math.min(yMax, y));
-  const mapY = v => span === 0 ? (yMin + yMax) / 2 : clampY(yMin + ((max - v) / span) * (yMax - yMin));
+  const minPos = posVals.length ? Math.min(...posVals) : 1;
+  const ratio = max > 0 && minPos > 0 ? (max / minPos) : 1;
+  let useLog = false;
+  if (chartKey !== 'v' && posVals.length >= 2) {
+    if (chartScaleMode === 'log') useLog = true;
+    else if (chartScaleMode === 'auto' && ratio >= 25) useLog = true;
+  }
+
+  const tx = v => useLog ? Math.log10(Math.max(minPos * 0.5, v > 0 ? v : minPos * 0.5)) : v;
+  const invTx = tv => useLog ? Math.pow(10, tv) : tv;
+
+  let tMin = Infinity, tMax = -Infinity;
+  for (const p of points) {
+    const tv = tx(p.val);
+    if (tv < tMin) tMin = tv;
+    if (tv > tMax) tMax = tv;
+    if (p.rival > 0) {
+      const tr = tx(p.rival);
+      if (tr < tMin) tMin = tr;
+      if (tr > tMax) tMax = tr;
+    }
+  }
+  const rawSpan = tMax - tMin;
+  const padVal = rawSpan > 0 ? rawSpan * 0.1 : Math.max(0.15, Math.abs(tMax) * 0.08);
+  const y0 = useLog ? (tMin - padVal) : Math.max(0, tMin - padVal);
+  const y1 = tMax + padVal;
+  const span = Math.max(1e-6, y1 - y0);
+
+  const plotW = width - leftM - rightM;
+  const yTop = padTop, yBot = height - padBot, plotH = yBot - yTop;
+  const mapY = tv => Math.max(yTop, Math.min(yBot, yTop + ((y1 - tv) / span) * plotH));
+
   const coords = points.map((p, i) => ({
-    x: (i / (points.length - 1)) * width,
-    y: mapY(p.val),
-    ry: p.rival > 0 ? mapY(p.rival) : null,
+    x: leftM + (i / (points.length - 1)) * plotW,
+    y: mapY(tx(p.val)),
+    ry: p.rival > 0 ? mapY(tx(p.rival)) : null,
     p
   }));
-  const fmt = n => n.toFixed(2);
-  let linePath = `M ${fmt(coords[0].x)} ${fmt(coords[0].y)}`;
-  for (let i = 0; i < coords.length - 1; i++) {
-    const p0 = coords[Math.max(0, i - 1)];
-    const p1 = coords[i];
-    const p2 = coords[i + 1];
-    const p3 = coords[Math.min(coords.length - 1, i + 2)];
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
-    linePath += ` C ${fmt(cp1x)} ${fmt(cp1y)} ${fmt(cp2x)} ${fmt(cp2y)} ${fmt(p2.x)} ${fmt(p2.y)}`;
+
+  const linePath = buildMonotonePath(coords);
+  const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(2)} ${yBot.toFixed(2)} L ${coords[0].x.toFixed(2)} ${yBot.toFixed(2)} Z`;
+
+  let rivalPath = '';
+  if (chartKey === 'v') {
+    const rPts = coords.filter(c => c.ry !== null).map(c => ({ x: c.x, y: c.ry }));
+    if (rPts.length >= 2) rivalPath = buildMonotonePath(rPts);
   }
-  const areaPath = `${linePath} L ${fmt(coords[coords.length - 1].x)} ${fmt(yMax + 8)} L ${fmt(coords[0].x)} ${fmt(yMax + 8)} Z`;
-  return { linePath, areaPath, coords, min, max, yMin, yMax };
+
+  const yTicks = [0, 0.333, 0.667, 1].map(r => ({
+    y: yTop + r * plotH,
+    v: invTx(y1 - r * span)
+  }));
+  return { linePath, areaPath, rivalPath, coords, yTicks, useLog, min, max, leftM, rightM, padTop: yTop, yBot };
+}
+
+function fmtChartDelta(val, first, suffix) {
+  const delta = val - first;
+  const sign = delta >= 0 ? '+' : '';
+  const dTxt = chartKey === 'v' ? `${sign}${Math.round(delta)} hl.` : `${sign}${fShort(delta)}${suffix}`;
+  let tail = '';
+  if (first > 0) {
+    const pct = (delta / first) * 100;
+    const mult = val / first;
+    tail = (Math.abs(pct) >= 1000 && mult >= 10)
+      ? ` (×${fShort(mult)})`
+      : ` (${sign}${pct.toFixed(1)}%)`;
+  }
+  return { text: `${dTxt}${tail}`, cls: 'chart-delta ' + (delta >= 0 ? 'pos' : 'neg') };
 }
 
 function updateChartReadout(pt, allPts) {
@@ -3236,12 +3404,9 @@ function updateChartReadout(pt, allPts) {
       hd.textContent = `${diff >= 0 ? '+' : ''}${diff} hl. vs. #2 (${Math.round(pt.rival)} hl.)`;
       hd.className = 'chart-delta ' + (diff >= 0 ? 'pos' : 'neg');
     } else {
-      const delta = val - first;
-      const pct = first > 0 ? ((delta / first) * 100) : 0;
-      const sign = delta >= 0 ? '+' : '';
-      const dTxt = chartKey === 'v' ? `${sign}${Math.round(delta)} hl.` : `${sign}${fShort(delta)}${suffix}`;
-      hd.textContent = `${dTxt} (${sign}${pct.toFixed(1)}%)`;
-      hd.className = 'chart-delta ' + (delta >= 0 ? 'pos' : 'neg');
+      const d = fmtChartDelta(val, first, suffix);
+      hd.textContent = d.text;
+      hd.className = d.cls;
     }
   }
   if (ht) ht.textContent = pt.l || '--';
@@ -3251,51 +3416,64 @@ function renderChart(rawPts) {
   const box = document.getElementById('chartBox');
   const svg = document.getElementById('chartSvg');
   const tip = document.getElementById('chartTip');
+  const scaleBtn = document.getElementById('chScaleBtn');
   if (!svg || !box) return;
   if (!rawPts || !rawPts.length) {
     svg.innerHTML = '';
+    lastChartGeom = null;
     document.getElementById('chartSub').textContent = '0 vzorků';
+    if (scaleBtn) { scaleBtn.textContent = chartKey === 'v' ? 'Lin' : 'Auto'; scaleBtn.classList.remove('active'); }
     updateChartReadout(null, []);
     return;
   }
-  const norm = rawPts.map(p => ({
+
+  const ranged = filterChartPointsByRange(rawPts, chartRange);
+  const mapped = ranged.map(p => ({
+    t: p.t || 0,
     l: p.l || '',
     val: Number(p[chartKey] || 0),
     rival: chartKey === 'v' ? Number(p.p1 || 0) : 0
   }));
-  const pts = norm.length === 1 ? [norm[0], norm[0]] : norm;
+  const smoothSrc = resampleChartPoints(mapped, 44);
+  const pts = smoothSrc.length === 1 ? [smoothSrc[0], smoothSrc[0]] : smoothSrc;
   const W = Math.max(240, Math.round(box.clientWidth || 640));
-  const H = Math.max(96, Math.round(box.clientHeight || 160));
+  const H = Math.max(100, Math.round(box.clientHeight || 165));
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-  const geom = buildChartGeometry(pts, W, H, 12);
+  const geom = buildChartGeometry(pts, W, H);
   lastChartGeom = { geom, pts, W, H };
+
+  if (scaleBtn) {
+    scaleBtn.textContent = chartKey === 'v'
+      ? 'Lin'
+      : (chartScaleMode === 'auto' ? `Auto · ${geom.useLog ? 'Log' : 'Lin'}` : chartScaleMode === 'log' ? 'Log' : 'Lin');
+    scaleBtn.classList.toggle('active', geom.useLog);
+  }
+
   const last = geom.coords[geom.coords.length - 1];
   const focus = (chartHoverIdx !== null && geom.coords[chartHoverIdx]) ? geom.coords[chartHoverIdx] : last;
 
-  let rivalPath = '';
-  if (chartKey === 'v') {
-    const rCoords = geom.coords.filter(c => c.ry !== null);
-    if (rCoords.length >= 2) {
-      const rd = rCoords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.ry.toFixed(1)}`).join(' ');
-      rivalPath = `<path d="${rd}" fill="none" stroke="#fcd34d" stroke-opacity="0.82" stroke-width="1.6" stroke-dasharray="4 4"/>`;
-    }
-  }
+  const gridLines = geom.yTicks.map(t => {
+    const lbl = chartKey === 'v' ? `${Math.round(t.v)}` : fShort(t.v);
+    return `<line x1="${geom.leftM}" y1="${t.y.toFixed(1)}" x2="${W - geom.rightM}" y2="${t.y.toFixed(1)}" stroke="rgba(255,255,255,0.055)" stroke-dasharray="3 3"/><text x="${geom.leftM - 6}" y="${(t.y + 3.5).toFixed(1)}" text-anchor="end" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(lbl)}</text>`;
+  }).join('');
 
   const xIdxs = [...new Set([0, Math.floor((pts.length - 1) * 0.5), pts.length - 1])];
-  const xLabels = xIdxs.map(i => `<text x="${geom.coords[i].x.toFixed(1)}" y="${H - 2}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(pts[i].l)}</text>`).join('');
+  const xLabels = xIdxs.map(i => `<text x="${geom.coords[i].x.toFixed(1)}" y="${H - 3}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(pts[i].l)}</text>`).join('');
 
-  const crossHair = focus ? `
-    ${chartHoverIdx !== null ? `<line x1="${focus.x.toFixed(1)}" y1="6" x2="${focus.x.toFixed(1)}" y2="${H - 14}" stroke="rgba(220,232,255,0.24)" stroke-width="1"/>` : ''}
-    <circle cx="${focus.x.toFixed(1)}" cy="${focus.y.toFixed(1)}" r="${chartHoverIdx !== null ? 8.5 : 7.5}" fill="rgba(200,224,255,0.24)"/>
-    <circle cx="${focus.x.toFixed(1)}" cy="${focus.y.toFixed(1)}" r="${chartHoverIdx !== null ? 3.8 : 3.2}" fill="#ffffff"/>
-  ` : '';
+  const rivalHtml = geom.rivalPath
+    ? `<path d="${geom.rivalPath}" fill="none" stroke="#fcd34d" stroke-opacity="0.82" stroke-width="1.6" stroke-dasharray="4 4"/>`
+    : '';
+  const fx = focus ? focus.x.toFixed(1) : '-20', fy = focus ? focus.y.toFixed(1) : '-20';
+  const rDotHtml = chartKey === 'v'
+    ? `<circle id="chRivalDot" cx="-20" cy="-20" r="3.4" fill="#fcd34d" opacity="0"/>`
+    : '';
 
   svg.innerHTML = `
     <defs>
       <filter id="spGlow" x="-15%" y="-35%" width="130%" height="170%"><feGaussianBlur stdDeviation="4"/></filter>
       <linearGradient id="spFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#dce8ff" stop-opacity="0.18"/>
+        <stop offset="0%" stop-color="#dce8ff" stop-opacity="0.16"/>
         <stop offset="100%" stop-color="#dce8ff" stop-opacity="0"/>
       </linearGradient>
       <linearGradient id="spStroke" x1="0" y1="0" x2="1" y2="0">
@@ -3304,22 +3482,26 @@ function renderChart(rawPts) {
         <stop offset="100%" stop-color="#cde0ff"/>
       </linearGradient>
     </defs>
+    ${gridLines}
     ${xLabels}
     <path d="${geom.areaPath}" fill="url(#spFill)"/>
-    <path d="${geom.linePath}" fill="none" stroke="#9ec5ff" stroke-width="4.5" stroke-opacity="0.26" stroke-linecap="round" filter="url(#spGlow)"/>
-    ${rivalPath}
-    <path d="${geom.linePath}" fill="none" stroke="url(#spStroke)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-    ${crossHair}
+    <path d="${geom.linePath}" fill="none" stroke="#9ec5ff" stroke-width="4.2" stroke-opacity="0.24" stroke-linecap="round" filter="url(#spGlow)"/>
+    ${rivalHtml}
+    <path d="${geom.linePath}" fill="none" stroke="url(#spStroke)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line id="chCross" x1="${fx}" y1="${geom.padTop}" x2="${fx}" y2="${geom.yBot}" stroke="rgba(220,232,255,0.28)" stroke-width="1" stroke-dasharray="3 3" opacity="${chartHoverIdx !== null ? '1' : '0'}"/>
+    ${rDotHtml}
+    <circle id="chHalo" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 8.5 : 7.5}" fill="rgba(200,224,255,0.24)"/>
+    <circle id="chDot" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 3.8 : 3.2}" fill="#ffffff"/>
   `;
 
   updateChartReadout(focus.p, pts);
   document.getElementById('chartSub').textContent = chartKey === 'v'
-    ? `${rawPts.length} vz. · Ty vs. soupeř`
-    : `${rawPts.length} vz. · L ${fShort(geom.min)} · H ${fShort(geom.max)}`;
+    ? `${ranged.length} vz. · Ty vs. #2`
+    : `${ranged.length} vz. (${smoothSrc.length}b.) · ${geom.useLog ? 'Log' : 'Lin'}`;
 
   const handlePointer = (clientX) => {
     const rect = box.getBoundingClientRect();
-    const x = Math.max(0, Math.min(W, ((clientX - rect.left) / Math.max(1, rect.width)) * W));
+    const x = Math.max(geom.leftM, Math.min(W - geom.rightM, ((clientX - rect.left) / Math.max(1, rect.width)) * W));
     let best = 0, bestD = Infinity;
     for (let i = 0; i < geom.coords.length; i++) {
       const d = Math.abs(geom.coords[i].x - x);
@@ -3327,6 +3509,15 @@ function renderChart(rawPts) {
     }
     chartHoverIdx = best;
     const c = geom.coords[best];
+    const cx = c.x.toFixed(1), cy = c.y.toFixed(1);
+    const cross = document.getElementById('chCross'), halo = document.getElementById('chHalo'), dot = document.getElementById('chDot'), rdot = document.getElementById('chRivalDot');
+    if (cross) { cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('opacity', '1'); }
+    if (halo) { halo.setAttribute('cx', cx); halo.setAttribute('cy', cy); halo.setAttribute('r', '8.5'); }
+    if (dot) { dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', '3.8'); }
+    if (rdot) {
+      if (c.ry !== null) { rdot.setAttribute('cx', cx); rdot.setAttribute('cy', c.ry.toFixed(1)); rdot.setAttribute('opacity', '1'); }
+      else rdot.setAttribute('opacity', '0');
+    }
     updateChartReadout(c.p, pts);
     tip.style.display = 'block';
     if (chartKey === 'v') {
@@ -3336,14 +3527,29 @@ function renderChart(rawPts) {
       const u = chartKey === 'c' ? '' : '/s';
       tip.innerHTML = `<div class="sub-xs">${esc(c.p.l)}</div><strong>${fShort(c.p.val)}${u}</strong>`;
     }
-    tip.style.left = Math.min(rect.width - 140, Math.max(6, (c.x / W) * rect.width - 48)) + 'px';
+    tip.style.left = Math.min(rect.width - 140, Math.max(geom.leftM, (c.x / W) * rect.width - 48)) + 'px';
     tip.style.top = Math.max(4, (c.y / H) * rect.height - 46) + 'px';
+  };
+  const resetPointer = () => {
+    chartHoverIdx = null;
+    tip.style.display = 'none';
+    const cross = document.getElementById('chCross'), halo = document.getElementById('chHalo'), dot = document.getElementById('chDot'), rdot = document.getElementById('chRivalDot');
+    const lastC = geom.coords[geom.coords.length - 1];
+    if (lastC) {
+      const lx = lastC.x.toFixed(1), ly = lastC.y.toFixed(1);
+      if (halo) { halo.setAttribute('cx', lx); halo.setAttribute('cy', ly); halo.setAttribute('r', '7.5'); }
+      if (dot) { dot.setAttribute('cx', lx); dot.setAttribute('cy', ly); dot.setAttribute('r', '3.2'); }
+      updateChartReadout(lastC.p, pts);
+    }
+    if (cross) cross.setAttribute('opacity', '0');
+    if (rdot) rdot.setAttribute('opacity', '0');
+    tickLiveNumbers();
   };
   box.onmousemove = (e) => handlePointer(e.clientX);
   box.ontouchmove = (e) => { if (e.touches[0]) handlePointer(e.touches[0].clientX); };
-  box.ontouchend = () => { chartHoverIdx = null; tip.style.display = 'none'; if (curData) renderChart(curData.chart || []); };
-  box.ontouchcancel = () => { chartHoverIdx = null; tip.style.display = 'none'; if (curData) renderChart(curData.chart || []); };
-  box.onmouseleave = () => { chartHoverIdx = null; tip.style.display = 'none'; if (curData) renderChart(curData.chart || []); };
+  box.ontouchend = resetPointer;
+  box.ontouchcancel = resetPointer;
+  box.onmouseleave = resetPointer;
 }
 
 if (typeof ResizeObserver !== 'undefined' && typeof document !== 'undefined') {
@@ -3364,7 +3570,8 @@ function renderDashEvents(events) {
     el.innerHTML = '<div class="sub">Zatím žádné události...</div>';
     return;
   }
-  el.innerHTML = events.slice(0, 12).map(raw => {
+  const ordered = events.slice(0, 12).reverse();
+  el.innerHTML = ordered.map(raw => {
     const m = String(raw).match(/^\[([^\]]+)\]\s*\[([^\]]+)\]\s*(.*)$/);
     const tm = m ? m[1].slice(-8) : '';
     const tag = m ? m[2].trim() : '';
@@ -3372,13 +3579,14 @@ function renderDashEvents(events) {
     const cls = /GOLDEN/.test(tag) ? 'g' : /MILK/.test(tag) ? 'k' : /REBIRTH|TREE/.test(tag) ? 'r' : /BOMB|CAST|ALERT|ERR|WARN/.test(tag) ? 'b' : '';
     return `<div class="ev-row" title="${esc(raw)}"><span class="ev-t">${esc(tm || tag)}</span><span class="ev-m ${cls}">${esc((tag ? '[' + tag + '] ' : '') + msg)}</span></div>`;
   }).join('');
+  scrollToBottomIfPinned(el);
 }
 
-function renderLog() {
+function renderLog(forceScroll = false) {
   const el = document.getElementById('logBox');
   const rawLines = fullLog
-    ? (cachedLog ? cachedLog.replace(/^\uFEFF/, '').trim().split('\n').reverse().slice(0, 320) : [])
-    : (curData?.events?.length ? curData.events : []);
+    ? (cachedLog ? cachedLog.replace(/^\uFEFF/, '').trim().split('\n').slice(-320) : [])
+    : (curData?.events?.length ? [...curData.events].reverse() : []);
   if (!rawLines.length) { el.textContent = fullLog ? 'Log je prázdný.' : 'Zatím žádné události...'; return; }
   const q = (document.getElementById('logSearch')?.value || '').trim().toLowerCase();
   const tagMap = {
@@ -3392,6 +3600,7 @@ function renderLog() {
   const rx = tagMap[logTag] || null;
   const filtered = rawLines.filter(l => (!rx || rx.test(l)) && (!q || l.toLowerCase().includes(q)));
   el.textContent = filtered.length ? filtered.join('\n') : 'Žádné řádky neodpovídají filtru.';
+  scrollToBottomIfPinned(el, forceScroll);
 }
 
 function normalizeStrategyCompare(d, bmb) {
@@ -3714,6 +3923,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       document.getElementById('appShell').classList.add('unlocked');
       syncAlertBtn();
       startLoops();
+      requestAnimationFrame(() => {
+        if (curData) renderChart(curData.chart || []);
+        scrollToBottomIfPinned(document.getElementById('dashLiveEvents'), true);
+      });
     }
   })();
 }
