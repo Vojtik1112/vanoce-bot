@@ -520,6 +520,11 @@
           </div>
           <span class="badge green">Dashboard běží čistě na GitHubu</span>
         </div>
+        <div id="otaV14Warn" class="alert-bar" style="display:none;border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.12);color:#fef3c7;margin-bottom:10px">
+          <div style="font-weight:800;margin-bottom:4px">⚠️ Na VPS stále běží v14.x (OTA na Node 22+ zablokováno chybou .new)</div>
+          <div class="sub" style="color:#fde68a">Běžící v14.1 spouští <code>node -c bot.js.new</code>, což Node.js 22+ odmítá (<code>ERR_UNKNOWN_FILE_EXTENSION</code>). První nasazení v15.0 proto proveď jednorázově přes SSH na školní VPS (od v15.0 už OTA i Rollback fungují přes <code>.js</code> bez chyby):</div>
+          <pre id="otaSshCmd" style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.45);font-family:var(--mono);font-size:11.5px;overflow-x:auto;color:#f8fafc">~/bot/stop.sh &amp;&amp; cp ~/bot/bot.js ~/bot/bot.js.bak &amp;&amp; cat &gt; ~/bot/bot.js &amp;&amp; node -c ~/bot/bot.js &amp;&amp; rm -f ~/bot/STOP &amp;&amp; ~/bot/start.sh</pre>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           <button class="btn-sm" onclick="loadRemoteCode()">📥 Načíst aktuální bot.js z VPS</button>
           <label class="btn-sm" style="cursor:pointer">📂 Nahrát bot.js ze souboru<input type="file" id="otaFileIn" accept=".js,.txt" style="display:none" onchange="loadLocalCodeFile(event)"></label>
@@ -894,6 +899,7 @@ function tickLiveNumbers() {
   document.getElementById('cookies').textContent = '🍪 ' + fShort(liveCookies);
 
   // Reserve gauge
+  const bmb = normalizeBombInfo(d);
   const res = d.golden?.reserve || 0;
   const badge = document.getElementById('resStatusBadge');
   if (res > 0) {
@@ -903,8 +909,8 @@ function tickLiveNumbers() {
     badge.className = 'badge ' + (liveCookies >= res ? 'green' : 'amber');
   } else {
     document.getElementById('reserveBar').style.width = '100%';
-    badge.textContent = d.bomb?.active ? '💣 Sprint do hlasů' : '⚡ Rozjezd';
-    badge.className = 'badge ' + (d.bomb?.active ? 'pink' : 'cyan');
+    badge.textContent = bmb.active ? '💣 Sprint do hlasů' : '⚡ Rozjezd';
+    badge.className = 'badge ' + (bmb.active ? 'pink' : 'cyan');
   }
 
   // Remaining & Finale & Bomb countdowns
@@ -914,8 +920,8 @@ function tickLiveNumbers() {
     const finRem = Math.max(0, (d.finale?.inSec || 0) - elapsed);
     document.getElementById('finaleTime').textContent = finRem > 0 ? `Za ${ft(finRem)}` : 'AKTIVNÍ ×2!';
   }
-  const bombRem = Math.max(0, (d.bomb?.detonateInSec || 0) - elapsed);
-  document.getElementById('bombClockBadge').textContent = d.bomb?.active ? 'ODPÁLENO!' : `Za ${ft(bombRem)}`;
+  const bombRem = Math.max(0, (bmb.detonateInSec || 0) - elapsed);
+  document.getElementById('bombClockBadge').textContent = bmb.active ? 'ODPÁLENO!' : `Za ${ft(bombRem)}`;
 
   // Golden & Milk countdowns
   const goldRem = Math.max(0, (d.golden?.inSec || 0) - elapsed);
@@ -964,7 +970,51 @@ async function sendCmd(action, params = {}, confirmMsg = null) {
   }
 }
 
+function normalizeBombInfo(d) {
+  if (d?.bomb) return d.bomb;
+  const dumpMin = d?.config?.dumpBeforeEndMin ?? 25;
+  const remainSec = Math.max(0, Number(d?.contestRemainSec || 0));
+  const detonateInSec = Math.max(0, Math.floor(remainSec - dumpMin * 60));
+  const detonateTs = (d?.updatedAtTs || Date.now()) + detonateInSec * 1000;
+  const detonateAtStr = new Date(detonateTs).toLocaleString('cs-CZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  let rem = Number(d?.cookies || 0);
+  let vc = Number(d?.votes?.nextCost || 0);
+  const capVal = (d?.cap?.active && d?.cap?.value) ? Number(d.cap.value) : Infinity;
+  let canBuyNow = 0;
+  while (vc > 0 && rem >= vc && (!isFinite(capVal) || vc <= capVal) && canBuyNow < 500) {
+    rem -= vc;
+    vc = Math.ceil(vc * 1.5);
+    canBuyNow++;
+  }
+  const fc = d?.forecast || {};
+  const rv = d?.rivals || {};
+  const lb = d?.leaderboards || {};
+  const meVotes = lb.myVotes ?? 0;
+  const rivalNow = (lb.players || []).find(p => p.id !== 59)?.votes ?? (meVotes - (lb.playerLead || 0));
+  const rivalPace = Number(rv.rivalPaceH ?? ((rv.p1Name && rv.p1Name !== lb.myName) ? rv.p1PaceH : 0) ?? 0);
+  const rivalProjVotes = rivalNow ? Math.round(rivalNow + Math.max(0, rivalPace) * (remainSec / 3600)) : null;
+  const projTotalVotes = fc.estTotalVotes ?? (meVotes + Math.floor(remainSec / 3600) + canBuyNow);
+  return {
+    active: remainSec <= dumpMin * 60,
+    stealth: !!(d?.config?.secretBomb ?? d?.secretBomb),
+    detonateInSec,
+    detonateAtStr,
+    dumpBeforeEndMin: dumpMin,
+    canBuyNow,
+    nextVoteCost: Math.floor(d?.votes?.nextCost || 0),
+    projFreeLeft: fc.freeLeft ?? Math.floor(remainSec / 3600),
+    projTotalVotes,
+    rivalProjVotes,
+    projWinMargin: rivalProjVotes != null ? (projTotalVotes - rivalProjVotes) : null
+  };
+}
+
 function detonateBombConfirm() {
+  if (String(curData?.version || '').startsWith('14.')) {
+    if (!confirm('⚠️ Na VPS běží ještě v14.1, která nezná příkaz DETONATE_BOMB.\n\nChceš místo něj poslat BUY_MAX_VOTES (koupí až 25 dostupných bonus hlasů)?')) return;
+    sendCmd('BUY_MAX_VOTES', { max: 25 });
+    return;
+  }
   if (!confirm('💣 Opravdu chceš ODPÁLIT BOMBU TEĎ?\n\nBot okamžitě nakoupí maximum bonusových hlasů ze všech cukroví a odevzdá všechny hlasy!')) return;
   if (!confirm('⚠️ Druhé potvrzení: Tímto ztratíš efekt překvapení před koncem soutěže. Pokračovat?')) return;
   sendCmd('DETONATE_BOMB');
@@ -1231,6 +1281,8 @@ function renderControlPanel(d) {
     document.getElementById('otaInfo').textContent = `Aktivní bot.js: ${(d.ota.botBytes/1024).toFixed(1)} KB (hash ${d.ota.botHash})${bKb} · Záloha: ${d.ota.hasBotBak ? '✅ OK' : 'žádná'}`;
     document.getElementById('btnRollback').style.opacity = d.ota.hasBotBak ? '1' : '0.45';
   }
+  const v14Warn = document.getElementById('otaV14Warn');
+  if (v14Warn) v14Warn.style.display = String(d.version || '').startsWith('14.') ? 'block' : 'none';
 }
 
 function renderLbRows(list, hiId, limit, isGame) {
@@ -1253,15 +1305,16 @@ function renderLb(d) {
   document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10, false);
   document.getElementById('lbFullG').innerHTML = renderLbRows(lb.games, pid, 10, true);
 
-  const rName = rv.rivalName || rv.p1Name || '?';
-  const rPace = rv.rivalPaceH ?? rv.p1PaceH ?? 0;
+  const bmb = normalizeBombInfo(d);
+  const rName = rv.rivalName || ((rv.p1Name && rv.p1Name !== lb.myName) ? rv.p1Name : ((lb.players || []).find(p => p.id !== 59)?.name || '?'));
+  const rPace = rv.rivalPaceH ?? ((rv.p1Name && rv.p1Name !== lb.myName) ? rv.p1PaceH : 0) ?? 0;
   if (rv.windowMin > 0) {
-    document.getElementById('paceMini').innerHTML = `Tempo (${rv.windowMin}m): Viditelné <strong style="color:var(--green)">+${rv.myPaceH}/h</strong> · Soupeř (${esc(rName)}): <strong style="color:var(--amber)">+${rPace}/h</strong> · Trezor: <strong style="color:var(--pink)">+${d.bomb?.canBuyNow || 0} hl. připraveno</strong>`;
+    document.getElementById('paceMini').innerHTML = `Tempo (${rv.windowMin}m): Viditelné <strong style="color:var(--green)">+${rv.myPaceH}/h</strong> · Soupeř (${esc(rName)}): <strong style="color:var(--amber)">+${rPace}/h</strong> · Trezor: <strong style="color:var(--pink)">+${bmb.canBuyNow || 0} hl. připraveno</strong>`;
     document.getElementById('paceWindow').textContent = `Okno posledních ${rv.windowMin} min`;
     document.getElementById('pMyPace').textContent = `+${rv.myPaceH} hl./h`;
-    document.getElementById('pOvertake').textContent = d.config?.secretBomb ? `💣 Stealth: +${d.bomb?.canBuyNow || 0} hl. v bance teď (cíl ~${d.bomb?.projTotalVotes || '?'} hl.)` : `Náskok: ${fSigned(lb.playerLead)} hl.`;
+    document.getElementById('pOvertake').textContent = d.config?.secretBomb ? `💣 Stealth: +${bmb.canBuyNow || 0} hl. v bance teď (cíl ~${bmb.projTotalVotes || '?'} hl.)` : `Náskok: ${fSigned(lb.playerLead)} hl.`;
     document.getElementById('pRivalPace').textContent = `+${rPace} hl./h`;
-    document.getElementById('pRivalName').textContent = `${rName} (odhad 23.12.: ~${d.bomb?.rivalProjVotes ?? '?'} hl.)`;
+    document.getElementById('pRivalName').textContent = `${rName} (odhad 23.12.: ~${bmb.rivalProjVotes ?? '?'} hl.)`;
     document.getElementById('gMyPace').textContent = `+${rv.myGamePaceH} hl./h`;
     document.getElementById('gOvertake').textContent = lb.gameRank === 1 ? `🏆 1. místo (+${lb.gameLead} hl.)` : `Ztráta: ${fSigned(lb.gameLead)} hl.`;
     document.getElementById('gRivalPace').textContent = `+${rv.g1PaceH} hl./h`;
@@ -1492,7 +1545,7 @@ async function load(fromUnlock = false, forceBypass = false) {
     document.getElementById('cpsLine').textContent = `Pasiv: +${fShort(d.cps)}/s · Efektivní (kombo): ~+${fShort(d.effCps)}/s`;
     document.getElementById('resLine').textContent = `42k Rezerva: ${fShort(d.golden?.reserve)} · Volné: ${fShort(d.golden?.spendable)}`;
 
-    const rb = d.rebirth || {}, bmb = d.bomb || {};
+    const rb = d.rebirth || {}, bmb = normalizeBombInfo(d);
     document.getElementById('targetCta').textContent = d.config?.paused ? '⏸️ BOT JE POZASTAVEN (Ovládání)'
       : bmb.active ? `💣 FINÁLNÍ BOMBA: Odevzdávám hlasy!`
       : rb.prep ? `🔁 REBIRTH PREP: ${fShort(d.cookies)} / ${fShort(rb.targetBank)} (+${rb.targetPts} b.)`
