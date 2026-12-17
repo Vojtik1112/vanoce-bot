@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#040507">
 <meta name="color-scheme" content="dark">
-<title>Mission Control · Vánoční Bot v16.3</title>
+<title>Mission Control · Vánoční Bot v17.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1113,6 +1113,9 @@
   /* ---------- View 2: Ovládání ---------- */
   .v-ctrl {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .v-ctrl.has-setup {
     grid-template-rows: auto auto minmax(0, 1fr);
   }
   .ctrl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -1441,7 +1444,7 @@
 
 <div id="lockScreen" class="lock-screen">
   <form class="glass-panel lock-card" onsubmit="submitUnlock(event)">
-    <div class="lock-kicker"><span class="mc-dot"></span><span>Mission Control · v16.3</span></div>
+    <div class="lock-kicker"><span class="mc-dot"></span><span>Mission Control · v17.1</span></div>
     <h2>Šifrovaný Trezor</h2>
     <div class="sub">GitHub Gist E2E · ChaCha20 + HMAC-SHA256 · Zero secrets in HTML</div>
     <input id="inKey" class="lock-in" type="password" placeholder="Přístupový klíč (DASHBOARD_KEY)" autocomplete="current-password" required>
@@ -1538,6 +1541,7 @@
       <div id="codeAlert" class="alert-bar"></div>
       <div id="staleAlert" class="alert-bar amber"></div>
       <div id="capAlert" class="alert-bar amber"></div>
+      <div id="rivalSpikeAlert" class="alert-bar amber"></div>
       <div id="errAlert" class="alert-bar"></div>
     </div>
 
@@ -1737,7 +1741,7 @@
               <div class="kv-sub" id="finaleText">Od úterý 22. 12. 12:00</div>
             </div>
             <div class="sys-tile">
-              <div class="sys-top"><span class="kv-lbl">Bot & Hra</span><span class="sys-val" id="sysUptimeVal">v16.2</span></div>
+              <div class="sys-top"><span class="kv-lbl">Bot & Hra</span><span class="sys-val" id="sysUptimeVal">v17.1</span></div>
               <div class="kv-sub" id="sysUptimeSub">-</div>
             </div>
           </div>
@@ -1803,6 +1807,10 @@
             <button class="act-btn danger" onclick="detonateBombConfirm()">Odpálit bombu TEĎ<div class="sub">Koupí maximum hlasů & vše odevzdá</div></button>
             <button class="act-btn danger" onclick="sendCmd('STOP_BOT',{},'Opravdu NOUZOVĚ VYPNOUT bota? Znovu ho zapneš už jen na VPS přes SSH!')">Nouzově vypnout bota<div class="sub">Ukončí proces + zamkne crontab</div></button>
           </div>
+          <div class="mini" id="ctrlDiagBox" style="margin-top:auto">
+            <div class="sub-xs">Diagnostika bota &amp; strategie</div>
+            <div class="sub" id="ctrlDiagLine" style="margin-top:3px;color:var(--text)">Načítám diagnostiku...</div>
+          </div>
         </div>
       </article>
 
@@ -1855,7 +1863,7 @@
       <article class="glass-panel span-7">
         <div class="gp-head">
           <h2 class="gp-title">Matematická roadmapa Rebirthů (do 23. 12.)</h2>
-          <span class="gp-meta">Počítá i 2× Vánoční finále</span>
+          <span class="gp-meta" id="rbRoadmapMeta">Počítá i 2× Vánoční finále</span>
         </div>
         <div class="gp-body" style="padding:0">
           <div class="table-wrap" style="padding:4px 12px">
@@ -1965,7 +1973,7 @@
               <strong>Na VPS stále běží v14.x (OTA na Node 22+ blokováno chybou .new)</strong>
               <button class="btn-sm green" onclick="copySshUpgradeCmd()">Kopírovat SSH příkaz</button>
             </div>
-            <div class="sub" style="color:#fde68a;margin-top:3px">Běžící v14.1 spouští <code>node -c bot.js.new</code>, což Node.js 22+ odmítá. První nasazení v16+ proveď jednorázově přes SSH:</div>
+            <div class="sub" style="color:#fde68a;margin-top:3px">Běžící v14.1 spouští <code>node -c bot.js.new</code>, což Node.js 22+ odmítá. První nasazení v17.1 proveď jednorázově přes SSH:</div>
             <pre id="otaSshCmd" style="margin:6px 0 0;padding:6px 9px;border-radius:7px;background:rgba(0,0,0,0.45);font-family:var(--mono);font-size:11px;overflow-x:auto;color:#f4f6fa">~/bot/stop.sh &amp;&amp; cp ~/bot/bot.js ~/bot/bot.js.bak &amp;&amp; cat &gt; ~/bot/bot.js &amp;&amp; node -c ~/bot/bot.js &amp;&amp; rm -f ~/bot/STOP &amp;&amp; ~/bot/start.sh</pre>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;flex-shrink:0">
@@ -2281,7 +2289,7 @@ const phaseMap = {
 let curData = null, snapshotAtMs = 0, lastSyncOkMs = 0;
 let lastGistEtag = null, cachedGistFiles = null, lastLogEncRaw = null;
 let lbTab = 'players', chartKey = 'c', chartRange = '6h', chartScaleMode = 'auto', fullLog = false, cachedLog = '', logTag = 'ALL';
-let pollTimeout = null, rafLiveId = 0, lastTickDomAt = 0, clockTimer = null, toastTimer = null;
+let pollTimeout = null, rafLiveId = 0, lastTickDomAt = 0, clockTimer = null, toastTimer = null, pollFailStreak = 0;
 let pendingCmd = null, fastPollUntil = 0, loadInFlight = false, ghRateRemain = 5000, lastFocusSyncAt = 0;
 let chartHoverIdx = null, lastChartGeom = null;
 let chartPredOn = true, chartRivalsOn = true;
@@ -2299,7 +2307,7 @@ function setWidth(id, pct) {
   if (el && el.style.width !== w) el.style.width = w;
 }
 
-const seenAlerts = { codeHash: null, fraud: 0, err: null, adminId: 0, bomb: false, staleNotified: false };
+const seenAlerts = { codeHash: null, fraud: 0, err: null, adminId: 0, bomb: false, staleNotified: false, rivalSpike: null };
 
 /* ---------- WebGL Liquid Glass Shader (ported from Homepage) ---------- */
 let syncAmbientLoop = null;
@@ -2558,6 +2566,9 @@ async function submitUnlock(e) {
 }
 
 function nextPollDelayMs() {
+  if (pollFailStreak > 0) {
+    return Math.min(30000, 3000 * Math.pow(2, Math.min(4, pollFailStreak - 1))) + Math.floor(Math.random() * 600);
+  }
   if (!gistToken) return 20000;
   if (ghRateRemain < 100) return 15000;
   if (ghRateRemain < 400) return 5000;
@@ -2711,7 +2722,7 @@ function tickLiveNumbers() {
     setText('milkPctBadge', `Mléko ${d.milk?.pct || 0}%`);
   }
 
-  setText('sysUptimeVal', `v${d.version || '16.2'} · ${ft((d.uptimeSec || 0) + elapsed)}`);
+  setText('sysUptimeVal', `v${d.version || '17.1'} · ${ft((d.uptimeSec || 0) + elapsed)}`);
   const cl = d.clicks || {};
   const hrReset = Math.max(0, (cl.hourResetSec || 0) - elapsed);
   const minReset = Math.max(0, (cl.minResetSec || 0) - elapsed);
@@ -2737,6 +2748,7 @@ function saveRemoteCreds() {
   setStore('pu_gist_id', g);
   setStore('pu_gist_token', t);
   document.getElementById('ctrlSetupCard').style.display = 'none';
+  document.getElementById('v-ctrl')?.classList.remove('has-setup');
   showToast('Dálkové ovládání & ETag sync aktivovány!', 'ok');
   load(false, true);
 }
@@ -2783,6 +2795,7 @@ async function sendCmd(action, params = {}, confirmMsg = null) {
   if (!gistId || !gistToken) {
     setView('ctrl');
     document.getElementById('ctrlSetupCard').style.display = 'flex';
+    document.getElementById('v-ctrl')?.classList.add('has-setup');
     if (gistId) document.getElementById('ctrlGistIn').value = gistId;
     showToast('Zadej Gist ID a GitHub Token v záložce Ovládání.', 'err');
     return;
@@ -3072,7 +3085,9 @@ function setView(v) {
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'v-' + v));
   document.querySelectorAll('[data-v]').forEach(el => el.classList.toggle('active', el.dataset.v === v));
   if (v === 'ctrl') {
-    document.getElementById('ctrlSetupCard').style.display = (gistId && gistToken) ? 'none' : 'flex';
+    const needSetup = !(gistId && gistToken);
+    document.getElementById('ctrlSetupCard').style.display = needSetup ? 'flex' : 'none';
+    document.getElementById('v-ctrl')?.classList.toggle('has-setup', needSetup);
     if (gistId) document.getElementById('ctrlGistIn').value = gistId;
   }
   if (v === 'dash' && curData) requestAnimationFrame(() => renderChart(curData.chart || []));
@@ -3201,6 +3216,17 @@ function renderControlPanel(d) {
   }
   const v14Warn = document.getElementById('otaV14Warn');
   if (v14Warn) v14Warn.style.display = String(d.version || '').startsWith('14.') ? 'block' : 'none';
+  const diagEl = document.getElementById('ctrlDiagLine');
+  if (diagEl) {
+    const verStr = `v${d.version || '?'}`;
+    const res = Number(d.golden?.reserve || 0);
+    const resCov = res > 0 ? Math.min(999, Math.round(((d.cookies || 0) / res) * 100)) : 100;
+    const cl = d.clicks || {}, bmb = normalizeBombInfo(d), rb = d.rebirth || {}, au = d.autonomy || {};
+    const saObj = d.rivals?.spikeAlert;
+    const sa = saObj ? ` · Alert soupeře: ${saObj.name} (+${saObj.delta ?? '?'} hl. / ${saObj.windowMin ?? '?'}m)` : '';
+    const autoTxt = ` · Auto: ${au.mode || 'FULL_AUTO'}${au.selfHeals ? ` (${au.selfHeals}× heal)` : ''} · Dump -${au.adaptiveDumpMin || bmb.dumpBeforeEndMin || 25}m${au.adaptiveReason ? ` [${au.adaptiveReason}]` : ''}`;
+    diagEl.textContent = `Bot ${verStr} (${ft(d.uptimeSec || 0)}) · 42k krytí ${resCov}% · Kliky ${cl.statusLabel || 'OK'} · Bomba +${bmb.canBuyNow || 0} hl. · ${rb.allowed ? `Další R${(rb.count || 0) + 1}` : `Finální R${rb.count || 0}`}${autoTxt}${sa}`;
+  }
 }
 
 function renderLbRows(list, hiId, limit, isGame, paceMap) {
@@ -3219,6 +3245,77 @@ function renderLbRows(list, hiId, limit, isGame, paceMap) {
   }).join('');
 }
 
+function buildClientRebirthRoadmap(d) {
+  if (!d) return [];
+  const rb = d.rebirth || {};
+  const remainSec = Math.max(0, Number(d.contestRemainSec || 0));
+  if (remainSec <= 1800) return [];
+  const cap = (d.cap?.active && d.cap?.value) ? Number(d.cap.value) : Infinity;
+  const base = Number(rb.base || 3);
+  let simR = Number(rb.count || 0);
+  let simCost = Number(rb.cost || 1e8);
+  let simBank = Number(d.cookies || 0);
+  const mult = Math.max(1, Number(rb.mult || 1));
+  const nextMult = Number(rb.nextMult || (mult * 1.3));
+  const effectiveStep = (nextMult / mult) * 1.022;
+  const estMult = (Number(d.effCps || 0) > Number(d.cps || 0) && Number(d.cps || 0) > 0) ? (Number(d.effCps) / Number(d.cps)) : 1;
+  let simEff = Math.max(Number(d.effCps || 0), Number(d.cps || 0) * estMult);
+  if (simEff <= 0) return [];
+  const fin = d.finale || {};
+  const finIn = Math.max(0, Number(fin.inSec || 0));
+  const finDur = Math.max(0, Number(fin.durationSec || 24 * 3600));
+  let simRem = fin.active
+    ? remainSec + Math.min(remainSec, finDur)
+    : remainSec + Math.max(0, Math.min(remainSec - finIn, finDur));
+  const tRebuild = Math.max(450, Math.min(2400, Number(d.telemetry?.lastRebuildSec || 900)));
+  const vc0 = Number(d.votes?.nextCost || 1e17);
+  const vcCap = d.cap?.voteCostCap ? Number(d.cap.voteCostCap) : Infinity;
+  const countVotes = (bankVal) => {
+    let rem = Math.min(cap, bankVal), vc = vc0, n = 0;
+    while (vc > 0 && rem >= vc && vc <= vcCap && n < 500) { rem -= vc; vc = Math.ceil(vc * 1.5); n++; }
+    return n;
+  };
+  const out = [];
+  let elapsed = 0;
+  for (let k = 0; k < 10; k++) {
+    const reqBank = Math.ceil(simCost);
+    const tSave = Math.max(0, reqBank - simBank) / simEff;
+    const stayC = simBank + simEff * simRem;
+    const rbC = (simEff * effectiveStep) * Math.max(0, simRem - tSave - tRebuild);
+    const gPct = stayC > 0 ? ((rbC / stayC) - 1) * 100 : -100;
+    const worthK = (!Number.isFinite(cap) || reqBank <= cap) && (rbC > stayC * 1.015) && (countVotes(rbC) >= countVotes(stayC));
+    out.push({ r: simR + 1, pts: base, cost: reqBank, etaSec: Math.round(elapsed + tSave), gainPct: Number(gPct.toFixed(1)), worth: worthK });
+    if (!worthK) break;
+    elapsed += tSave + tRebuild;
+    simRem -= (tSave + tRebuild);
+    simR++; simCost *= 3; simEff *= effectiveStep; simBank = 0;
+  }
+  return out;
+}
+
+function normalizeTelemetry(d) {
+  const t = d?.telemetry;
+  if (t && ((t.komboGoldens || 0) + (t.nonKomboGoldens || 0) > 0 || t.actualKomboPct != null)) return t;
+  const ev = d?.events || [];
+  let gCnt = 0, mCnt = 0, late = 0, dbl = 0, missed = 0;
+  for (let i = 0; i < ev.length; i++) {
+    const line = String(ev[i]);
+    if (/\[GOLDEN\]/.test(line)) {
+      if (/utekl/i.test(line)) { missed++; continue; }
+      gCnt++;
+      if (/late-claim/i.test(line)) late++;
+      if (/2×|2x|double/i.test(line)) dbl++;
+      if (/kombo|mléčn|×2|\+100%|milk/i.test(line) || ev.slice(Math.max(0, i - 3), Math.min(ev.length, i + 4)).some(x => /\[MILK\s*\]/.test(x))) mCnt++;
+    } else if (/\[MILK\s*\]/.test(line) && gCnt === 0) {
+      mCnt++;
+    }
+  }
+  const komboG = Math.min(gCnt, mCnt);
+  const nonK = Math.max(0, gCnt - komboG);
+  const pct = gCnt > 0 ? Math.round((komboG / gCnt) * 100) : null;
+  return { ...(t || {}), komboGoldens: komboG, nonKomboGoldens: nonK, doubleKombos: dbl, lateClaims: late, missedGoldens: missed, actualKomboPct: pct, fromEvents: true };
+}
+
 function renderLb(d) {
   const lb = d.leaderboards || {}, rv = d.rivals || {};
   const pid = d.config?.projectId || 19;
@@ -3226,6 +3323,12 @@ function renderLb(d) {
   if (rv.windowMin > 0 && rv.myPaceH != null) paceMap.set(59, Number(rv.myPaceH));
   if (Array.isArray(rv.players)) {
     rv.players.forEach(p => { if (p.paceH != null) paceMap.set(p.id, Number(p.paceH)); });
+  }
+  const rFallbackName = rv.rivalName || ((rv.p1Name && rv.p1Name !== lb.myName) ? rv.p1Name : '');
+  const rFallbackPace = rv.rivalPaceH ?? ((rv.p1Name && rv.p1Name !== lb.myName) ? rv.p1PaceH : null);
+  if (rv.windowMin > 0 && rFallbackPace != null) {
+    const rp = (lb.players || []).find(p => p.id !== 59 && (!rFallbackName || p.name === rFallbackName)) || (lb.players || []).find(p => p.id !== 59);
+    if (rp && !paceMap.has(rp.id)) paceMap.set(rp.id, Number(rFallbackPace));
   }
   document.getElementById('lbMini').innerHTML = renderLbRows(lbTab === 'players' ? lb.players : lb.games, lbTab === 'players' ? 59 : pid, 5, lbTab === 'games');
   document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10, false, paceMap);
@@ -3266,10 +3369,12 @@ function renderTree(d) {
   const rbPct = rb.targetBank > 0 ? Math.min(100, Math.floor(((d.cookies || 0) / rb.targetBank) * 100)) : 100;
   document.getElementById('rbBar').style.width = rbPct + '%';
 
-  const rm = rb.roadmap || [];
+  const rm = rb.roadmap?.length ? rb.roadmap : buildClientRebirthRoadmap(d);
+  const rmMeta = document.getElementById('rbRoadmapMeta');
+  if (rmMeta) rmMeta.textContent = rb.roadmap?.length ? 'Počítá i 2× Vánoční finále' : 'Počítá i 2× Vánoční finále · klientský model';
   document.getElementById('rbRoadmapBody').innerHTML = rm.length
     ? rm.map(x => `<tr class="${x.worth ? 'best' : ''}"><td><strong>R${x.r}</strong></td><td>+${x.pts} b.</td><td class="num">${fShort(x.cost)}</td><td class="num">${ft(x.etaSec)}</td><td class="num ${x.gainPct > 0 ? 'pos' : 'neg'}">${x.gainPct > 0 ? '+' : ''}${x.gainPct}%</td><td>${x.worth ? '<span class="pos">Udělat</span>' : '<span class="warn">STOP (finální run)</span>'}</td></tr>`).join('')
-    : '<tr><td colspan="6" class="sub">Načítám roadmapu...</td></tr>';
+    : '<tr><td colspan="6" class="sub">Finální run — další rebirth se nevyplatí.</td></tr>';
 
   document.getElementById('treeDiscLine').textContent = `Slevy: budovy -${rb.upgradeDiscount || 0}% · hlasy -${rb.voteDiscount || 0}%`;
   const branches = {};
@@ -3475,8 +3580,9 @@ function buildForecastSeries(d, key, histPts, rivals, futureSec) {
   const tFin = fActive ? 0 : (d?.finale?.inSec != null ? Math.max(0, Number(d.finale.inSec)) : Infinity);
   const integrateFin = s => (fActive || s <= tFin) ? s : (tFin + (s - tFin) * fMult);
 
-  const worthRb = (d?.config?.autoRebirth && Array.isArray(d?.rebirth?.roadmap))
-    ? d.rebirth.roadmap.filter(x => x.worth && Number(x.etaSec) > 0).sort((a, b) => a.etaSec - b.etaSec)
+  const rawRm = d?.rebirth?.roadmap?.length ? d.rebirth.roadmap : buildClientRebirthRoadmap(d);
+  const worthRb = (d?.config?.autoRebirth !== false && Array.isArray(rawRm))
+    ? rawRm.filter(x => x.worth && Number(x.etaSec) > 0).sort((a, b) => a.etaSec - b.etaSec)
     : [];
   const curRbM = Math.max(1, Number(d?.rebirth?.mult || 1));
   const nxtRbM = Number(d?.rebirth?.nextMult || (curRbM * 1.3));
@@ -3849,6 +3955,42 @@ function renderChartLegend(rivals, predRes) {
   el.innerHTML = items.join('');
 }
 
+function sanitizeChartPoints(rawPts) {
+  if (!Array.isArray(rawPts) || !rawPts.length) return [];
+  let prevV = 0, prevP1 = 0;
+  const prevO = {};
+  return rawPts.map(pt => {
+    const p = { ...pt };
+    const v = Number(p.v || 0);
+    if (v > 0) prevV = v;
+    else if (prevV > 0) p.v = prevV;
+    if (p.p1 !== undefined) {
+      const p1 = Number(p.p1 || 0);
+      if (p1 > 0) prevP1 = p1;
+      else if (prevP1 > 0) p.p1 = prevP1;
+    }
+    if (Array.isArray(p.o)) {
+      p.o = p.o.map(pair => {
+        if (!Array.isArray(pair) || pair.length < 2) return pair;
+        const pid = String(pair[0]);
+        const val = Number(pair[1] || 0);
+        if (val > 0) { prevO[pid] = val; return [pair[0], val]; }
+        if (prevO[pid] > 0) return [pair[0], prevO[pid]];
+        return pair;
+      });
+    } else if (p.o && typeof p.o === 'object') {
+      const no = { ...p.o };
+      for (const k of Object.keys(no)) {
+        const val = Number(no[k] || 0);
+        if (val > 0) prevO[k] = val;
+        else if (prevO[k] > 0) no[k] = prevO[k];
+      }
+      p.o = no;
+    }
+    return p;
+  });
+}
+
 function renderChart(rawPts) {
   const box = document.getElementById('chartBox');
   const svg = document.getElementById('chartSvg');
@@ -3858,7 +4000,8 @@ function renderChart(rawPts) {
   document.getElementById('chPredBtn')?.classList.toggle('active', chartPredOn);
   document.getElementById('chRivalsBtn')?.classList.toggle('active', chartKey === 'v' && chartRivalsOn);
 
-  if (!rawPts || !rawPts.length) {
+  const cleanPts = sanitizeChartPoints(rawPts);
+  if (!cleanPts.length) {
     svg.innerHTML = '';
     lastChartGeom = null;
     document.getElementById('chartSub').textContent = '0 vzorků';
@@ -3868,7 +4011,7 @@ function renderChart(rawPts) {
     return;
   }
 
-  const ranged = filterChartPointsByRange(rawPts, chartRange);
+  const ranged = filterChartPointsByRange(cleanPts, chartRange);
   const rivals = curData ? extractChartRivals(curData, ranged) : [];
   const mapped = ranged.map(p => ({
     t: p.t || 0,
@@ -4175,6 +4318,17 @@ function checkAndFireAlerts(d) {
     seenAlerts.bomb = true;
     pushNotification('Finální bomba spuštěna!', 'Bot začal masivní nákup a odevzdávání hlasů!', 'info');
   }
+  const sa = d.rivals?.spikeAlert;
+  if (sa) {
+    const sig = sa.sig || `${sa.id || sa.name}:${sa.delta}:${sa.windowMin}:${sa.at || ''}`;
+    const rateH = sa.paceH ?? (sa.windowMin > 0 ? Number((sa.delta / (sa.windowMin / 60)).toFixed(1)) : 0);
+    if (seenAlerts.rivalSpike !== sig) {
+      seenAlerts.rivalSpike = sig;
+      pushNotification(`Soupeř zrychlil (${sa.name})!`, `+${sa.delta ?? '?'} hl. za ${sa.windowMin ?? '?'} min (~+${rateH}/h)`, 'warn');
+    }
+  } else {
+    seenAlerts.rivalSpike = null;
+  }
 }
 
 async function load(fromUnlock = false, forceBypass = false) {
@@ -4185,7 +4339,11 @@ async function load(fromUnlock = false, forceBypass = false) {
   try {
     const snap = await fetchGistSnapshot(forceBypass || fromUnlock);
     lastSyncOkMs = Date.now();
-    if (snap.notModified && curData && !fullLog && !fromUnlock) return true;
+    pollFailStreak = 0;
+    if (snap.notModified && curData && !fullLog && !fromUnlock) {
+      if (errEl) errEl.style.display = curData.lastError ? 'block' : 'none';
+      return true;
+    }
 
     const rawEnc = await fetchGistFileText('data.enc');
     const d = JSON.parse(decryptEnvelope(rawEnc, vaultKey));
@@ -4211,7 +4369,7 @@ async function load(fromUnlock = false, forceBypass = false) {
     fb.classList.toggle('finale-on', !!fin.active);
     document.getElementById('finaleText').innerHTML = fin.active
       ? `<strong>VÁNOČNÍ ×${fin.mult || 2} BĚŽÍ</strong>`
-      : `Úterý 22. 12. 12:00 · v${esc(d.version || '16.2')}`;
+      : `Úterý 22. 12. 12:00 · v${esc(d.version || '17.1')}`;
     document.getElementById('finaleTime').textContent = fin.active ? 'AKTIVNÍ ×2' : ft(fin.inSec);
 
     const ca = document.getElementById('codeAlert');
@@ -4240,6 +4398,18 @@ async function load(fromUnlock = false, forceBypass = false) {
     errEl.style.display = d.lastError ? 'block' : 'none';
     if (d.lastError) errEl.textContent = 'Poslední chyba bota: ' + d.lastError;
 
+    const rsEl = document.getElementById('rivalSpikeAlert');
+    if (rsEl) {
+      const sa = d.rivals?.spikeAlert;
+      if (sa) {
+        const rateH = sa.paceH ?? (sa.windowMin > 0 ? Number((sa.delta / (sa.windowMin / 60)).toFixed(1)) : 0);
+        rsEl.style.display = 'block';
+        rsEl.innerHTML = `<strong>ZRYCHLENÍ SOUPEŘE (${esc(sa.name)}):</strong> +<strong>${sa.delta ?? '?'} hl.</strong> za ${sa.windowMin ?? '?'} min (~+${rateH} hl./h${sa.at ? ` · v ${esc(sa.at)}` : ''})`;
+      } else {
+        rsEl.style.display = 'none';
+      }
+    }
+
     const pb = document.getElementById('phaseBadge');
     pb.textContent = (fin.active ? '2× · ' : '') + (phaseMap[d.phase] || d.phase);
     pb.className = 'phase-pill p-' + d.phase;
@@ -4261,7 +4431,7 @@ async function load(fromUnlock = false, forceBypass = false) {
     document.getElementById('cpsLine').textContent = `Pasiv +${fShort(d.cps)}/s · Eff kombo ~+${fShort(d.effCps)}/s`;
     document.getElementById('resLine').textContent = `42k Rezerva: ${fShort(d.golden?.reserve)} · Volné: ${fShort(d.golden?.spendable)}`;
 
-    const rb = d.rebirth || {}, bmb = normalizeBombInfo(d), tel = d.telemetry || {};
+    const rb = d.rebirth || {}, bmb = normalizeBombInfo(d), tel = normalizeTelemetry(d);
     document.getElementById('targetCta').textContent = d.config?.paused ? 'BOT POZASTAVEN (otevřít Ovládání)'
       : bmb.active ? `FINÁLNÍ BOMBA: Odevzdávám hlasy`
       : rb.prep ? `REBIRTH PREP: ${fShort(d.cookies)} / ${fShort(rb.targetBank)} (+${rb.targetPts} b.)`
@@ -4311,7 +4481,7 @@ async function load(fromUnlock = false, forceBypass = false) {
     document.getElementById('mRebSub').textContent = `Strom ${rb.treeLevelsOwned||0}/${rb.treeLevelsMax||55} · +${rb.gainNow||0} b.`;
     document.getElementById('mRebDisc').textContent = `Budovy -${rb.upgradeDiscount||0}% · Hlasy -${rb.voteDiscount||0}%`;
 
-    const worthSteps = (rb.roadmap || []).filter(x => x.worth);
+    const worthSteps = (rb.roadmap?.length ? rb.roadmap : buildClientRebirthRoadmap(d)).filter(x => x.worth);
     document.getElementById('dashRbRoad').innerHTML = worthSteps.length
       ? `<span class="sub-xs">Roadmapa:</span><br><strong>${worthSteps.map(x => `R${x.r} (${ft(x.etaSec)}, +${x.gainPct}%)`).join(' → ')}</strong> → Finální run`
       : `<strong>Finální run (R${rb.count || 0})</strong> — všechny cukroví jdou naplno do Bomby.`;
@@ -4341,10 +4511,15 @@ async function load(fromUnlock = false, forceBypass = false) {
     document.getElementById('sysClickHBar').style.width = Math.min(100, Math.round((chLeft / Math.max(1, chMax)) * 100)) + '%';
 
     document.getElementById('sysKomboVal').textContent = tel.actualKomboPct != null ? `${tel.actualKomboPct}%` : `${mk.komboRate ?? 50}%`;
-    document.getElementById('sysKomboSub').textContent = `${tel.komboGoldens||0}✓ ${tel.nonKomboGoldens||0}× · ${tel.doubleKombos||0} 2× · ${tel.missedGoldens||0} miss`;
+    document.getElementById('sysKomboSub').textContent = kTotal > 0
+      ? `${tel.komboGoldens||0}✓ ${tel.nonKomboGoldens||0}× · ${tel.doubleKombos||0} 2× · ${tel.missedGoldens||0} miss`
+      : 'Čekám na zlaté vzorky';
 
-    document.getElementById('sysUptimeVal').textContent = `v${d.version || '16.2'} · ${ft(d.uptimeSec || 0)}`;
-    document.getElementById('sysUptimeSub').textContent = `${d.votes?.project || 'CodeBreaker'} (#${d.leaderboards?.gameRank || '?'})`;
+    document.getElementById('sysUptimeVal').textContent = `v${d.version || '17.1'} · ${ft(d.uptimeSec || 0)}`;
+    const upSub = document.getElementById('sysUptimeSub');
+    upSub.textContent = `${d.votes?.project || 'CodeBreaker'} (#${d.leaderboards?.gameRank || '?'})`;
+    const au = d.autonomy || {};
+    upSub.title = `Autonomie: ${au.mode || 'FULL_AUTO'} | Heal: ${au.selfHeals || 0}× | Relace: ${au.sessionRecoveries || 0}× | Gist: ${au.gistStatus || 'OK'} | Finále: ${au.finaleSource || 'schedule'}`;
 
     document.getElementById('fraudHead').textContent = `${fr.score} / ${fr.limit} bodů · HTTP ${rpm}/${rpmMax} req/m`;
     document.getElementById('clickBudgetLine').textContent = `Hodina: ${f(chLeft)} / ${f(chMax)} (reset ${ft(cl.hourResetSec)}) · Minuta: ${f(cl.leftMin)} / ${f(cl.maxMin || 600)} (reset ${ft(cl.minResetSec)}) · Relace: ${f(cl.sessionSent)}`;
@@ -4380,6 +4555,7 @@ async function load(fromUnlock = false, forceBypass = false) {
     tickLiveNumbers();
     return true;
   } catch (e) {
+    pollFailStreak++;
     if (fromUnlock || e.badKey) {
       if (e.badKey) delStore('pu_vault_key');
       showLock(e.message);
@@ -4422,6 +4598,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (now - lastFocusSyncAt > 700 && !loadInFlight) {
       lastFocusSyncAt = now;
       load(false, false).finally(() => scheduleNextPoll());
+    }
+  });
+  window.addEventListener('online', () => {
+    if (vaultKey && gistId) {
+      pollFailStreak = 0;
+      load(false, true).finally(() => scheduleNextPoll());
     }
   });
 
