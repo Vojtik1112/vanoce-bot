@@ -2,8 +2,10 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>✦ Mission Control · Vánoční Bot v15.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#07090f">
+<meta name="color-scheme" content="dark">
+<title>✦ Mission Control · Vánoční Bot v16.1</title>
 <style>
   :root {
     --bg:#07090f; --bg2:#0b0f1a; --card:#0d1220; --inner:#131a2e; --hover:#19223b;
@@ -12,15 +14,26 @@
     --accent:#a78bfa; --pink:#f472b6; --cyan:#38bdf8;
     --green:#34d399; --amber:#fbbf24; --red:#fb7185;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --ease-out:cubic-bezier(0.23,1,0.32,1);
   }
   * { box-sizing:border-box; }
+  html {
+    -webkit-tap-highlight-color:transparent;
+    -webkit-text-size-adjust:100%;
+    overscroll-behavior:none;
+  }
   html, body {
-    margin:0; padding:0; width:100%; min-height:100vh;
+    margin:0; padding:0; width:100%; min-height:100vh; min-height:100dvh;
     background:radial-gradient(ellipse at 18% 0%,#1a1333 0%,var(--bg) 52%);
     color:var(--text); font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
     -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
   }
   .num { font-variant-numeric:tabular-nums; font-family:var(--mono); }
+  button, [role="button"], .pill, .chip {
+    touch-action:manipulation;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
 
   /* Lock Screen */
   .lock-screen {
@@ -48,30 +61,30 @@
   .lock-err { color:var(--red); font-size:12px; margin-top:10px; min-height:16px; }
 
   /* Shell Layout */
-  .shell { width:100%; min-height:100vh; display:none; grid-template-columns:228px 1fr; }
+  .shell { width:100%; min-height:100vh; min-height:100dvh; display:none; grid-template-columns:228px 1fr; }
   .shell.unlocked { display:grid; }
   .side {
     background:rgba(9,12,20,.92); backdrop-filter:blur(12px);
     border-right:1px solid var(--border); padding:20px 12px;
     display:flex; flex-direction:column; justify-content:space-between;
-    position:sticky; top:0; height:100vh;
+    position:sticky; top:0; height:100vh; height:100dvh;
   }
   .brand { font-weight:800; font-size:15px; display:flex; align-items:center; gap:9px; padding:4px 10px 18px; letter-spacing:-.01em; }
-  .brand-dot { width:10px; height:10px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--cyan)); box-shadow:0 0 12px var(--accent); }
+  .brand-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,var(--accent),var(--cyan)); box-shadow:0 0 12px var(--accent); }
   .nav { display:flex; flex-direction:column; gap:5px; }
   .nav button, .side-foot button {
     width:100%; text-align:left; background:transparent; border:1px solid transparent;
     color:var(--muted); padding:10px 12px; border-radius:11px; font-size:13px;
-    font-weight:600; cursor:pointer; display:flex; align-items:center; gap:9px; transition:.16s;
+    font-weight:600; cursor:pointer; display:flex; align-items:center; gap:9px;
+    transition:transform 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
   }
-  .nav button:hover, .side-foot button:hover { color:var(--text); background:rgba(167,139,250,.08); }
   .nav button.active {
     color:#fff; background:linear-gradient(90deg,rgba(167,139,250,.24),rgba(56,189,248,.07));
     border-color:rgba(167,139,250,.36); box-shadow:0 0 18px rgba(167,139,250,.12);
   }
   .side-foot { border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:4px; }
 
-  .main { padding:18px 26px 32px; display:flex; flex-direction:column; min-height:100vh; min-width:0; }
+  .main { padding:calc(18px + env(safe-area-inset-top, 0px)) 26px 32px; display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; min-width:0; }
 
   /* Top Mission Strip */
   .top-strip {
@@ -81,26 +94,26 @@
   }
   .top-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0; }
   .sync-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
-  .pulse { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+  .pulse { width:8px; height:8px; border-radius:50%; flex-shrink:0; background:var(--green); box-shadow:0 0 8px var(--green); }
   .pulse.stale { background:var(--amber); box-shadow:0 0 8px var(--amber); }
-  .top-right { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .top-right { display:flex; align-items:center; gap:7px; flex-wrap:wrap; min-width:0; }
 
   .icon-btn {
     height:36px; min-width:36px; padding:0 11px; border-radius:10px;
     background:var(--inner); border:1px solid var(--border); color:var(--text);
     cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
-    gap:6px; font-size:12px; font-weight:700; transition:.16s;
+    gap:6px; font-size:12px; font-weight:700;
+    transition:transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
   }
-  .icon-btn:hover { border-color:var(--accent); background:var(--hover); }
   .icon-btn.on { border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.14); color:#a7f3d0; }
   .icon-btn.warn { border-color:rgba(251,191,36,.55); background:rgba(251,191,36,.15); color:#fde68a; }
   .export-btn { background:linear-gradient(90deg,rgba(167,139,250,.22),rgba(56,189,248,.18)); border-color:rgba(167,139,250,.4); }
   .export-btn.ok { background:rgba(52,211,153,.2); border-color:var(--green); color:#d1fae5; }
 
-  .prof { display:flex; align-items:center; gap:8px; background:var(--inner); border:1px solid var(--border); border-radius:999px; padding:3px 12px 3px 4px; }
-  .av { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#090b12; font-weight:800; font-size:12px; display:grid; place-items:center; overflow:hidden; }
+  .prof { display:flex; align-items:center; gap:8px; background:var(--inner); border:1px solid var(--border); border-radius:999px; padding:3px 12px 3px 4px; max-width:100%; min-width:0; }
+  .av { width:28px; height:28px; flex-shrink:0; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--pink)); color:#090b12; font-weight:800; font-size:12px; display:grid; place-items:center; overflow:hidden; }
 
-  .phase-pill { padding:5px 12px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid var(--border); background:var(--inner); letter-spacing:.02em; }
+  .phase-pill { padding:5px 12px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid var(--border); background:var(--inner); letter-spacing:.02em; white-space:nowrap; flex-shrink:0; }
   .p-GROWTH { color:#6ee7b7; border-color:rgba(52,211,153,.38); }
   .p-SECRET_VAULT { color:#e9d5ff; background:rgba(167,139,250,.18); border-color:rgba(167,139,250,.55); box-shadow:0 0 18px rgba(167,139,250,.2); }
   .p-RESERVE_BUILD, .p-GOLDEN_HOLD, .p-PAUSED, .p-RESTARTING { color:var(--amber); border-color:rgba(251,191,36,.45); }
@@ -109,8 +122,8 @@
   .p-FRAUD_SAFE, .p-STOPPED { color:#fff; background:#991b1b; border-color:var(--red); }
 
   /* Alerts & Banners */
-  .alert-bar { display:none; background:rgba(244,63,94,.14); border:1px solid rgba(251,113,133,.55); color:#ffe4e6; padding:10px 14px; border-radius:12px; margin-bottom:10px; font-size:13px; }
-  .toast-bar { display:none; padding:10px 14px; border-radius:12px; margin-bottom:10px; font-size:13px; font-weight:600; border:1px solid rgba(167,139,250,.45); background:rgba(167,139,250,.14); color:var(--text); }
+  .alert-bar { display:none; background:rgba(244,63,94,.14); border:1px solid rgba(251,113,133,.55); color:#ffe4e6; padding:10px 14px; border-radius:12px; margin-bottom:10px; font-size:13px; overflow-wrap:anywhere; }
+  .toast-bar { display:none; padding:10px 14px; border-radius:12px; margin-bottom:10px; font-size:13px; font-weight:600; border:1px solid rgba(167,139,250,.45); background:rgba(167,139,250,.14); color:var(--text); overflow-wrap:anywhere; }
   .toast-bar.ok { border-color:rgba(52,211,153,.55); background:rgba(52,211,153,.14); color:#d1fae5; }
   .toast-bar.err { border-color:rgba(251,113,133,.6); background:rgba(244,63,94,.18); color:#ffe4e6; }
   .finale-bar {
@@ -122,78 +135,86 @@
   .finale-bar.on { background:linear-gradient(90deg,rgba(52,211,153,.2),rgba(251,191,36,.14)); border-color:rgba(52,211,153,.55); color:#d1fae5; }
 
   /* Views & Grids */
-  .view { display:none; } .view.active { display:flex; flex-direction:column; flex:1; gap:14px; }
+  .view { display:none; min-width:0; } .view.active { display:flex; flex-direction:column; flex:1; gap:14px; }
   .hero-grid { display:grid; grid-template-columns:1.08fr 1.05fr .95fr; gap:14px; }
   .mid-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:14px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px 18px; position:relative; overflow:hidden; }
+  .strat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px 18px; position:relative; overflow:hidden; min-width:0; }
   .card.bomb-glow { border-color:rgba(244,114,182,.35); background:linear-gradient(160deg,rgba(244,114,182,.07) 0%,var(--card) 55%); }
   .card.kombo-glow { border-color:rgba(56,189,248,.32); background:linear-gradient(160deg,rgba(56,189,248,.06) 0%,var(--card) 55%); }
-  .c-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .c-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; min-width:0; }
   .c-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
-  .big-val { font-size:28px; font-weight:800; letter-spacing:-.02em; margin:4px 0; }
-  .sub { font-size:12px; color:var(--muted); line-height:1.45; }
-  .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; background:var(--inner); border:1px solid var(--border); color:var(--text); }
+  .big-val { font-size:28px; font-weight:800; letter-spacing:-.02em; margin:4px 0; overflow-wrap:anywhere; }
+  .sub { font-size:12px; color:var(--muted); line-height:1.45; overflow-wrap:anywhere; }
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; background:var(--inner); border:1px solid var(--border); color:var(--text); white-space:nowrap; flex-shrink:0; }
   .badge.green { color:var(--green); border-color:rgba(52,211,153,.35); background:rgba(52,211,153,.1); }
   .badge.pink { color:var(--pink); border-color:rgba(244,114,182,.35); background:rgba(244,114,182,.1); }
   .badge.cyan { color:var(--cyan); border-color:rgba(56,189,248,.35); background:rgba(56,189,248,.1); }
   .badge.amber { color:var(--amber); border-color:rgba(251,191,36,.35); background:rgba(251,191,36,.1); }
 
   .bar { height:7px; background:#1e263d; border-radius:999px; overflow:hidden; margin-top:8px; }
-  .bar-f { height:100%; background:linear-gradient(90deg,var(--accent),var(--pink)); transition:width .35s ease; }
+  .bar-f { height:100%; background:linear-gradient(90deg,var(--accent),var(--pink)); transition:width .35s var(--ease-out); }
   .bar-f.cyan { background:linear-gradient(90deg,var(--cyan),var(--green)); }
 
   .mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .mini { background:var(--inner); border:1px solid var(--border); border-radius:12px; padding:11px 12px; }
-  .mini-v { font-size:17px; font-weight:800; margin:3px 0 2px; }
+  .mini { background:var(--inner); border:1px solid var(--border); border-radius:12px; padding:11px 12px; min-width:0; }
+  .mini.hi { border-color:rgba(52,211,153,.42); background:linear-gradient(155deg,rgba(52,211,153,.09),var(--inner) 60%); }
+  .mini-v { font-size:17px; font-weight:800; margin:3px 0 2px; overflow-wrap:anywhere; }
 
   .pills { display:flex; gap:6px; flex-wrap:wrap; }
-  .pill { background:var(--inner); border:1px solid var(--border); color:var(--muted); padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; transition:.15s; }
+  .pill { background:var(--inner); border:1px solid var(--border); color:var(--muted); padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; transition:transform 130ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out); white-space:nowrap; }
   .pill.active { color:#fff; background:rgba(167,139,250,.22); border-color:rgba(167,139,250,.5); }
 
-  .cta { width:100%; margin-top:10px; padding:9px 13px; border-radius:10px; border:1px solid rgba(167,139,250,.38); background:rgba(167,139,250,.14); color:#fff; font-weight:700; font-size:12px; cursor:pointer; }
-  .cta:hover { background:rgba(167,139,250,.24); }
-  .btn-sm { padding:7px 12px; border-radius:9px; border:1px solid rgba(167,139,250,.4); background:rgba(167,139,250,.15); color:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:.15s; }
-  .btn-sm:hover { background:rgba(167,139,250,.28); }
+  .cta { width:100%; margin-top:10px; padding:9px 13px; border-radius:10px; border:1px solid rgba(167,139,250,.38); background:rgba(167,139,250,.14); color:#fff; font-weight:700; font-size:12px; cursor:pointer; transition:transform 140ms var(--ease-out), background-color 140ms var(--ease-out); overflow-wrap:anywhere; }
+  .btn-sm { padding:7px 12px; border-radius:9px; border:1px solid rgba(167,139,250,.4); background:rgba(167,139,250,.15); color:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:transform 130ms var(--ease-out), background-color 140ms var(--ease-out); white-space:nowrap; }
   .btn-sm.danger { border-color:rgba(251,113,133,.5); background:rgba(244,63,94,.18); color:#ffe4e6; }
   .btn-sm.green { border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.18); color:#d1fae5; }
 
   /* Controls & Actions */
   .ctrl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
-  .tog { background:var(--inner); border:1px solid var(--border); border-radius:13px; padding:13px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
-  .tog-btn { width:100%; padding:10px; border-radius:9px; font-weight:800; font-size:12px; cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--muted); }
+  .tog { background:var(--inner); border:1px solid var(--border); border-radius:13px; padding:13px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-width:0; }
+  .tog-btn { width:100%; padding:10px; border-radius:9px; font-weight:800; font-size:12px; cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--muted); transition:transform 130ms var(--ease-out), background-color 140ms var(--ease-out); }
   .tog-btn.on { background:rgba(52,211,153,.16); border-color:rgba(52,211,153,.45); color:#6ee7b7; }
   .tog-btn.warn { background:rgba(251,191,36,.16); border-color:rgba(251,191,36,.5); color:#fde68a; }
   .act-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; }
-  .act-btn { padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--inner); color:var(--text); font-weight:700; font-size:13px; cursor:pointer; text-align:left; transition:.15s; }
-  .act-btn:hover { border-color:var(--accent); background:var(--hover); }
+  .act-btn { padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--inner); color:var(--text); font-weight:700; font-size:13px; cursor:pointer; text-align:left; transition:transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out); }
   .act-btn.danger { border-color:rgba(251,113,133,.45); background:rgba(244,63,94,.09); color:#fecdd3; }
-  .act-btn.danger:hover { background:rgba(244,63,94,.2); }
+  button:active, .pill:active, .tog-btn:active, .act-btn:active, .btn-sm:active, .cta:active, .icon-btn:active, .lock-btn:active { transform:scale(0.97); }
+  @media (hover:hover) and (pointer:fine) {
+    .nav button:hover, .side-foot button:hover { color:var(--text); background:rgba(167,139,250,.08); }
+    .icon-btn:hover { border-color:var(--accent); background:var(--hover); }
+    .cta:hover { background:rgba(167,139,250,.24); }
+    .btn-sm:hover { background:rgba(167,139,250,.28); }
+    .act-btn:hover { border-color:var(--accent); background:var(--hover); }
+    .act-btn.danger:hover { background:rgba(244,63,94,.2); }
+    .pill:hover { color:var(--text); border-color:rgba(167,139,250,.35); }
+  }
 
   /* Tables & Leaderboards */
-  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
   th, td { text-align:left; padding:8px 9px; border-bottom:1px solid rgba(148,163,184,.09); }
   th { color:var(--muted); font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; }
   tr.best { background:rgba(167,139,250,.11); color:#ede9fe; font-weight:700; }
 
-  .lb-row { display:flex; justify-content:space-between; align-items:center; padding:7px 8px; border-bottom:1px solid rgba(148,163,184,.08); font-size:13px; }
+  .lb-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 8px; border-bottom:1px solid rgba(148,163,184,.08); font-size:13px; min-width:0; }
   .lb-row:last-child { border-bottom:none; }
   .lb-row.me { background:rgba(167,139,250,.13); border-radius:9px; }
-  .lb-left { display:flex; align-items:center; gap:8px; min-width:0; }
+  .lb-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1 1 auto; }
   .lb-img { width:24px; height:24px; border-radius:50%; object-fit:cover; border:1px solid var(--border); flex-shrink:0; background:var(--inner); }
   .lb-img.sq { border-radius:6px; width:30px; }
   .rk { width:22px; height:22px; border-radius:50%; background:var(--inner); border:1px solid var(--border); font-size:11px; font-weight:700; display:grid; place-items:center; flex-shrink:0; }
-  .lb-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+  .lb-name { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
   .pos { color:var(--green); font-size:11px; font-weight:700; }
   .neg { color:var(--red); font-size:11px; font-weight:700; }
   .warn { color:var(--amber); font-size:11px; font-weight:700; }
   .cyan { color:var(--cyan); font-size:11px; font-weight:700; }
 
   /* Tree */
-  .tree-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-  .branch { background:var(--inner); border:1px solid var(--border); border-radius:14px; padding:13px; display:flex; flex-direction:column; gap:10px; }
+  .tree-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .branch { background:var(--inner); border:1px solid var(--border); border-radius:14px; padding:13px; display:flex; flex-direction:column; gap:10px; min-width:0; }
   .branch-h { font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); }
-  .tnode { background:var(--card); border:1px solid var(--border); border-radius:11px; padding:11px; }
+  .tnode { background:var(--card); border:1px solid var(--border); border-radius:11px; padding:11px; min-width:0; }
   .tnode.locked { opacity:.52; }
   .tnode.next { border-color:var(--pink); box-shadow:0 0 16px rgba(244,114,182,.16); }
   .tnode.maxed { border-color:rgba(52,211,153,.4); }
@@ -203,34 +224,42 @@
 
   /* Chart */
   .chart-card { min-height:245px; display:flex; flex-direction:column; }
-  .chart-wrap { position:relative; flex:1; min-height:185px; margin-top:8px; }
+  .chart-wrap { position:relative; flex:1; min-height:185px; margin-top:8px; touch-action:pan-y; }
   .chart-wrap svg { width:100%; height:100%; display:block; }
   .tip { position:absolute; pointer-events:none; display:none; background:#141b2e; border:1px solid var(--border-hi); border-radius:10px; padding:7px 10px; font-size:12px; box-shadow:0 10px 26px rgba(0,0,0,.55); z-index:5; white-space:nowrap; }
 
   /* Chat & Logs & Editor */
-  .chat-box { display:flex; flex-direction:column; gap:6px; max-height:330px; overflow-y:auto; padding-right:4px; }
-  .cmsg { background:var(--inner); border:1px solid var(--border); border-radius:10px; padding:8px 11px; font-size:13px; line-height:1.45; }
+  .chat-box { display:flex; flex-direction:column; gap:6px; max-height:330px; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
+  .cmsg { background:var(--inner); border:1px solid var(--border); border-radius:10px; padding:8px 11px; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
   .cmsg.admin { background:rgba(251,191,36,.12); border-color:rgba(251,191,36,.5); }
-  .chat-form { display:flex; gap:8px; margin-top:10px; align-items:center; }
+  .chat-form { display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .chip { background:var(--inner); border:1px solid var(--border); border-radius:8px; padding:4px 9px; font-size:11px; color:#cbd5e1; }
-  .logs { font-family:var(--mono); font-size:12px; background:#06080d; border:1px solid var(--border); border-radius:12px; padding:13px; flex:1; min-height:340px; max-height:62vh; overflow-y:auto; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.58; color:#cbd5e1; }
+  .logs { font-family:var(--mono); font-size:12px; background:#06080d; border:1px solid var(--border); border-radius:12px; padding:13px; flex:1; min-height:320px; max-height:60vh; overflow-y:auto; overscroll-behavior:contain; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.58; color:#cbd5e1; }
   .code-ed { width:100%; min-height:420px; height:56vh; background:#05070c; color:#e2e8f0; border:1px solid var(--border); border-radius:12px; padding:14px; font-family:var(--mono); font-size:12px; line-height:1.5; outline:none; resize:vertical; tab-size:2; white-space:pre; overflow:auto; }
   .code-ed:focus { border-color:var(--accent); }
+
+  @media (pointer:coarse) {
+    input, textarea, select { font-size:16px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { transition-duration:0.01ms !important; animation-duration:0.01ms !important; }
+  }
 
   /* Mobile Bottom Dock */
   .mobile-dock { display:none; }
   @media (max-width:960px) {
     .shell.unlocked { grid-template-columns:1fr; }
     .side { display:none; }
-    .main { padding:12px 12px 86px; }
+    .main { padding:calc(12px + env(safe-area-inset-top, 0px)) 12px calc(88px + env(safe-area-inset-bottom, 0px)); }
     .hero-grid, .mid-grid, .tree-grid { grid-template-columns:1fr; }
+    .strat-grid { grid-template-columns:1fr 1fr; }
     .big-val { font-size:24px; }
     .mobile-dock {
       display:grid; grid-template-columns:repeat(7,1fr); gap:2px;
       position:fixed; left:0; right:0; bottom:0; z-index:90;
       background:rgba(9,12,20,.96); backdrop-filter:blur(14px);
-      border-top:1px solid var(--border); padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+      border-top:1px solid var(--border); padding:6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     }
     .mobile-dock button {
       background:transparent; border:none; color:var(--muted);
@@ -240,6 +269,9 @@
     .mobile-dock button span.ico { font-size:16px; line-height:1; }
     .mobile-dock button.active { color:#fff; background:rgba(167,139,250,.18); }
   }
+  @media (max-width:460px) {
+    .strat-grid { grid-template-columns:1fr; }
+  }
 </style>
 </head>
 <body>
@@ -247,7 +279,7 @@
 <div id="lockScreen" class="lock-screen">
   <form class="lock-card" onsubmit="submitUnlock(event)">
     <div style="font-size:34px">🚀</div>
-    <h2>Mission Control v15.0</h2>
+    <h2>Mission Control v16.1</h2>
     <div class="sub">100% GitHub Gist · E2E ChaCha20 + HMAC-SHA256 · Bez hesel v kódu</div>
     <input id="inKey" class="lock-in" type="password" placeholder="Přístupový klíč (DASHBOARD_KEY)" autocomplete="current-password" required>
     <input id="inGist" class="lock-in" type="text" placeholder="GitHub Gist ID" required>
@@ -260,7 +292,7 @@
 <div id="appShell" class="shell">
   <aside class="side">
     <div>
-      <div class="brand"><span class="brand-dot"></span><span>Mission Control</span><span class="badge pink">v15</span></div>
+      <div class="brand"><span class="brand-dot"></span><span>Mission Control</span><span class="badge pink">v16</span></div>
       <nav class="nav">
         <button class="active" data-v="dash" onclick="setView('dash')">📊 Přehled & Bomba</button>
         <button data-v="ctrl" onclick="setView('ctrl')">🎮 Ovládání</button>
@@ -273,6 +305,7 @@
     </div>
     <div class="side-foot">
       <div style="padding:7px 11px;font-size:12px;color:var(--muted)" id="sideCode">🛡️ Kontrola kódu...</div>
+      <div class="sub" style="padding:2px 11px 6px;font-size:10.5px;color:var(--dim)">Klávesy: 1–7 · R sync · / log</div>
       <button onclick="exportAll(true)">📦 Stáhnout balík pro AI</button>
       <button onclick="downloadDecryptedLog()">⬇️ Stáhnout audit.log</button>
       <button onclick="lockVault()" style="color:var(--red)">🔒 Zamknout trezor</button>
@@ -302,6 +335,7 @@
 
     <div id="cmdToast" class="toast-bar"></div>
     <div id="codeAlert" class="alert-bar"></div>
+    <div id="staleAlert" class="alert-bar" style="border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.12);color:#fef3c7"></div>
     <div id="capAlert" class="alert-bar" style="border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12);color:#fef3c7"></div>
     <div id="errAlert" class="alert-bar"></div>
     <div id="finaleBar" class="finale-bar">
@@ -361,6 +395,16 @@
             <div class="mini" style="cursor:pointer" onclick="setView('log')"><div class="sub">Fraud & HTTP 🛡️</div><div class="mini-v num" id="mFraud">-</div><div class="pos" id="mCodeSub">-</div><div class="sub num" id="mFraudSub">-</div></div>
           </div>
           <div class="sub" id="dashRbRoad" style="margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--inner);border:1px solid var(--border)">Načítám rebirth plán...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-title">🧭 Simulátor strategií & Analýza hrozeb (do 23. 12.)</span><span class="sub" id="stratThreatNote">Porovnání strategií na stejném konci</span></div>
+        <div class="strat-grid">
+          <div class="mini hi"><div class="sub" id="stSmartLabel">⚡ Smart Milk-Fill</div><div class="mini-v num" style="color:var(--green)" id="stSmartVotes">-</div><div class="sub num" id="stSmartBank">-</div></div>
+          <div class="mini"><div class="sub">🥛 0-Click Pasivní</div><div class="mini-v num" id="stPassiveVotes">-</div><div class="sub num" id="stPassiveBank">-</div></div>
+          <div class="mini"><div class="sub">⏸️ Bez Rebirthů</div><div class="mini-v num" id="stNoRbVotes">-</div><div class="sub" id="stNoRbNote">Statický run</div></div>
+          <div class="mini"><div class="sub">🥈 #2 Soupeř & Hrozba</div><div class="mini-v num" style="color:var(--amber)" id="stRivalVotes">-</div><div class="sub" id="stRivalThreat">-</div></div>
         </div>
       </div>
 
@@ -521,8 +565,11 @@
           <span class="badge green">Dashboard běží čistě na GitHubu</span>
         </div>
         <div id="otaV14Warn" class="alert-bar" style="display:none;border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.12);color:#fef3c7;margin-bottom:10px">
-          <div style="font-weight:800;margin-bottom:4px">⚠️ Na VPS stále běží v14.x (OTA na Node 22+ zablokováno chybou .new)</div>
-          <div class="sub" style="color:#fde68a">Běžící v14.1 spouští <code>node -c bot.js.new</code>, což Node.js 22+ odmítá (<code>ERR_UNKNOWN_FILE_EXTENSION</code>). První nasazení v15.0 proto proveď jednorázově přes SSH na školní VPS (od v15.0 už OTA i Rollback fungují přes <code>.js</code> bez chyby):</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div style="font-weight:800">⚠️ Na VPS stále běží v14.x (OTA na Node 22+ zablokováno chybou .new)</div>
+            <button class="btn-sm green" onclick="copySshUpgradeCmd()">📋 Kopírovat SSH příkaz</button>
+          </div>
+          <div class="sub" style="color:#fde68a;margin-top:4px">Běžící v14.1 spouští <code>node -c bot.js.new</code>, což Node.js 22+ odmítá (<code>ERR_UNKNOWN_FILE_EXTENSION</code>). První nasazení v16.0 proto proveď jednorázově přes SSH na školní VPS (od v15+ už OTA i Rollback fungují přes <code>.js</code> bez chyby):</div>
           <pre id="otaSshCmd" style="margin:8px 0 0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.45);font-family:var(--mono);font-size:11.5px;overflow-x:auto;color:#f8fafc">~/bot/stop.sh &amp;&amp; cp ~/bot/bot.js ~/bot/bot.js.bak &amp;&amp; cat &gt; ~/bot/bot.js &amp;&amp; node -c ~/bot/bot.js &amp;&amp; rm -f ~/bot/STOP &amp;&amp; ~/bot/start.sh</pre>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
@@ -543,8 +590,9 @@
     <!-- VIEW 7: AUDIT & FRAUD -->
     <section id="v-log" class="view">
       <div class="card">
-        <div class="c-head"><span class="c-title">🛡️ Fraud Score, Bezpečnostní vlajky & HTTP RateLimiter</span><span class="pos num" id="fraudHead">0 / 1000</span></div>
-        <div class="sub num" style="margin-bottom:10px" id="clickBudgetLine">-</div>
+        <div class="c-head"><span class="c-title">🛡️ Fraud Score, Telemetrie klikání & HTTP RateLimiter</span><span class="pos num" id="fraudHead">0 / 1000</span></div>
+        <div class="sub num" style="margin-bottom:6px" id="clickBudgetLine">-</div>
+        <div class="sub num" style="margin-bottom:10px" id="telemetryLine">-</div>
         <div class="mini-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))" id="fraudFlagsBox"></div>
       </div>
       <div class="card" style="flex:1;display:flex;flex-direction:column">
@@ -555,6 +603,18 @@
             <button class="pill" id="logBtnAll" onclick="setLogMode(true)">Celý audit.log</button>
             <button class="pill" onclick="downloadDecryptedLog()">⬇️ audit.log</button>
           </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <div class="pills" id="logTagPills" style="gap:5px">
+            <button class="pill active" data-tag="ALL" onclick="setLogTag('ALL')">Vše</button>
+            <button class="pill" data-tag="GOLDEN" onclick="setLogTag('GOLDEN')">🌟 GOLDEN</button>
+            <button class="pill" data-tag="MILK" onclick="setLogTag('MILK')">🥛 MILK</button>
+            <button class="pill" data-tag="REBIRTH" onclick="setLogTag('REBIRTH')">🔁 REBIRTH</button>
+            <button class="pill" data-tag="BUY" onclick="setLogTag('BUY')">🛒 BUY/TECH</button>
+            <button class="pill" data-tag="VOTE" onclick="setLogTag('VOTE')">💣 VOTE/BOMB</button>
+            <button class="pill" data-tag="ALERT" onclick="setLogTag('ALERT')">🚨 ALERT/ERR</button>
+          </div>
+          <input id="logSearch" class="ctrl-in" style="margin-top:0;flex:1;min-width:170px;padding:7px 11px" placeholder="Hledat v logu (zkratka / )..." oninput="renderLog()">
         </div>
         <div class="logs" id="logBox">Načítám...</div>
       </div>
@@ -738,19 +798,61 @@ const setStore = (k, v) => { if (typeof localStorage !== 'undefined') localStora
 const delStore = (k) => { if (typeof localStorage !== 'undefined') localStorage.removeItem(k); };
 
 const ghOwner = (typeof location !== 'undefined' && location.hostname.endsWith('.github.io')) ? location.hostname.split('.')[0] : null;
+const GIST_API_BASE = (() => {
+  if (typeof location !== 'undefined' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    const q = new URLSearchParams(location.search).get('gistApi');
+    if (q) return q.replace(/\/+$/, '');
+  }
+  return 'https://api.github.com';
+})();
 let vaultKey = getStore('pu_vault_key');
 let gistId = (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('gist') : null) || getStore('pu_gist_id');
 let gistToken = getStore('pu_gist_token');
 let alertsEnabled = getStore('pu_alerts_on') === '1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f = n => Math.floor(n || 0).toLocaleString('cs-CZ');
-const fShort = n => n >= 1e21 ? (n/1e21).toFixed(2)+' trld.' : n >= 1e18 ? (n/1e18).toFixed(2)+' tril.' : n >= 1e15 ? (n/1e15).toFixed(2)+' bld.' : n >= 1e12 ? (n/1e12).toFixed(2)+' bil.' : n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : n >= 1e3 ? (n/1e3).toFixed(1)+' tis.' : f(n);
-const fSigned = n => (n > 0 ? '+' : '') + n;
+const firstGrapheme = (s) => {
+  const txt = String(s || '').trim();
+  if (!txt) return 'V';
+  try {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      const seg = new Intl.Segmenter('cs', { granularity: 'grapheme' });
+      for (const x of seg.segment(txt)) return x.segment.toUpperCase();
+    }
+  } catch {}
+  return ([...txt][0] || 'V').toUpperCase();
+};
+const f = n => {
+  const v = Number(n);
+  return Number.isFinite(v) ? Math.trunc(v).toLocaleString('cs-CZ') : '0';
+};
+const fShort = n => {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '0';
+  const neg = v < 0 ? '-' : '';
+  const a = Math.abs(v);
+  if (a >= 1e30) return neg + a.toExponential(2).replace('.', ',');
+  if (a >= 1e27) return neg + (a/1e27).toFixed(2) + ' kvadrld.';
+  if (a >= 1e24) return neg + (a/1e24).toFixed(2) + ' kvadril.';
+  if (a >= 1e21) return neg + (a/1e21).toFixed(2) + ' trld.';
+  if (a >= 1e18) return neg + (a/1e18).toFixed(2) + ' tril.';
+  if (a >= 1e15) return neg + (a/1e15).toFixed(2) + ' bld.';
+  if (a >= 1e12) return neg + (a/1e12).toFixed(2) + ' bil.';
+  if (a >= 1e9)  return neg + (a/1e9).toFixed(2)  + ' mld.';
+  if (a >= 1e6)  return neg + (a/1e6).toFixed(2)  + ' mil.';
+  if (a >= 1e3)  return neg + (a/1e3).toFixed(1)  + ' tis.';
+  return neg + Math.floor(a).toLocaleString('cs-CZ');
+};
+const fSigned = n => {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '0';
+  return (v > 0 ? '+' : '') + v;
+};
 const ft = s => {
-  if (s == null || !isFinite(s)) return '∞';
-  if (s <= 0) return 'Teď';
-  const d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = Math.floor(s%60);
+  const v = Number(s);
+  if (s == null || !Number.isFinite(v)) return '∞';
+  if (v <= 0) return 'Teď';
+  const d = Math.floor(v/86400), h = Math.floor((v%86400)/3600), m = Math.floor((v%3600)/60), sec = Math.floor(v%60);
   return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
 };
 
@@ -764,12 +866,12 @@ const phaseMap = {
 
 let curData = null, snapshotAtMs = 0, lastSyncOkMs = 0;
 let lastGistEtag = null, cachedGistFiles = null;
-let lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '';
-let pollTimer = null, tickTimer = null;
+let lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '', logTag = 'ALL';
+let pollTimer = null, tickTimer = null, toastTimer = null;
 let pendingCmdId = null, fastPollUntil = 0;
 
 // Alert state tracking
-const seenAlerts = { codeHash: null, fraud: 0, err: null, adminId: 0, bomb: false };
+const seenAlerts = { codeHash: null, fraud: 0, err: null, adminId: 0, bomb: false, staleNotified: false };
 
 function playAlertTone(kind = 'info') {
   if (!alertsEnabled || typeof window === 'undefined') return;
@@ -827,6 +929,11 @@ function showToast(msg, cls = '') {
   el.textContent = msg;
   el.className = 'toast-bar ' + cls;
   el.style.display = 'block';
+  el.style.cursor = 'pointer';
+  el.title = 'Kliknutím zavřít';
+  el.onclick = () => { el.style.display = 'none'; if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } };
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; toastTimer = null; }, cls === 'err' ? 12000 : 7000);
 }
 
 function showLock(msg = '') {
@@ -886,10 +993,26 @@ function tickLiveNumbers() {
   const elapsed = Math.max(0, (Date.now() - snapshotAtMs) / 1000);
   const d = curData;
 
-  // Sync freshness
+  // Sync freshness + Stale VPS Watchdog (>180s)
   const syncAgeSec = Math.max(0, Math.floor((Date.now() - lastSyncOkMs) / 1000));
+  const vpsAgeSec = d.updatedAtTs ? Math.max(0, Math.floor((Date.now() - d.updatedAtTs) / 1000)) : syncAgeSec;
   document.getElementById('syncAge').textContent = syncAgeSec < 3 ? 'živě (Gist OK)' : `Gist před ${syncAgeSec}s`;
-  document.getElementById('syncDot').classList.toggle('stale', syncAgeSec > 35);
+  document.getElementById('syncDot').classList.toggle('stale', syncAgeSec > 35 || vpsAgeSec > 180);
+
+  const staleEl = document.getElementById('staleAlert');
+  if (staleEl) {
+    if (d.updatedAtTs && vpsAgeSec > 180 && d.phase !== 'STOPPED') {
+      staleEl.style.display = 'block';
+      staleEl.textContent = `⏰ VPS BOT NEPOSLAL UPDATE ${ft(vpsAgeSec)} (poslední ${d.updatedAt || '?'})! Zkontroluj připojení nebo crontab na VPS.`;
+      if (!seenAlerts.staleNotified) {
+        seenAlerts.staleNotified = true;
+        pushNotification('⏰ VPS Bot offline?', `Poslední aktualizace před ${ft(vpsAgeSec)}.`, 'danger');
+      }
+    } else {
+      staleEl.style.display = 'none';
+      if (d.updatedAtTs && vpsAgeSec <= 90) seenAlerts.staleNotified = false;
+    }
+  }
 
   // Live cookies interpolation
   const boostRem = Math.max(0, (d.milk?.boostLeft || 0) - elapsed);
@@ -956,7 +1079,7 @@ async function sendCmd(action, params = {}, confirmMsg = null) {
   showToast(`⏳ Šifruji a odesílám ${action}...`);
   try {
     const enc = encryptEnvelope(JSON.stringify({ id, ts: Date.now(), action, params }), vaultKey);
-    const r = await fetch(`https://api.github.com/gists/${gistId}`, {
+    const r = await fetch(`${GIST_API_BASE}/gists/${gistId}`, {
       method: 'PATCH',
       headers: { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${gistToken}` },
       body: JSON.stringify({ files: { 'cmd.enc': { content: enc } } })
@@ -1119,7 +1242,7 @@ async function fetchGistSnapshot(forceBypassEtag = false) {
   if (gistToken) {
     const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${gistToken}` };
     if (!forceBypassEtag && lastGistEtag) headers['If-None-Match'] = lastGistEtag;
-    const r = await fetch(`https://api.github.com/gists/${gistId}`, { headers, cache: 'no-store' });
+    const r = await fetch(`${GIST_API_BASE}/gists/${gistId}`, { headers, cache: 'no-store' });
     if (r.status === 304) return { notModified: true, files: cachedGistFiles };
     if (!r.ok) throw new Error(`GitHub API HTTP ${r.status}`);
     const etag = r.headers.get('etag');
@@ -1129,7 +1252,7 @@ async function fetchGistSnapshot(forceBypassEtag = false) {
     return { notModified: false, files: cachedGistFiles };
   }
   // Read-only fallback bez tokenu
-  const r = await fetch(`https://api.github.com/gists/${gistId}`, { cache: 'no-store' });
+  const r = await fetch(`${GIST_API_BASE}/gists/${gistId}`, { cache: 'no-store' });
   if (!r.ok) throw new Error(`GitHub HTTP ${r.status}`);
   const j = await r.json();
   cachedGistFiles = j.files || {};
@@ -1239,6 +1362,17 @@ function setLogMode(all) {
   document.getElementById('logBtnAll').classList.toggle('active', all);
   if (all) load(false, true); else renderLog();
 }
+function setLogTag(tag) {
+  logTag = tag;
+  document.querySelectorAll('#logTagPills .pill').forEach(el => el.classList.toggle('active', el.dataset.tag === tag));
+  renderLog();
+}
+async function copySshUpgradeCmd() {
+  const txt = document.getElementById('otaSshCmd')?.textContent || '';
+  if (!txt) return;
+  const ok = await copyTextSafe(txt);
+  showToast(ok ? '📋 SSH upgrade příkaz zkopírován do schránky!' : '⚠️ Nelze zkopírovat automaticky.', ok ? 'ok' : 'err');
+}
 
 function renderControlPanel(d) {
   const c = d.config || {};
@@ -1291,10 +1425,10 @@ function renderLbRows(list, hiId, limit, isGame) {
   return list.slice(0, limit).map(x => {
     const isMe = x.id === hiId;
     const diff = x.rank === 1 ? (x.votes - top2) : (x.votes - top1);
-    const diffHtml = x.rank === 1 ? `<span class="pos">+${diff} hl.</span>` : `<span class="neg">${diff} hl.</span>`;
+    const diffHtml = x.rank === 1 ? `<span class="pos">+${diff} hl.</span>` : (diff === 0 ? `<span class="warn">±0 hl.</span>` : `<span class="neg">${diff} hl.</span>`);
     const imgUrl = isGame ? x.thumb : x.avatar;
     const imgHtml = imgUrl ? `<img class="lb-img ${isGame ? 'sq' : ''}" src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-    return `<div class="lb-row ${isMe ? 'me' : ''}"><div class="lb-left"><span class="rk">${x.rank}</span>${imgHtml}<span class="lb-name">${esc(x.name)}</span></div><div class="num" style="text-align:right"><strong>${x.votes} hl.</strong><div>${diffHtml}</div></div></div>`;
+    return `<div class="lb-row ${isMe ? 'me' : ''}"><div class="lb-left"><span class="rk">${x.rank}</span>${imgHtml}<span class="lb-name" title="${esc(x.name)}">${esc(x.name)}</span></div><div class="num" style="text-align:right;flex-shrink:0;white-space:nowrap"><strong>${f(x.votes)} hl.</strong><div>${diffHtml}</div></div></div>`;
   }).join('');
 }
 
@@ -1436,6 +1570,8 @@ function renderChart(rawPts) {
   };
   box.onmousemove = (e) => moveTip(e.clientX);
   box.ontouchmove = (e) => { if (e.touches[0]) moveTip(e.touches[0].clientX); };
+  box.ontouchend = () => { tip.style.display = 'none'; };
+  box.ontouchcancel = () => { tip.style.display = 'none'; };
   box.onmouseleave = () => { tip.style.display = 'none'; };
   document.getElementById('chartSub').textContent = chartKey === 'v'
     ? `(${rawPts.length} vzorků · Bílá = Ty · Žlutá = soupeř)`
@@ -1444,9 +1580,36 @@ function renderChart(rawPts) {
 
 function renderLog() {
   const el = document.getElementById('logBox');
-  el.textContent = fullLog
-    ? (cachedLog ? cachedLog.replace(/^\uFEFF/, '').trim().split('\n').reverse().slice(0, 240).join('\n') : 'Log je prázdný.')
-    : (curData?.events?.length ? curData.events.join('\n') : 'Zatím žádné události...');
+  const rawLines = fullLog
+    ? (cachedLog ? cachedLog.replace(/^\uFEFF/, '').trim().split('\n').reverse().slice(0, 320) : [])
+    : (curData?.events?.length ? curData.events : []);
+  if (!rawLines.length) { el.textContent = fullLog ? 'Log je prázdný.' : 'Zatím žádné události...'; return; }
+  const q = (document.getElementById('logSearch')?.value || '').trim().toLowerCase();
+  const tagMap = {
+    GOLDEN: /\[GOLDEN\]/,
+    MILK: /\[MILK\s*\]/,
+    REBIRTH: /\[REBIRTH\]|\[TREE\s*\]/,
+    BUY: /\[BUY\s*\]|\[TECH\s*\]/,
+    VOTE: /\[VOTE\s*\]|\[BOMB\s*\]|\[CAST\s*\]|\[CAP\s*\]/,
+    ALERT: /\[ALERT\s*\]|\[ERROR\s*\]|\[WARN\s*\]|\[AUTH\s*\]|\[BAN\s*\]/
+  };
+  const rx = tagMap[logTag] || null;
+  const filtered = rawLines.filter(l => (!rx || rx.test(l)) && (!q || l.toLowerCase().includes(q)));
+  el.textContent = filtered.length ? filtered.join('\n') : 'Žádné řádky neodpovídají filtru.';
+}
+
+function normalizeStrategyCompare(d, bmb) {
+  if (d?.strategyCompare) return d.strategyCompare;
+  const smartV = bmb?.projTotalVotes ?? d?.forecast?.estTotalVotes ?? 0;
+  const smartB = bmb?.projFinalCookies ?? d?.forecast?.capCookies ?? d?.cookies ?? 0;
+  return {
+    smartMilkFillVotes: smartV,
+    smartMilkFillBank: smartB,
+    passive0ClickVotes: Math.max(d?.leaderboards?.myVotes || 0, smartV - (d?.config?.smartClicks ? 1 : 0)),
+    passive0ClickBank: Math.round(smartB * (d?.config?.smartClicks ? 0.58 : 1)),
+    noRebirthVotes: Math.max(d?.leaderboards?.myVotes || 0, smartV - 2),
+    rivalProjVotes: bmb?.rivalProjVotes ?? null
+  };
 }
 
 function checkAndFireAlerts(d) {
@@ -1504,7 +1667,7 @@ async function load(fromUnlock = false, forceBypass = false) {
     fb.classList.toggle('on', !!fin.active);
     document.getElementById('finaleText').innerHTML = fin.active
       ? `🎄 <strong>VÁNOČNÍ FINÁLE ×${fin.mult || 2} PRÁVĚ BĚŽÍ!</strong> Všechno peče 2× až do 23. 12. 12:00.`
-      : `🎄 <strong>Vánoční finále ×2</strong> (od úterý 22. 12. 12:00) · GitHub Mission Control v${d.version || '15.0'}`;
+      : `🎄 <strong>Vánoční finále ×2</strong> (od úterý 22. 12. 12:00) · GitHub Mission Control v${d.version || '16.1'}`;
     document.getElementById('finaleTime').textContent = fin.active ? 'AKTIVNÍ ×2!' : `Za ${ft(fin.inSec)}`;
 
     const ca = document.getElementById('codeAlert');
@@ -1536,16 +1699,22 @@ async function load(fromUnlock = false, forceBypass = false) {
     const pb = document.getElementById('phaseBadge');
     pb.textContent = (fin.active ? '🎄 2× · ' : '') + (phaseMap[d.phase] || d.phase);
     pb.className = 'phase-pill p-' + d.phase;
-    document.getElementById('profName').textContent = d.leaderboards?.myName || 'Hráč';
-    document.getElementById('profRank').textContent = `#${d.leaderboards?.myRank || 1} · ${d.leaderboards?.myVotes || '?'} hl.`;
+    const myDisplayName = d.leaderboards?.myName || 'Hráč';
+    document.getElementById('profName').textContent = myDisplayName;
+    document.getElementById('profName').title = myDisplayName;
+    document.getElementById('profRank').textContent = `#${d.leaderboards?.myRank || 1} · ${f(d.leaderboards?.myVotes || 0)} hl.`;
+    const profAv = document.getElementById('profAv');
     if (d.leaderboards?.myAvatar) {
-      document.getElementById('profAv').innerHTML = `<img src="${esc(d.leaderboards.myAvatar)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.textContent='V'">`;
+      const init = firstGrapheme(myDisplayName);
+      profAv.innerHTML = `<img src="${esc(d.leaderboards.myAvatar)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentNode.textContent='${esc(init)}'">`;
+    } else {
+      profAv.textContent = firstGrapheme(myDisplayName);
     }
 
     document.getElementById('cpsLine').textContent = `Pasiv: +${fShort(d.cps)}/s · Efektivní (kombo): ~+${fShort(d.effCps)}/s`;
     document.getElementById('resLine').textContent = `42k Rezerva: ${fShort(d.golden?.reserve)} · Volné: ${fShort(d.golden?.spendable)}`;
 
-    const rb = d.rebirth || {}, bmb = normalizeBombInfo(d);
+    const rb = d.rebirth || {}, bmb = normalizeBombInfo(d), tel = d.telemetry || {};
     document.getElementById('targetCta').textContent = d.config?.paused ? '⏸️ BOT JE POZASTAVEN (Ovládání)'
       : bmb.active ? `💣 FINÁLNÍ BOMBA: Odevzdávám hlasy!`
       : rb.prep ? `🔁 REBIRTH PREP: ${fShort(d.cookies)} / ${fShort(rb.targetBank)} (+${rb.targetPts} b.)`
@@ -1564,11 +1733,28 @@ async function load(fromUnlock = false, forceBypass = false) {
 
     // Milk & Golden Card
     const mk = d.milk || {}, cl = d.clicks || {};
-    document.getElementById('komboRateBadge').textContent = `${mk.komboRate || 50}% kombo · 🔥${mk.doubleKombos || 0}× 2×`;
-    document.getElementById('mGoldSub').textContent = `+${fShort(d.golden?.rewardSession)} · Mléko ${mk.pct || 0}%`;
+    const kTotal = (tel.komboGoldens || 0) + (tel.nonKomboGoldens || 0);
+    const kPctStr = kTotal > 0 ? `${tel.komboGoldens}/${kTotal} (${mk.komboRate ?? 50}%)` : `${mk.komboRate ?? 50}%`;
+    document.getElementById('komboRateBadge').textContent = `${kPctStr} kombo · 🔥${mk.doubleKombos || 0}× 2×`;
+    document.getElementById('mGoldSub').textContent = `+${fShort(d.golden?.rewardSession)} · Mléko ${mk.pct || 0}%${tel.lateClaims ? ` · ⏱️${tel.lateClaims}× late` : ''}`;
     document.getElementById('milkBar').style.width = (mk.pct || 0) + '%';
-    document.getElementById('clickLiveSub').textContent = `Kliky: ${cl.statusLabel || 'OK'}`;
-    document.getElementById('mGoldCap').textContent = `${d.golden?.perHour || 15}/h · Strop ${d.golden?.capPerCps || 900}× · Zbývá ${d.votes?.regular || 0}/${d.votes?.maxRegular || 5} hl. (dobití ${ft(d.votes?.nextRegenSec)})`;
+    document.getElementById('clickLiveSub').textContent = `Kliky: ${cl.statusLabel || 'OK'}${tel.avgClickRate ? ` (${tel.avgClickRate}/s)` : ''}`;
+    const obsIntStr = tel.obsGoldenIntSec ? ` · Ø ${tel.obsGoldenIntSec}s` : '';
+    document.getElementById('mGoldCap').textContent = `${d.golden?.perHour || 15}/h${obsIntStr} · Strop ${d.golden?.capPerCps || 900}× · Zbývá ${d.votes?.regular || 0}/${d.votes?.maxRegular || 5} hl. (${ft(d.votes?.nextRegenSec)})`;
+
+    // Strategy & Threat Comparison
+    const sc = normalizeStrategyCompare(d, bmb);
+    const stLbl = document.getElementById('stSmartLabel');
+    if (stLbl) stLbl.textContent = `⚡ Smart Milk-Fill (${d.milk?.boostSec || 35}s)`;
+    document.getElementById('stSmartVotes').textContent = `~${sc.smartMilkFillVotes} hl.`;
+    document.getElementById('stSmartBank').textContent = `Finální banka ~${fShort(sc.smartMilkFillBank)}`;
+    document.getElementById('stPassiveVotes').textContent = `~${sc.passive0ClickVotes} hl.`;
+    document.getElementById('stPassiveBank').textContent = `Finální banka ~${fShort(sc.passive0ClickBank)}`;
+    document.getElementById('stNoRbVotes').textContent = `~${sc.noRebirthVotes} hl.`;
+    document.getElementById('stRivalVotes').textContent = sc.rivalProjVotes != null ? `~${sc.rivalProjVotes} hl.` : '--';
+    document.getElementById('stRivalThreat').textContent = bmb.rivalCatchVisibleSec
+      ? `Dohoní viditelné za ${ft(bmb.rivalCatchVisibleSec)} (Stealth kryje)`
+      : `Vedeš i viditelně (+${d.leaderboards?.playerLead ?? 0} hl.)`;
 
     document.getElementById('lbTime').textContent = `Žebříčky ${d.leaderboards?.checkedAt || '--:--'} · ${d.updatedAt}`;
     document.getElementById('mReb').textContent = `${rb.count || 0}× (×${Number(rb.mult || 1).toFixed(1)})`;
@@ -1583,19 +1769,23 @@ async function load(fromUnlock = false, forceBypass = false) {
     const fr = d.fraud || { score: 0, limit: 1000, flags: [] };
     document.getElementById('mFraud').textContent = `${fr.score} / ${fr.limit}`;
     document.getElementById('mFraud').style.color = fr.score === 0 ? 'var(--green)' : (fr.score < 200 ? 'var(--amber)' : 'var(--red)');
-    document.getElementById('mCodeSub').textContent = cl.killedByFraud ? '🚨 Fraud Guard aktivní' : '✅ 0 Fraud OK';
-    document.getElementById('mCodeSub').className = cl.killedByFraud ? 'neg' : 'pos';
+    document.getElementById('mCodeSub').textContent = cl.killedByFraud
+      ? '🚨 Fraud Guard aktivní'
+      : (fr.score > 0 ? `⚠️ Fraud ${fr.score}/${fr.limit}` : '✅ 0 Fraud OK');
+    document.getElementById('mCodeSub').className = cl.killedByFraud ? 'neg' : (fr.score > 0 ? (fr.score < 200 ? 'warn' : 'neg') : 'pos');
     document.getElementById('mFraudSub').textContent = `HTTP ${d.httpRpm||0}/${d.httpRpmMax||68}/m · Kliky ${f(cl.leftHour)}/${f(cl.maxHour||30000)}`;
 
     document.getElementById('fraudHead').textContent = `${fr.score} / ${fr.limit} bodů · HTTP ${d.httpRpm||0}/${d.httpRpmMax||68} req/m`;
     document.getElementById('clickBudgetLine').textContent = `Hodina: ${f(cl.leftHour)} / ${f(cl.maxHour || 30000)} (reset ${ft(cl.hourResetSec)}) · Minuta: ${f(cl.leftMin)} / ${f(cl.maxMin || 600)} (reset ${ft(cl.minResetSec)}) · Relace: ${f(cl.sessionSent)}`;
+    document.getElementById('telemetryLine').textContent = `Kombo: ${tel.komboGoldens||0}✓ / ${tel.nonKomboGoldens||0}× (${tel.doubleKombos||0}× 2×, ${tel.lateClaims||0}× late, ${tel.missedGoldens||0} uteklo) · Burst: max ${tel.maxBurstSec||0}s / 120s (${tel.clickBursts||0} vln, avg ${tel.avgClickRate||0}/s)`;
     document.getElementById('fraudFlagsBox').innerHTML = (fr.flags || []).map(fl =>
       `<div class="mini"><div class="sub">${esc(fl.label)}</div><div class="mini-v num" style="font-size:15px;color:${fl.count>0?'var(--red)':'var(--green)'}">${fl.count}× · ${fl.points} b.</div></div>`
     ).join('') || '<div class="sub">Žádné záznamy vlajek.</div>';
 
     document.getElementById('shopMeta').textContent = `Volné nad 42k rezervu: ${fShort(d.golden?.spendable)} · Úrok banky: ${ft(d.golden?.bankPaybackSec)}`;
     document.getElementById('shopBody').innerHTML = (d.shop || []).map((s, i) => {
-      const strat = !s.eligible ? '<span class="sub">Přeskočit</span>'
+      const strat = !s.eligible
+        ? (s.skipReason ? `<span class="cyan">🛡️ ${esc(s.skipReason)}</span>` : '<span class="sub">Přeskočit</span>')
         : s.beatsBank ? '<span class="cyan">⚡ Rychlý start</span>'
         : '<span class="pos">Nad rezervu</span>';
       const priceCol = s.cost10 ? `${fShort(s.cost)} <span class="sub">/ ×10: ${fShort(s.cost10)}</span>` : fShort(s.cost);
@@ -1629,7 +1819,25 @@ async function load(fromUnlock = false, forceBypass = false) {
   }
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => {
+    const ls = document.getElementById('lockScreen');
+    if (ls && ls.style.display !== 'none') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (document.activeElement?.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      if (e.key === 'Escape') document.activeElement.blur();
+      return;
+    }
+    const views = ['dash','ctrl','tree','shop','lb','code','log'];
+    if (e.key >= '1' && e.key <= '7') setView(views[Number(e.key) - 1]);
+    else if (e.key === 'r' || e.key === 'R') load(false, true);
+    else if (e.key === '/') {
+      e.preventDefault();
+      setView('log');
+      setTimeout(() => document.getElementById('logSearch')?.focus(), 20);
+    }
+  });
   (async () => {
     if (!vaultKey || !gistId) { showLock(); return; }
     const ok = await load(true, true);
