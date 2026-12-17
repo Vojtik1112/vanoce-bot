@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>? Vánoční Bot v14.0</title>
+<title>✦ Vánoční Bot v14.1</title>
 <style>
   :root {
     --bg:#09080c; --shell:#121017; --side:#0d0b12; --card:#100e15; --inner:#17141f;
@@ -48,7 +48,7 @@
   .phase-pill { padding:7px 15px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--border); background:var(--card); }
   .p-GROWTH { color:#6ee7b7; border-color:rgba(74,222,128,.35); }
   .p-VOTE_PRINTER { color:#fef08a; background:rgba(234,179,8,.16); border-color:rgba(250,204,21,.6); box-shadow:0 0 18px rgba(250,204,21,.22); }
-  .p-RESERVE_BUILD, .p-GOLDEN_HOLD, .p-PAUSED { color:var(--amber); border-color:rgba(251,191,36,.45); }
+  .p-RESERVE_BUILD, .p-GOLDEN_HOLD, .p-PAUSED, .p-RESTARTING { color:var(--amber); border-color:rgba(251,191,36,.45); }
   .p-REBIRTH_PREP { color:var(--cyan); border-color:rgba(56,189,248,.45); box-shadow:0 0 16px rgba(56,189,248,.18); }
   .p-SECRET_VAULT { color:var(--accent); border-color:rgba(196,155,255,.45); }
   .p-FINAL_BOMB, .p-ENDGAME { color:var(--pink); border-color:rgba(240,166,202,.5); }
@@ -69,7 +69,7 @@
   .c-title { font-size:13px; font-weight:600; color:#d8d1e8; }
   .big-val { font-size:32px; font-weight:800; letter-spacing:-.02em; margin:6px 0 4px; position:relative; }
   .cta { width:100%; margin-top:12px; padding:10px 14px; border-radius:999px; border:1px solid rgba(240,166,202,.45); background:linear-gradient(90deg,rgba(196,155,255,.35),rgba(240,166,202,.35)); color:#fff; font-weight:700; font-size:12px; cursor:pointer; position:relative; }
-  .btn-sm { padding:5px 9px; border-radius:8px; border:1px solid rgba(196,155,255,.4); background:rgba(196,155,255,.16); color:#fff; font-size:11px; font-weight:700; cursor:pointer; transition:.15s; }
+  .btn-sm { padding:6px 11px; border-radius:8px; border:1px solid rgba(196,155,255,.4); background:rgba(196,155,255,.16); color:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:.15s; }
   .btn-sm:hover { background:rgba(196,155,255,.32); }
   .btn-sm.danger { border-color:rgba(251,113,133,.5); background:rgba(244,63,94,.2); color:#ffe4e6; }
   .btn-sm.green { border-color:rgba(74,222,128,.5); background:rgba(74,222,128,.2); color:#dcfce7; }
@@ -125,6 +125,8 @@
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .chip { background:var(--inner); border:1px solid var(--border); border-radius:8px; padding:4px 9px; font-size:11px; color:#d8d1e8; }
   .logs { font-family:ui-monospace,monospace; font-size:12px; background:#0a090f; border:1px solid var(--border); border-radius:12px; padding:14px; flex:1; min-height:360px; max-height:66vh; overflow-y:auto; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; color:#d4cfe3; }
+  .code-ed { width:100%; min-height:460px; height:58vh; background:#07060b; color:#e2dcf2; border:1px solid var(--border); border-radius:12px; padding:14px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; line-height:1.5; outline:none; resize:vertical; tab-size:2; white-space:pre; overflow:auto; }
+  .code-ed:focus { border-color:var(--accent); }
   @media (max-width:980px) { .shell.unlocked { grid-template-columns:1fr; } .side { display:none; } .main { padding:16px; } .bento, .tree-grid { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -132,8 +134,8 @@
 
 <div id="lockScreen" class="lock-screen">
   <form class="lock-card" onsubmit="submitUnlock(event)">
-    <div style="font-size:34px">??</div>
-    <h2>Šifrovaný Dashboard v14.0</h2>
+    <div style="font-size:34px">🔐</div>
+    <h2>Šifrovaný Dashboard v14.1</h2>
     <div class="sub">E2E ChaCha20 + HMAC-SHA256. V kódu webu nejsou žádná hesla ani tokeny.</div>
     <input id="inKey" class="lock-in" type="password" placeholder="Přístupový klíč (DASHBOARD_KEY)" autocomplete="current-password" required>
     <input id="inGist" class="lock-in" type="text" placeholder="GitHub Gist ID (nutné mimo intranet / pro ovládání)">
@@ -146,20 +148,21 @@
 <div id="appShell" class="shell">
   <aside class="side">
     <div>
-      <div class="brand"><span class="logo">?</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v14.0</span></div>
+      <div class="brand"><span class="logo">✦</span> Vánoční Bot <span style="font-size:11px;color:var(--pink);font-weight:700">v14.1</span></div>
       <nav class="nav">
-        <button class="active" data-v="dash" onclick="setView('dash')">?? Dashboard</button>
-        <button data-v="ctrl" onclick="setView('ctrl')">?? Ovládání</button>
-        <button data-v="tree" onclick="setView('tree')">?? Rebirth & Strom</button>
-        <button data-v="shop" onclick="setView('shop')">?? Tech & Budovy</button>
-        <button data-v="lb" onclick="setView('lb')">?? Žebříčky & Chat</button>
-        <button data-v="log" onclick="setView('log')">?? Audit & Fraud</button>
+        <button class="active" data-v="dash" onclick="setView('dash')">📊 Dashboard</button>
+        <button data-v="ctrl" onclick="setView('ctrl')">🎮 Ovládání</button>
+        <button data-v="tree" onclick="setView('tree')">🌳 Rebirth & Strom</button>
+        <button data-v="shop" onclick="setView('shop')">🛒 Tech & Budovy</button>
+        <button data-v="lb" onclick="setView('lb')">🏆 Žebříčky & Chat</button>
+        <button data-v="code" onclick="setView('code')">💻 Kód & OTA</button>
+        <button data-v="log" onclick="setView('log')">📄 Audit & Fraud</button>
       </nav>
     </div>
     <div class="side-foot">
-      <div style="padding:8px 12px;font-size:12px;color:var(--muted)" id="sideCode">??? Kontrola kódu...</div>
-      <button onclick="downloadDecryptedLog()">?? Stáhnout audit.log</button>
-      <button onclick="lockVault()" style="color:var(--red)">?? Zamknout & Odhlásit</button>
+      <div style="padding:8px 12px;font-size:12px;color:var(--muted)" id="sideCode">🛡️ Kontrola kódu...</div>
+      <button onclick="downloadDecryptedLog()">⬇️ Stáhnout audit.log</button>
+      <button onclick="lockVault()" style="color:var(--red)">🔒 Zamknout & Odhlásit</button>
     </div>
   </aside>
 
@@ -169,7 +172,7 @@
     <div id="capAlert" class="alert-bar" style="border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12);color:#fef3c7"></div>
     <div id="errAlert" class="alert-bar"></div>
     <div id="finaleBar" class="finale-bar">
-      <span id="finaleText">?? Vánoční finále ×2: načítám...</span>
+      <span id="finaleText">🎄 Vánoční finále ×2: načítám...</span>
       <strong id="finaleTime">--</strong>
     </div>
 
@@ -179,14 +182,14 @@
         <div class="sub" id="meta">Načítám šifrovaná data...</div>
       </div>
       <div class="hdr-right">
-        <button class="icon-btn export-btn" id="btnExportCopy" onclick="exportAll(false)" title="Zkopíruje zdroják stránky + celý VPS stav + audit.log do schránky">?? VŠECHNO pro AI</button>
-        <button class="icon-btn" id="btnExportDl" onclick="exportAll(true)" title="Stáhnout kompletní balík jako .txt soubor">??</button>
-        <button class="icon-btn" id="quickPauseBtn" onclick="togglePauseQuick()" title="Rychlá pauza / spuštění bota">??</button>
-        <button class="icon-btn" id="shieldBtn" title="Stav kódu stránky">???</button>
-        <button class="icon-btn" onclick="load(false)" title="Obnovit data">??</button>
-        <button class="icon-btn" onclick="lockVault()" title="Zamknout dashboard">??</button>
+        <button class="icon-btn export-btn" id="btnExportCopy" onclick="exportAll(false)" title="Zkopíruje zdroják stránky + celý VPS stav + audit.log do schránky">📦 VŠECHNO pro AI</button>
+        <button class="icon-btn" id="btnExportDl" onclick="exportAll(true)" title="Stáhnout kompletní balík jako .txt soubor">⬇️</button>
+        <button class="icon-btn" id="quickPauseBtn" onclick="togglePauseQuick()" title="Rychlá pauza / spuštění bota">⏸️</button>
+        <button class="icon-btn" id="shieldBtn" title="Stav kódu stránky">🛡️</button>
+        <button class="icon-btn" onclick="load(false)" title="Obnovit data">🔄</button>
+        <button class="icon-btn" onclick="lockVault()" title="Zamknout dashboard">🔒</button>
         <div class="prof">
-          <div class="av" id="profAv">?</div>
+          <div class="av" id="profAv">✦</div>
           <div><div style="font-size:12px;font-weight:700" id="profName">...</div><div style="font-size:10px;color:var(--muted)" id="profRank">...</div></div>
         </div>
       </div>
@@ -195,10 +198,11 @@
     <div class="toolbar">
       <div class="pills">
         <button class="pill active" data-v="dash" onclick="setView('dash')">Dashboard</button>
-        <button class="pill" data-v="ctrl" onclick="setView('ctrl')">?? Ovládání</button>
-        <button class="pill" data-v="tree" onclick="setView('tree')">?? Rebirth & Strom</button>
+        <button class="pill" data-v="ctrl" onclick="setView('ctrl')">🎮 Ovládání</button>
+        <button class="pill" data-v="tree" onclick="setView('tree')">🌳 Rebirth & Strom</button>
         <button class="pill" data-v="shop" onclick="setView('shop')">Tech & Budovy</button>
         <button class="pill" data-v="lb" onclick="setView('lb')">Žebříčky & Chat</button>
+        <button class="pill" data-v="code" onclick="setView('code')">💻 Kód & OTA</button>
         <button class="pill" data-v="log" onclick="setView('log')">Audit & Fraud</button>
       </div>
       <span id="phaseBadge" class="phase-pill">...</span>
@@ -237,9 +241,9 @@
           <div class="c-head"><span class="c-title">Klíčové metriky</span><span class="sub" id="lbTime">--:--</span></div>
           <div class="mini-grid">
             <div class="mini"><div class="sub">Hlasy celkem</div><div class="mini-v" id="mVotes">-</div><div id="mVotesSub">-</div><div class="sub" id="mVotesNext">-</div></div>
-            <div class="mini"><div class="sub">Zlatý & Mléko ??</div><div class="mini-v" id="mGold">-</div><div class="pos" id="mGoldSub">-</div><div class="bar"><div class="bar-f" id="milkBar" style="width:0%"></div></div><div class="sub" id="mGoldCap">-</div></div>
-            <div class="mini" style="cursor:pointer" onclick="setView('tree')"><div class="sub">Rebirth & Strom ??</div><div class="mini-v" id="mReb">-</div><div class="pos" id="mRebSub">-</div><div class="sub" id="mRebDisc">-</div></div>
-            <div class="mini" style="cursor:pointer" onclick="setView('log')"><div class="sub">Fraud & HTTP ???</div><div class="mini-v" id="mFraud">-</div><div class="pos" id="mCodeSub">-</div><div class="sub" id="mFraudSub">-</div></div>
+            <div class="mini"><div class="sub">Zlatý & Mléko 🥛</div><div class="mini-v" id="mGold">-</div><div class="pos" id="mGoldSub">-</div><div class="bar"><div class="bar-f" id="milkBar" style="width:0%"></div></div><div class="sub" id="mGoldCap">-</div></div>
+            <div class="mini" style="cursor:pointer" onclick="setView('tree')"><div class="sub">Rebirth & Strom 🌳</div><div class="mini-v" id="mReb">-</div><div class="pos" id="mRebSub">-</div><div class="sub" id="mRebDisc">-</div></div>
+            <div class="mini" style="cursor:pointer" onclick="setView('log')"><div class="sub">Fraud & HTTP 🛡️</div><div class="mini-v" id="mFraud">-</div><div class="pos" id="mCodeSub">-</div><div class="sub" id="mFraudSub">-</div></div>
           </div>
         </div>
       </div>
@@ -248,10 +252,10 @@
         <div class="c-head">
           <div><span class="c-title">Vývoj pekárny & Soupeřů</span> <span class="sub" id="chartSub"></span></div>
           <div class="pills" style="gap:4px">
-            <button class="pill active" id="chBtnC" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('c')">Banka ??</button>
-            <button class="pill" id="chBtnP" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('p')">Pasivní CPS ?</button>
-            <button class="pill" id="chBtnR" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('r')">Efektivní CPS ??</button>
-            <button class="pill" id="chBtnV" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('v')">Hlasy ??</button>
+            <button class="pill active" id="chBtnC" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('c')">Banka 🍪</button>
+            <button class="pill" id="chBtnP" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('p')">Pasivní CPS ⚡</button>
+            <button class="pill" id="chBtnR" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('r')">Efektivní CPS 🌟</button>
+            <button class="pill" id="chBtnV" style="padding:4px 10px;font-size:11px" onclick="setChartMetric('v')">Hlasy 🏆</button>
           </div>
         </div>
         <div class="chart-wrap" id="chartBox">
@@ -263,7 +267,7 @@
 
     <section id="v-ctrl" class="view">
       <div id="ctrlSetupCard" class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.45);display:none">
-        <div class="c-title" style="color:var(--amber)">?? Aktivace dálkového ovládání (uloží se jen v tomto prohlížeči)</div>
+        <div class="c-title" style="color:var(--amber)">🔑 Aktivace dálkového ovládání (uloží se jen v tomto prohlížeči)</div>
         <div class="sub" style="margin-top:4px">Příkazy se posílají šifrovaně přes tvůj GitHub Gist (vyžaduje Gist ID + GitHub Token s právem gist).</div>
         <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px">
           <input id="ctrlGistIn" class="ctrl-in" style="margin-top:0" placeholder="GitHub Gist ID">
@@ -273,36 +277,36 @@
       </div>
 
       <div class="card" style="margin-bottom:16px">
-        <div class="c-head"><span class="c-title">??? Živé přepínače strategie (100% VPS Autopilot · ukládá do config.json)</span><span class="sub" id="lastCmdLine">Žádný příkaz zatím neodeslán.</span></div>
+        <div class="c-head"><span class="c-title">🎛️ Živé přepínače strategie (100% VPS Autopilot · ukládá do config.json)</span><span class="sub" id="lastCmdLine">Žádný příkaz zatím neodeslán.</span></div>
         <div class="ctrl-grid">
           <div class="tog"><div><strong>Stav bota</strong><div class="sub">Pozastaví herní akce (bot dál hlídá a přijímá příkazy)</div></div><button id="togPause" class="tog-btn" onclick="toggleCfg('PAUSED')">...</button></div>
           <div class="tog"><div><strong>Chytré Safe Kliky</strong><div class="sub">Markov pauzy + max 40s (0 Fraud ochrana)</div></div><button id="togClicks" class="tog-btn" onclick="toggleCfg('SMART_SAFE_CLICKS')">...</button></div>
-          <div class="tog"><div><strong>Auto-Rebirth (VPS)</strong><div class="sub">ZAP = rychlé rebirthy na max CPS · VYP = ??? Tiskárna hlasů HNED</div></div><button id="togRebirth" class="tog-btn" onclick="toggleCfg('AUTO_REBIRTH')">...</button></div>
+          <div class="tog"><div><strong>Auto-Rebirth (VPS)</strong><div class="sub">ZAP = rychlé rebirthy na max CPS · VYP = 🖨️ Tiskárna hlasů HNED</div></div><button id="togRebirth" class="tog-btn" onclick="toggleCfg('AUTO_REBIRTH')">...</button></div>
           <div class="tog"><div><strong>Strategie hlasů</strong><div class="sub">Průběžné kupování (Režim B) vs. Tajná bomba</div></div><button id="togBomb" class="tog-btn" onclick="toggleCfg('SECRET_ENDGAME_BOMB')">...</button></div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom:16px">
-        <div class="c-title" style="margin-bottom:12px">? Okamžité akce na 1 kliknutí</div>
+        <div class="c-title" style="margin-bottom:12px">⚡ Okamžité akce na 1 kliknutí</div>
         <div class="act-grid">
-          <button class="act-btn" onclick="sendCmd('FORCE_SYNC')">?? Okamžitý Sync<div class="sub">Obnoví žebříčky, chat & export</div></button>
-          <button class="act-btn" onclick="sendCmd('DRINK_MILK')">?? Vypít mléko hned<div class="sub">Spustí Mléčnou horečku (při 100%)</div></button>
-          <button class="act-btn" onclick="sendCmd('BUY_BONUS')">??? Koupit 1 bonus hlas<div class="sub">Okamžitý nákup za cukroví</div></button>
-          <button class="act-btn" onclick="sendCmd('BUY_MAX_VOTES',{max:15})">?? Koupit dávku (až 15 hl.)<div class="sub">Nakoupí dostupné bonus hlasy</div></button>
-          <button class="act-btn" onclick="sendCmd('CAST_VOTE')">?? Odevzdat 1 hlas<div class="sub">Pošle hlas zvolenému projektu</div></button>
-          <button class="act-btn" onclick="sendCmd('ACK_CODE')">? Potvrdit změnu kódu<div class="sub">Vymaže červený alert banner</div></button>
-          <button class="act-btn danger" onclick="sendCmd('FORCE_REBIRTH',{},'Opravdu chceš spustit REBIRTH HNED TEĎ?')">?? Spustit Rebirth TEĎ<div class="sub">Okamžitý ruční rebirth</div></button>
-          <button class="act-btn danger" onclick="sendCmd('STOP_BOT',{},'Opravdu NOUZOVĚ VYPNOUT bota? Znovu ho zapneš už jen přes SSH (~/bot/start.sh)!')">?? Nouzově vypnout bota<div class="sub">Ukončí proces + zamkne crontab</div></button>
+          <button class="act-btn" onclick="sendCmd('FORCE_SYNC')">🔄 Okamžitý Sync<div class="sub">Obnoví žebříčky, chat, kód & export</div></button>
+          <button class="act-btn" onclick="sendCmd('DRINK_MILK')">🥛 Vypít mléko hned<div class="sub">Spustí Mléčnou horečku (při 100%)</div></button>
+          <button class="act-btn" onclick="sendCmd('BUY_BONUS')">🗳️ Koupit 1 bonus hlas<div class="sub">Okamžitý nákup za cukroví</div></button>
+          <button class="act-btn" onclick="sendCmd('BUY_MAX_VOTES',{max:15})">🔥 Koupit dávku (až 15 hl.)<div class="sub">Nakoupí dostupné bonus hlasy</div></button>
+          <button class="act-btn" onclick="sendCmd('CAST_VOTE')">🎯 Odevzdat 1 hlas<div class="sub">Pošle hlas zvolenému projektu</div></button>
+          <button class="act-btn" onclick="sendCmd('ACK_CODE')">✅ Potvrdit změnu kódu<div class="sub">Vymaže červený alert banner</div></button>
+          <button class="act-btn danger" onclick="sendCmd('FORCE_REBIRTH',{},'Opravdu chceš spustit REBIRTH HNED TEĎ?')">🔁 Spustit Rebirth TEĎ<div class="sub">Okamžitý ruční rebirth</div></button>
+          <button class="act-btn danger" onclick="sendCmd('STOP_BOT',{},'Opravdu NOUZOVĚ VYPNOUT bota? Znovu ho zapneš už jen přes SSH (~/bot/start.sh)!')">🛑 Nouzově vypnout bota<div class="sub">Ukončí proces + zamkne crontab</div></button>
         </div>
       </div>
 
       <div class="card">
-        <div class="c-title" style="margin-bottom:10px">?? Cílový projekt, Práh Tiskárny & Časování</div>
+        <div class="c-title" style="margin-bottom:10px">🎯 Cílový projekt, Práh Tiskárny & Časování</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
           <div>
             <div class="sub">Projekt, pro který bot hlasuje:</div>
             <select id="selProject" class="ctrl-in"></select>
-            <button class="btn-sm green" style="margin-top:8px;width:100%;padding:8px" onclick="saveProjectCfg()">?? Uložit cílový projekt</button>
+            <button class="btn-sm green" style="margin-top:8px;width:100%;padding:8px" onclick="saveProjectCfg()">🎯 Uložit cílový projekt</button>
           </div>
           <div>
             <div class="sub">Cílové CPS pro Tiskárnu (mld./s) · Stop Rebirth (h) · Bomba (min):</div>
@@ -311,7 +315,7 @@
               <input id="inStopHrs" class="ctrl-in" type="number" min="0" max="168" placeholder="36">
               <input id="inDumpMin" class="ctrl-in" type="number" min="5" max="1440" placeholder="75">
             </div>
-            <button class="btn-sm" style="margin-top:8px;width:100%;padding:8px" onclick="saveTimingCfg()">?? Uložit prahy & časování</button>
+            <button class="btn-sm" style="margin-top:8px;width:100%;padding:8px" onclick="saveTimingCfg()">💾 Uložit prahy & časování</button>
           </div>
         </div>
       </div>
@@ -320,10 +324,10 @@
     <section id="v-tree" class="view">
       <div class="card" style="margin-bottom:16px">
         <div class="c-head">
-          <span class="c-title">?? Rebirth Stratég (Cap-Aware 1e15 + Přepnutí na Tiskárnu hlasů)</span>
+          <span class="c-title">🔁 Rebirth Stratég (Cap-Aware 1e15 + Přepnutí na Tiskárnu hlasů)</span>
           <div style="display:flex;align-items:center;gap:8px">
             <span class="cyan" id="rbStatus">-</span>
-            <button id="rbNowBtn" class="btn-sm danger" style="display:none" onclick="sendCmd('FORCE_REBIRTH',{},'Spustit REBIRTH HNED TEĎ?')">?? Rebirth TEĎ</button>
+            <button id="rbNowBtn" class="btn-sm danger" style="display:none" onclick="sendCmd('FORCE_REBIRTH',{},'Spustit REBIRTH HNED TEĎ?')">🔁 Rebirth TEĎ</button>
           </div>
         </div>
         <div class="mini-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
@@ -337,14 +341,14 @@
       </div>
 
       <div class="card">
-        <div class="c-head"><span class="c-title">?? Strom vylepšení (všechny 3 větve — kliknutím lze uzel koupit ručně)</span><span class="sub" id="treeDiscLine">-</span></div>
+        <div class="c-head"><span class="c-title">🌳 Strom vylepšení (všechny 3 větve — kliknutím lze uzel koupit ručně)</span><span class="sub" id="treeDiscLine">-</span></div>
         <div class="tree-grid" id="treeGrid"></div>
       </div>
     </section>
 
     <section id="v-shop" class="view">
       <div class="card" style="margin-bottom:16px">
-        <div class="c-head"><span class="c-title">Společný žebříček ROI (Techy ? + Budovy + Synergie + Ruční nákup)</span><span class="sub" id="shopMeta"></span></div>
+        <div class="c-head"><span class="c-title">Společný žebříček ROI (Techy ✨ + Budovy + Synergie + Ruční nákup)</span><span class="sub" id="shopMeta"></span></div>
         <table><thead><tr><th>Položka</th><th>Kusů</th><th>Cena (×1 / ×10)</th><th>Reálné CPS</th><th>Návratnost</th><th>Strategie</th><th>Akce</th></tr></thead><tbody id="shopBody"></tbody></table>
       </div>
       <div class="card">
@@ -355,7 +359,7 @@
 
     <section id="v-lb" class="view">
       <div class="card" style="margin-bottom:16px">
-        <div class="c-head"><span class="c-title">?? Tempo soupeřů & Predikce předehnání</span><span class="sub" id="paceWindow">-</span></div>
+        <div class="c-head"><span class="c-title">📈 Tempo soupeřů & Predikce předehnání</span><span class="sub" id="paceWindow">-</span></div>
         <div class="mini-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
           <div class="mini"><div class="sub">Tvoje tempo (Hráč)</div><div class="mini-v" style="color:var(--green)" id="pMyPace">-</div><div class="sub" id="pOvertake">-</div></div>
           <div class="mini"><div class="sub">Tempo soupeře</div><div class="mini-v" style="color:var(--amber)" id="pRivalPace">-</div><div class="sub" id="pRivalName">-</div></div>
@@ -364,11 +368,11 @@
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px">
-        <div class="card"><div class="c-title" style="margin-bottom:10px">?? Top 10 — Nejaktivnější hráč (1. místo: 10 € Steam)</div><div id="lbFullP"></div></div>
-        <div class="card"><div class="c-title" style="margin-bottom:10px">?? Top 10 — Nejoblíbenější hra</div><div id="lbFullG"></div></div>
+        <div class="card"><div class="c-title" style="margin-bottom:10px">🏆 Top 10 — Nejaktivnější hráč (1. místo: 10 € Steam)</div><div id="lbFullP"></div></div>
+        <div class="card"><div class="c-title" style="margin-bottom:10px">🎮 Top 10 — Nejoblíbenější hra</div><div id="lbFullG"></div></div>
       </div>
       <div class="card">
-        <div class="c-head"><span class="c-title">?? Živý Chat ze soutěže (zprávy admina zvýrazněny)</span><span class="sub" id="chatCount"></span></div>
+        <div class="c-head"><span class="c-title">💬 Živý Chat ze soutěže (zprávy admina zvýrazněny)</span><span class="sub" id="chatCount"></span></div>
         <div class="chat-box" id="chatBox">Načítám chat...</div>
         <form class="chat-form" onsubmit="sendChatFromUi(event)">
           <input id="chatInput" class="ctrl-in" style="margin-top:0;flex:1" maxlength="200" placeholder="Napiš zprávu do chatu soutěže (odesílá VPS bot)..." oninput="document.getElementById('chatLen').textContent=this.value.length+'/200'">
@@ -378,9 +382,36 @@
       </div>
     </section>
 
+    <section id="v-code" class="view">
+      <div class="card" style="margin-bottom:14px">
+        <div class="c-head">
+          <div>
+            <span class="c-title">💻 OTA Editor & Nasazení kódu na VPS (E2E šifrováno)</span>
+            <div class="sub" id="otaInfo">Načítám info o souborech na VPS...</div>
+          </div>
+          <div class="pills" style="gap:6px">
+            <button class="pill active" id="otaTabBot" style="padding:5px 12px" onclick="setOtaTarget('bot')">bot.js (VPS motor)</button>
+            <button class="pill" id="otaTabUi" style="padding:5px 12px" onclick="setOtaTarget('ui')">index.html (VPS web)</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <button class="btn-sm" onclick="loadRemoteCode()">📥 Načíst aktuální z VPS</button>
+          <label class="btn-sm" style="cursor:pointer">📂 Nahrát soubor z PC/mobilu<input type="file" id="otaFileIn" accept=".js,.html,.txt" style="display:none" onchange="loadLocalCodeFile(event)"></label>
+          <button class="btn-sm" onclick="downloadEditorCode()">💾 Stáhnout z editoru</button>
+          <button class="btn-sm danger" id="btnRollback" onclick="sendCmd('ROLLBACK_BOT',{},'Opravdu vrátit zálohu bot.js.bak a restartovat bota?')">↩️ Rollback bot.js.bak</button>
+          <span style="flex:1"></span>
+          <label class="sub" style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer" title="Přeskočí kontrolu přítomnosti pollRemoteCommand / encryptEnvelope"><input type="checkbox" id="otaForce"> Bez pojistky</label>
+          <button class="btn-sm green" style="padding:8px 16px;font-size:13px" id="btnDeploy" onclick="deployOtaCode()">🚀 Nasadit & Restartovat</button>
+        </div>
+        <div class="sub" id="otaCheckLine" style="margin-bottom:8px">Editor je prázdný. Klikni na „📥 Načíst aktuální z VPS“ nebo vlož nový kód / vyber soubor.</div>
+        <textarea id="codeEditor" class="code-ed" spellcheck="false" placeholder="// Sem načti aktuální bot.js nebo vlož novou verzi kódu..."></textarea>
+        <div class="sub" style="margin-top:8px">🛡️ Ochrana: VPS před přepsáním ověří syntaxi přes <code>node -c</code>, uloží zálohu <code>bot.js.bak</code> a kdyby nový kód do 5 s po startu spadl, sám provede auto-rollback.</div>
+      </div>
+    </section>
+
     <section id="v-log" class="view">
       <div class="card" style="margin-bottom:16px">
-        <div class="c-head"><span class="c-title">??? Fraud Score, Bezpečnostní vlajky & HTTP RateLimiter</span><span class="pos" id="fraudHead">0 / 1000</span></div>
+        <div class="c-head"><span class="c-title">🛡️ Fraud Score, Bezpečnostní vlajky & HTTP RateLimiter</span><span class="pos" id="fraudHead">0 / 1000</span></div>
         <div class="sub" style="margin-bottom:10px" id="clickBudgetLine">-</div>
         <div class="mini-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))" id="fraudFlagsBox"></div>
       </div>
@@ -569,20 +600,20 @@ const f = n => Math.floor(n || 0).toLocaleString('cs-CZ');
 const fShort = n => n >= 1e18 ? (n/1e18).toFixed(2)+' tril.' : n >= 1e15 ? (n/1e15).toFixed(2)+' bld.' : n >= 1e12 ? (n/1e12).toFixed(2)+' bil.' : n >= 1e9 ? (n/1e9).toFixed(2)+' mld.' : n >= 1e6 ? (n/1e6).toFixed(2)+' mil.' : n >= 1e3 ? (n/1e3).toFixed(1)+' tis.' : f(n);
 const fSigned = n => (n > 0 ? '+' : '') + n;
 const ft = s => {
-  if (s == null || !isFinite(s)) return '?';
+  if (s == null || !isFinite(s)) return '∞';
   if (s <= 0) return 'Teď';
   const d = Math.floor(s/86400), h = Math.floor((s%86400)/3600), m = Math.floor((s%3600)/60), sec = Math.floor(s%60);
   return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
 };
 const phaseMap = {
-  GROWTH:'?? RŮST & PRŮBĚŽNÉ HLASY', VOTE_PRINTER:'??? TISKÁRNA HLASŮ!', RESERVE_BUILD:'?? DOPLŇUJI REZERVU',
-  GOLDEN_HOLD:'? DRŽÍM NA ZLATÝ', REBIRTH_PREP:'?? PŘÍPRAVA NA REBIRTH', SECRET_VAULT:'?? TAJNÁ REZERVA',
-  FINAL_BOMB:'?? FINÁLNÍ SPRINT!', ENDGAME:'??? ENDGAME HLASY',
-  PAUSED:'?? POZASTAVENO', STOPPED:'?? BOT VYPNUT', FRAUD_SAFE:'??? FRAUD OCHRANA'
+  GROWTH:'🚀 RŮST & PRŮBĚŽNÉ HLASY', VOTE_PRINTER:'🖨️ TISKÁRNA HLASŮ!', RESERVE_BUILD:'💰 DOPLŇUJI REZERVU',
+  GOLDEN_HOLD:'⏳ DRŽÍM NA ZLATÝ', REBIRTH_PREP:'🔁 PŘÍPRAVA NA REBIRTH', SECRET_VAULT:'💣 TAJNÁ REZERVA',
+  FINAL_BOMB:'🔥 FINÁLNÍ SPRINT!', ENDGAME:'🗳️ ENDGAME HLASY', RESTARTING:'🔁 RESTARTUJI OTA...',
+  PAUSED:'⏸️ POZASTAVENO', STOPPED:'🛑 BOT VYPNUT', FRAUD_SAFE:'🛡️ FRAUD OCHRANA'
 };
 
 let curData = null, lbTab = 'players', chartKey = 'c', fullLog = false, cachedLog = '', pollTimer = null;
-let pendingCmdId = null, fastPollUntil = 0;
+let pendingCmdId = null, fastPollUntil = 0, otaTarget = 'bot';
 
 function showToast(msg, cls = '') {
   const el = document.getElementById('cmdToast');
@@ -641,12 +672,12 @@ function startPolling() {
 function saveRemoteCreds() {
   const g = document.getElementById('ctrlGistIn').value.trim();
   const t = document.getElementById('ctrlTokIn').value.trim();
-  if (!g || !t) { showToast('?? Vyplň jak Gist ID, tak GitHub Token.', 'err'); return; }
+  if (!g || !t) { showToast('⚠️ Vyplň jak Gist ID, tak GitHub Token.', 'err'); return; }
   gistId = g; gistToken = t;
   localStorage.setItem('pu_gist_id', g);
   localStorage.setItem('pu_gist_token', t);
   document.getElementById('ctrlSetupCard').style.display = 'none';
-  showToast('? Dálkové ovládání aktivováno!', 'ok');
+  showToast('✅ Dálkové ovládání aktivováno!', 'ok');
 }
 
 async function sendCmd(action, params = {}, confirmMsg = null) {
@@ -655,12 +686,12 @@ async function sendCmd(action, params = {}, confirmMsg = null) {
     setView('ctrl');
     document.getElementById('ctrlSetupCard').style.display = 'block';
     if (gistId) document.getElementById('ctrlGistIn').value = gistId;
-    showToast('?? Pro odesílání příkazů zadej jednou Gist ID a GitHub Token v záložce Ovládání.', 'err');
+    showToast('🔑 Pro odesílání příkazů zadej jednou Gist ID a GitHub Token v záložce Ovládání.', 'err');
     return;
   }
   const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
   pendingCmdId = id;
-  showToast(`? Šifruji a odesílám příkaz ${action}...`);
+  showToast(`⏳ Šifruji a odesílám příkaz ${action}...`);
   try {
     const enc = encryptEnvelope(JSON.stringify({ id, ts: Date.now(), action, params }), vaultKey);
     const r = await fetch(`https://api.github.com/gists/${gistId}`, {
@@ -669,13 +700,111 @@ async function sendCmd(action, params = {}, confirmMsg = null) {
       body: JSON.stringify({ files: { 'cmd.enc': { content: enc } } })
     });
     if (!r.ok) throw new Error(`GitHub HTTP ${r.status}`);
-    fastPollUntil = Date.now() + 35000;
-    showToast(`?? Příkaz ${action} odeslán! Čekám na potvrzení bota (~10–15 s)...`);
+    fastPollUntil = Date.now() + 45000;
+    showToast(`📡 Příkaz ${action} odeslán! Čekám na potvrzení bota (~10–15 s)...`);
   } catch (e) {
     pendingCmdId = null;
-    showToast(`? Odeslání selhalo: ${e.message}`, 'err');
+    showToast(`❌ Odeslání selhalo: ${e.message}`, 'err');
   }
 }
+
+// =========================================================================
+// OTA CODE EDITOR FUNKCE
+// =========================================================================
+function setOtaTarget(t) {
+  otaTarget = t;
+  document.getElementById('otaTabBot').classList.toggle('active', t === 'bot');
+  document.getElementById('otaTabUi').classList.toggle('active', t === 'ui');
+  document.getElementById('btnDeploy').textContent = t === 'bot' ? '🚀 Nasadit bot.js & Restartovat' : '🎨 Nasadit index.html na VPS';
+  updateOtaCheck();
+}
+
+function updateOtaCheck() {
+  const code = document.getElementById('codeEditor').value;
+  const el = document.getElementById('otaCheckLine');
+  if (!code.trim()) { el.textContent = 'Editor je prázdný. Klikni na „📥 Načíst aktuální z VPS“ nebo vlož kód / vyber soubor.'; return; }
+  const lines = code.split('\n').length;
+  const kb = (new TextEncoder().encode(code).length / 1024).toFixed(1);
+  if (otaTarget === 'bot') {
+    const ok = code.length >= 2000 && code.includes('pollRemoteCommand') && code.includes('encryptEnvelope') && code.includes('executeRemoteCommand');
+    el.innerHTML = `Soubor: <strong>bot.js</strong> · ${lines} řádků · ${kb} KB · ` +
+      (ok ? '<span class="pos">✅ Pojistka dálkového ovládání OK</span>' : '<span class="neg">⚠️ Chybí klíčové funkce bota (pojistka zablokuje nasazení)</span>');
+  } else {
+    const ok = code.length >= 2000 && code.includes('<!DOCTYPE html>') && code.includes('decryptEnvelope');
+    el.innerHTML = `Soubor: <strong>index.html</strong> · ${lines} řádků · ${kb} KB · ` +
+      (ok ? '<span class="pos">✅ Platná struktura E2E dashboardu OK</span>' : '<span class="neg">⚠️ Nevypadá jako šifrovaný index.html</span>');
+  }
+}
+
+async function loadRemoteCode() {
+  const el = document.getElementById('otaCheckLine');
+  el.textContent = '⏳ Načítám a dešifruji kód z VPS...';
+  try {
+    let text = '';
+    if (otaTarget === 'bot') {
+      const enc = await fetchRawFile('code.enc');
+      text = decryptEnvelope(enc, vaultKey);
+    } else {
+      if (isExternal) {
+        text = await (await fetch(location.href, { cache: 'no-store' })).text();
+      } else {
+        text = await (await fetch('index.html?t=' + Date.now(), { cache: 'no-store' })).text();
+      }
+    }
+    document.getElementById('codeEditor').value = text;
+    updateOtaCheck();
+    showToast(`✅ Aktuální ${otaTarget === 'bot' ? 'bot.js' : 'index.html'} načten do editoru!`, 'ok');
+  } catch (e) {
+    el.textContent = '❌ Chyba načítání: ' + e.message;
+    showToast('❌ Nepodařilo se načíst kód: ' + e.message, 'err');
+  }
+}
+
+function loadLocalCodeFile(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  if (file.name.endsWith('.html')) setOtaTarget('ui');
+  else if (file.name.endsWith('.js')) setOtaTarget('bot');
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('codeEditor').value = String(reader.result || '');
+    updateOtaCheck();
+    showToast(`📂 Soubor ${file.name} načten do editoru (zkontroluj a klikni Nasadit).`, 'ok');
+  };
+  reader.readAsText(file, 'utf-8');
+  ev.target.value = '';
+}
+
+function downloadEditorCode() {
+  const code = document.getElementById('codeEditor').value;
+  if (!code) return;
+  triggerDownload(otaTarget === 'bot' ? 'bot.js' : 'index.html', code);
+}
+
+async function deployOtaCode() {
+  const code = document.getElementById('codeEditor').value;
+  const force = document.getElementById('otaForce').checked;
+  if (!code || code.length < 2000) {
+    showToast('❌ Kód v editoru je prázdný nebo příliš krátký!', 'err');
+    return;
+  }
+  const action = otaTarget === 'bot' ? 'UPDATE_BOT' : 'UPDATE_UI';
+  const confirmMsg = otaTarget === 'bot'
+    ? `Nasadit nový bot.js (${(code.length/1024).toFixed(1)} KB) na VPS a restartovat?\n(Syntaxi ověří node -c, stará verze se zazálohuje do bot.js.bak.)`
+    : `Nasadit nový index.html (${(code.length/1024).toFixed(1)} KB) na VPS?`;
+  await sendCmd(action, { code, force }, confirmMsg);
+}
+
+const edEl = document.getElementById('codeEditor');
+edEl.addEventListener('input', updateOtaCheck);
+edEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = edEl.selectionStart, end = edEl.selectionEnd;
+    edEl.value = edEl.value.slice(0, s) + '  ' + edEl.value.slice(end);
+    edEl.selectionStart = edEl.selectionEnd = s + 2;
+  }
+});
 
 function sendChatFromUi(e) {
   e.preventDefault();
@@ -751,7 +880,7 @@ function triggerDownload(filename, text) {
 async function exportAll(asFile) {
   const btn = document.getElementById(asFile ? 'btnExportDl' : 'btnExportCopy');
   const orig = btn.textContent;
-  btn.textContent = '?...';
+  btn.textContent = '⏳...';
   try {
     const enc = await fetchRawFile('bundle.enc');
     let text = decryptEnvelope(enc, vaultKey);
@@ -759,13 +888,13 @@ async function exportAll(asFile) {
     if (asFile) {
       const stamp = (curData?.updatedAt || 'export').replace(/[^\d]+/g, '-').replace(/^-|-$/g, '');
       triggerDownload(`vsechno_${stamp}.txt`, text);
-      btn.textContent = '?';
+      btn.textContent = '✅';
     } else {
       const ok = await copyTextSafe(text);
-      if (ok) { btn.classList.add('ok'); btn.textContent = '? Zkopírováno (Ctrl+V)!'; }
-      else { triggerDownload('vsechno.txt', text); btn.textContent = '?? Staženo jako .txt'; }
+      if (ok) { btn.classList.add('ok'); btn.textContent = '✅ Zkopírováno (Ctrl+V)!'; }
+      else { triggerDownload('vsechno.txt', text); btn.textContent = '⬇️ Staženo jako .txt'; }
     }
-  } catch (e) { btn.textContent = '? Chyba'; alert('Export selhal: ' + e.message); }
+  } catch (e) { btn.textContent = '❌ Chyba'; alert('Export selhal: ' + e.message); }
   setTimeout(() => { btn.classList.remove('ok'); btn.textContent = orig; }, 2800);
 }
 
@@ -804,20 +933,20 @@ function setLogMode(all) {
 function renderControlPanel(d) {
   const c = d.config || {};
   const bP = document.getElementById('togPause');
-  bP.textContent = c.paused ? '?? POZASTAVENO (klikni pro start)' : '?? BĚŽÍ NORMÁLNĚ (klikni pro pauzu)';
+  bP.textContent = c.paused ? '⏸️ POZASTAVENO (klikni pro start)' : '▶️ BĚŽÍ NORMÁLNĚ (klikni pro pauzu)';
   bP.className = 'tog-btn ' + (c.paused ? 'warn' : 'on');
-  document.getElementById('quickPauseBtn').textContent = c.paused ? '??' : '??';
+  document.getElementById('quickPauseBtn').textContent = c.paused ? '▶️' : '⏸️';
 
   const bC = document.getElementById('togClicks');
-  bC.textContent = c.smartClicks ? '? ZAPNUTO (Safe 0 Fraud)' : '? VYPNUTO';
+  bC.textContent = c.smartClicks ? '✅ ZAPNUTO (Safe 0 Fraud)' : '⛔ VYPNUTO';
   bC.className = 'tog-btn ' + (c.smartClicks ? 'on' : '');
 
   const bR = document.getElementById('togRebirth');
-  bR.textContent = c.autoRebirth ? '? ZAPNUTO (Rychlé 1e15 Rebirthy)' : '??? VYPNUTO (Tiskárna hlasů HNED!)';
+  bR.textContent = c.autoRebirth ? '✅ ZAPNUTO (Rychlé 1e15 Rebirthy)' : '🖨️ VYPNUTO (Tiskárna hlasů HNED!)';
   bR.className = 'tog-btn ' + (c.autoRebirth ? 'on' : 'warn');
 
   const bB = document.getElementById('togBomb');
-  bB.textContent = c.secretBomb ? '?? TAJNÁ BOMBA (drží banku)' : '??? PRŮBĚŽNĚ (Režim B — aktivní!)';
+  bB.textContent = c.secretBomb ? '💣 TAJNÁ BOMBA (drží banku)' : '🗳️ PRŮBĚŽNĚ (Režim B — aktivní!)';
   bB.className = 'tog-btn ' + (c.secretBomb ? 'warn' : 'on');
 
   const sel = document.getElementById('selProject');
@@ -830,11 +959,15 @@ function renderControlPanel(d) {
   if (document.activeElement !== inD) inD.value = c.dumpBeforeEndMin ?? 75;
 
   if (d.lastCmd) {
-    document.getElementById('lastCmdLine').textContent = `Poslední: ${d.lastCmd.ok ? '?' : '?'} ${d.lastCmd.action} (${d.lastCmd.at}) — ${d.lastCmd.msg}`;
+    document.getElementById('lastCmdLine').textContent = `Poslední: ${d.lastCmd.ok ? '✅' : '❌'} ${d.lastCmd.action} (${d.lastCmd.at}) — ${d.lastCmd.msg}`;
     if (pendingCmdId && d.lastCmd.id === pendingCmdId) {
       pendingCmdId = null;
-      showToast(`${d.lastCmd.ok ? '? Provedeno' : '? Chyba'} (${d.lastCmd.at}): ${d.lastCmd.msg}`, d.lastCmd.ok ? 'ok' : 'err');
+      showToast(`${d.lastCmd.ok ? '✅ Provedeno' : '❌ Chyba'} (${d.lastCmd.at}): ${d.lastCmd.msg}`, d.lastCmd.ok ? 'ok' : 'err');
     }
+  }
+  if (d.ota) {
+    document.getElementById('otaInfo').textContent = `Aktivní bot.js: ${(d.ota.botBytes/1024).toFixed(1)} KB (hash ${d.ota.botHash}) · Záloha bot.js.bak: ${d.ota.hasBotBak ? '✅ připravena' : 'zatím není'}`;
+    document.getElementById('btnRollback').style.opacity = d.ota.hasBotBak ? '1' : '0.45';
   }
 }
 
@@ -858,18 +991,18 @@ function renderLb(d) {
   document.getElementById('lbFullG').innerHTML = renderLbRows(lb.games, d.config?.projectId || 19, 10, true);
 
   if (rv.windowMin > 0) {
-    document.getElementById('paceMini').innerHTML = `Tempo (${rv.windowMin}m): Ty <strong style="color:var(--green)">+${rv.myPaceH} hl./h</strong> vs. soupeř <strong style="color:var(--amber)">+${rv.p1PaceH} hl./h</strong>` + (rv.overtakeEtaSec ? ` · ?? Předehnání za <strong>${ft(rv.overtakeEtaSec)}</strong>` : '');
+    document.getElementById('paceMini').innerHTML = `Tempo (${rv.windowMin}m): Ty <strong style="color:var(--green)">+${rv.myPaceH} hl./h</strong> vs. soupeř <strong style="color:var(--amber)">+${rv.p1PaceH} hl./h</strong>` + (rv.overtakeEtaSec ? ` · 🎯 Předehnání za <strong>${ft(rv.overtakeEtaSec)}</strong>` : '');
     document.getElementById('paceWindow').textContent = `Měřeno za posledních ${rv.windowMin} min`;
     document.getElementById('pMyPace').textContent = `+${rv.myPaceH} hl./h`;
-    document.getElementById('pOvertake').textContent = lb.myRank === 1 ? `?? 1. místo (+${lb.playerLead} hl. náskok)` : (rv.overtakeEtaSec ? `Předehnání #1 za ~${ft(rv.overtakeEtaSec)}` : 'Kupuji hlasy...');
+    document.getElementById('pOvertake').textContent = lb.myRank === 1 ? `🏆 1. místo (+${lb.playerLead} hl. náskok)` : (rv.overtakeEtaSec ? `Předehnání #1 za ~${ft(rv.overtakeEtaSec)}` : 'Kupuji hlasy...');
     document.getElementById('pRivalPace').textContent = `+${rv.p1PaceH} hl./h`;
     document.getElementById('pRivalName').textContent = `Soupeř: ${rv.p1Name}`;
     document.getElementById('gMyPace').textContent = `+${rv.myGamePaceH} hl./h`;
-    document.getElementById('gOvertake').textContent = lb.gameRank === 1 ? `?? 1. místo (+${lb.gameLead} hl.)` : (rv.gameOvertakeEtaSec ? `Předehnání #1 za ~${ft(rv.gameOvertakeEtaSec)}` : `Ztráta: ${fSigned(lb.gameLead)} hl.`);
+    document.getElementById('gOvertake').textContent = lb.gameRank === 1 ? `🏆 1. místo (+${lb.gameLead} hl.)` : (rv.gameOvertakeEtaSec ? `Předehnání #1 za ~${ft(rv.gameOvertakeEtaSec)}` : `Ztráta: ${fSigned(lb.gameLead)} hl.`);
     document.getElementById('gRivalPace').textContent = `+${rv.g1PaceH} hl./h`;
     document.getElementById('gRivalName').textContent = `#1: ${rv.g1Name}`;
   } else {
-    document.getElementById('paceMini').textContent = 'Tempo soupeřů se spočítá po 15 minutách běhu v14.0...';
+    document.getElementById('paceMini').textContent = 'Tempo soupeřů se spočítá po 15 minutách běhu...';
     document.getElementById('paceWindow').textContent = 'Sbírám vzorky (min. 15 min)';
   }
 }
@@ -880,18 +1013,18 @@ function renderTree(d) {
   document.getElementById('rbNowBtn').style.display = (rb.gainNow || 0) > 0 ? 'inline-block' : 'none';
   document.getElementById('rbCur').textContent = `${rb.count || 0}× (×${rb.mult || 1})`;
   document.getElementById('rbNextMult').textContent = `Další: ×${rb.nextMult || 1.3} trvale`;
-  document.getElementById('rbTarget').textContent = rb.allowed ? fShort(rb.targetBank) : (rb.votePrinter ? '??? Tiskárna!' : 'Zastaveno');
+  document.getElementById('rbTarget').textContent = rb.allowed ? fShort(rb.targetBank) : (rb.votePrinter ? '🖨️ Tiskárna!' : 'Zastaveno');
   document.getElementById('rbEta').textContent = rb.allowed ? `ETA: ${ft(rb.etaSec)}` : rb.reason;
   document.getElementById('rbPts').textContent = `+${rb.gainNow || 0} b. / cíl +${rb.targetPts || 0} b.`;
   document.getElementById('rbCost').textContent = `Volné body: ${rb.points || 0} b. · Cena: ${fShort(rb.cost)}`;
-  document.getElementById('rbNextNode').textContent = `?? ${rb.nextTreeName || '-'}`;
+  document.getElementById('rbNextNode').textContent = `🎯 ${rb.nextTreeName || '-'}`;
   document.getElementById('rbTreeProg').textContent = `Strom: ${rb.treeLevelsOwned || 0}/${rb.treeLevelsMax || 55}` + (rb.rebirthsToMaxTree > 0 ? ` (~${rb.rebirthsToMaxTree} rebirthů do MAX)` : ' · KOMPLETNÍ!');
   const rbPct = rb.targetBank > 0 ? Math.min(100, Math.floor((d.cookies / rb.targetBank) * 100)) : 100;
   document.getElementById('rbBar').style.width = rbPct + '%';
 
   const base = rb.pointsBase || 3, cost = rb.cost || 1e8;
   if (cap.active && cost >= cap.value) {
-    document.getElementById('rbThresholds').innerHTML = `?? <strong>Strop banky ${fShort(cap.value)}</strong> — každý rebirth dává <strong>+${base} b.</strong> + trvalé <strong>×1,30</strong>` + (cap.voteCostCap ? ` · ??? <strong>Strop ceny hlasu: ${fShort(cap.voteCostCap)}!</strong>` : '');
+    document.getElementById('rbThresholds').innerHTML = `🔒 <strong>Strop banky ${fShort(cap.value)}</strong> — každý rebirth dává <strong>+${base} b.</strong> + trvalé <strong>×1,30</strong>` + (cap.voteCostCap ? ` · 🖨️ <strong>Strop ceny hlasu: ${fShort(cap.voteCostCap)}!</strong>` : '');
   } else {
     const ths = [3, 6, 9, 12, 15, 18].filter(p => !cap.active || cost * ((p/base)**2) <= cap.value).map(p => `<strong>+${p} b.</strong>: ${fShort(cost * ((p / base) ** 2))}`).join(' · ');
     document.getElementById('rbThresholds').innerHTML = `Dosažitelné prahy pro Rebirth #${(rb.count || 0) + 1}: ${ths}`;
@@ -914,7 +1047,7 @@ function renderTree(d) {
           <div class="c-head" style="margin-bottom:2px"><strong>${esc(n.icon)} ${esc(n.name)}</strong>${rightEl}</div>
           <div class="sub">${esc(n.description)}</div>
           <div class="pips">${pips}</div>
-          <div class="sub">Úroveň ${n.level}/${n.max}${isNext ? ' · <strong style="color:var(--pink)">?? Další cíl</strong>' : n.locked ? ' · zamčeno' : ''}</div>
+          <div class="sub">Úroveň ${n.level}/${n.max}${isNext ? ' · <strong style="color:var(--pink)">🎯 Další cíl</strong>' : n.locked ? ' · zamčeno' : ''}</div>
         </div>`;
       }).join('')}
     </div>`).join('');
@@ -926,7 +1059,7 @@ function renderChat(d) {
   document.getElementById('chatBox').innerHTML = msgs.length
     ? [...msgs].reverse().map(m => {
         const tm = m.at ? new Date(m.at).toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit' }) : '';
-        return `<div class="cmsg ${m.isAdmin ? 'admin' : ''}"><span class="sub" style="margin-right:6px">${esc(tm)}</span><strong style="color:${m.isAdmin ? 'var(--amber)' : 'var(--accent)'}">${m.isAdmin ? '?? ' : ''}${esc(m.name)}:</strong> ${esc(m.body)}</div>`;
+        return `<div class="cmsg ${m.isAdmin ? 'admin' : ''}"><span class="sub" style="margin-right:6px">${esc(tm)}</span><strong style="color:${m.isAdmin ? 'var(--amber)' : 'var(--accent)'}">${m.isAdmin ? '👑 ' : ''}${esc(m.name)}:</strong> ${esc(m.body)}</div>`;
       }).join('')
     : '<div class="sub">Zatím žádné zprávy z chatu...</div>';
 }
@@ -980,9 +1113,9 @@ function renderChart(rawPts) {
     tip.style.display = 'block';
     if (chartKey === 'v') {
       const rLine = pt.p.p1 ? `<div style="color:var(--amber)">Nejbližší soupeř: ${pt.p.p1} hl.</div>` : '';
-      tip.innerHTML = `<div style="color:var(--muted);font-size:10px">${esc(pt.p.l)}</div><strong>?? Ty: ${pt.v} hl.</strong>${rLine}`;
+      tip.innerHTML = `<div style="color:var(--muted);font-size:10px">${esc(pt.p.l)}</div><strong>🏆 Ty: ${pt.v} hl.</strong>${rLine}`;
     } else {
-      const prefix = chartKey === 'c' ? '?? ' : chartKey === 'p' ? '? ' : '?? ';
+      const prefix = chartKey === 'c' ? '🍪 ' : chartKey === 'p' ? '⚡ ' : '🌟 ';
       tip.innerHTML = `<div style="color:var(--muted);font-size:10px">${esc(pt.p.l)}</div><strong>${prefix}${fShort(pt.v)}${chartKey === 'c' ? '' : '/s'}</strong>`;
     }
     tip.style.left = Math.min(rect.width - 150, Math.max(8, (pt.x / W) * rect.width - 55)) + 'px';
@@ -1016,8 +1149,8 @@ async function load(fromUnlock = false) {
     const fin = d.finale || {};
     fb.classList.toggle('on', !!fin.active);
     document.getElementById('finaleText').innerHTML = fin.active
-      ? `?? <strong>VÁNOČNÍ FINÁLE ×${fin.mult || 2} PRÁVĚ BĚŽÍ!</strong> Všechno peče dvojnásobně až do 23. 12. 12:00.`
-      : `?? <strong>Vánoční finále ×2</strong> (od úterý 22. 12. 12:00) — Cap-Aware VPS Autopilot & Tiskárna hlasů.`;
+      ? `🎄 <strong>VÁNOČNÍ FINÁLE ×${fin.mult || 2} PRÁVĚ BĚŽÍ!</strong> Všechno peče dvojnásobně až do 23. 12. 12:00.`
+      : `🎄 <strong>Vánoční finále ×2</strong> (od úterý 22. 12. 12:00) — Cap-Aware VPS Autopilot & OTA Editor.`;
     document.getElementById('finaleTime').textContent = fin.active ? 'AKTIVNÍ ×2!' : `Za ${ft(fin.inSec)}`;
 
     const ca = document.getElementById('codeAlert');
@@ -1028,33 +1161,33 @@ async function load(fromUnlock = false) {
       ca.style.alignItems = 'center';
       ca.style.gap = '10px';
       ca.style.flexWrap = 'wrap';
-      ca.innerHTML = `<span>?? <strong>ZMĚNA KÓDU (${esc(a.detectedAt)})!</strong> ${esc(a.reason)} · <code>${esc(a.diff || (a.oldHash + ' ? ' + a.newHash))}</code></span><button class="btn-sm green" onclick="sendCmd('ACK_CODE')">? Potvrdit (ACK)</button>`;
-      document.getElementById('sideCode').innerHTML = '<span class="neg">?? Kód se změnil!</span>';
-      document.getElementById('shieldBtn').textContent = '??';
+      ca.innerHTML = `<span>🚨 <strong>ZMĚNA KÓDU (${esc(a.detectedAt)})!</strong> ${esc(a.reason)} · <code>${esc(a.diff || (a.oldHash + ' → ' + a.newHash))}</code></span><button class="btn-sm green" onclick="sendCmd('ACK_CODE')">✅ Potvrdit (ACK)</button>`;
+      document.getElementById('sideCode').innerHTML = '<span class="neg">🚨 Kód se změnil!</span>';
+      document.getElementById('shieldBtn').textContent = '🚨';
     } else {
       ca.style.display = 'none';
-      document.getElementById('sideCode').innerHTML = '<span class="pos">??? E2E Šifrováno · Kód OK</span>';
-      document.getElementById('shieldBtn').textContent = '???';
+      document.getElementById('sideCode').innerHTML = '<span class="pos">🛡️ E2E Šifrováno · Kód OK</span>';
+      document.getElementById('shieldBtn').textContent = '🛡️';
     }
 
     const capEl = document.getElementById('capAlert');
     if (d.cap?.voteCostCap) {
       capEl.style.display = 'block';
-      capEl.innerHTML = `??? <strong>STROP CENY HLASU DETEKOVÁN: ${fShort(d.cap.voteCostCap)}!</strong> Cena hlasů už dál neroste — bot může tisknout hlasy neomezeně rychle!`;
+      capEl.innerHTML = `🖨️ <strong>STROP CENY HLASU DETEKOVÁN: ${fShort(d.cap.voteCostCap)}!</strong> Cena hlasů už dál neroste — bot může tisknout hlasy neomezeně rychle!`;
     } else if (d.cap?.voteBlocked) {
       capEl.style.display = 'block';
-      capEl.innerHTML = `?? <strong>Strop hry ${fShort(d.cap.value)} dosažen u ceny hlasů:</strong> další hlas stojí <strong>${fShort(d.votes.nextCost)}</strong> (&gt; ${fShort(d.cap.value)}).`;
+      capEl.innerHTML = `🔒 <strong>Strop hry ${fShort(d.cap.value)} dosažen u ceny hlasů:</strong> další hlas stojí <strong>${fShort(d.votes.nextCost)}</strong> (&gt; ${fShort(d.cap.value)}).`;
     } else {
       capEl.style.display = 'none';
     }
 
     errEl.style.display = d.lastError ? 'block' : 'none';
-    if (d.lastError) errEl.textContent = '?? Poslední chyba bota: ' + d.lastError;
+    if (d.lastError) errEl.textContent = '⚠️ Poslední chyba bota: ' + d.lastError;
 
     document.getElementById('hiName').textContent = d.leaderboards?.myName || 'Vojto';
-    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · ?? E2E · ${isExternal ? '?? Mimo intranet' : '?? Intranet'} · v${d.version || '14.0'}`;
+    document.getElementById('meta').textContent = `Aktualizováno: ${d.updatedAt} (CZ) · Běží: ${ft(d.uptimeSec)} · 🔐 E2E · ${isExternal ? '🌍 Mimo intranet' : '🏫 Intranet'} · v${d.version || '14.1'}`;
     const pb = document.getElementById('phaseBadge');
-    pb.textContent = (fin.active ? '?? 2× FINÁLE · ' : '') + (phaseMap[d.phase] || d.phase);
+    pb.textContent = (fin.active ? '🎄 2× FINÁLE · ' : '') + (phaseMap[d.phase] || d.phase);
     pb.className = 'phase-pill p-' + d.phase;
     document.getElementById('profName').textContent = d.leaderboards?.myName || 'Hráč';
     document.getElementById('profRank').textContent = `#${d.leaderboards?.myRank || 1} Hráč · ${d.leaderboards?.myVotes || '?'} hl.`;
@@ -1063,7 +1196,7 @@ async function load(fromUnlock = false) {
     }
     document.getElementById('remainPill').textContent = `Zbývá ${ft(d.contestRemainSec)}`;
 
-    document.getElementById('cookies').textContent = '?? ' + fShort(d.cookies);
+    document.getElementById('cookies').textContent = '🍪 ' + fShort(d.cookies);
     document.getElementById('cpsLine').textContent = `Pasiv: +${fShort(d.cps)}/s · Reálně (zlatý+mléko): ~+${fShort(d.effCps)}/s`;
     document.getElementById('resLine').textContent = `Rezerva: ${fShort(d.golden.reserve)} · Volné: ${fShort(d.golden.spendable)} · Strop: ${d.cap?.active ? fShort(d.cap.value) : 'Bez stropu'}`;
 
@@ -1075,11 +1208,11 @@ async function load(fromUnlock = false) {
 
     const tPct = d.target ? d.target.pct : 100;
     document.getElementById('targetBar').style.width = tPct + '%';
-    document.getElementById('targetCta').textContent = d.config?.paused ? '?? BOT JE POZASTAVEN (klikni na Ovládání)'
-      : rb.votePrinter ? `??? TISKÁRNA HLASŮ: Další hlas za ${fShort(d.votes.nextCost)}`
-      : rb.prep ? `?? REBIRTH PREP: ${fShort(d.cookies)} / ${fShort(rb.targetBank)} (+${rb.targetPts} b.)`
-      : d.target ? `?? Cíl: ${d.target.name}${d.target.beatsBank ? ' ?' : ''} (${d.target.pct}% · ETA ${ft(d.target.etaSec)})`
-      : `??? Další bonus hlas: ${fShort(d.votes.nextCost)}`;
+    document.getElementById('targetCta').textContent = d.config?.paused ? '⏸️ BOT JE POZASTAVEN (klikni na Ovládání)'
+      : rb.votePrinter ? `🖨️ TISKÁRNA HLASŮ: Další hlas za ${fShort(d.votes.nextCost)}`
+      : rb.prep ? `🔁 REBIRTH PREP: ${fShort(d.cookies)} / ${fShort(rb.targetBank)} (+${rb.targetPts} b.)`
+      : d.target ? `🎯 Cíl: ${d.target.name}${d.target.beatsBank ? ' ⚡' : ''} (${d.target.pct}% · ETA ${ft(d.target.etaSec)})`
+      : `🗳️ Další bonus hlas: ${fShort(d.votes.nextCost)}`;
 
     document.getElementById('lbTime').textContent = `Žebříčky ${d.leaderboards?.checkedAt || '--:--'}`;
     document.getElementById('mVotes').textContent = `${d.leaderboards?.myVotes || d.votes.boughtTotal} hl.`;
@@ -1088,7 +1221,7 @@ async function load(fromUnlock = false) {
     document.getElementById('mVotesNext').textContent = `Dobití: ${ft(d.votes.nextRegenSec)} · #${d.votes.boughtTotal} (${fShort(d.votes.nextCost)})`;
 
     const mk = d.milk || {};
-    document.getElementById('mGold').textContent = mk.boostLeft > 0 ? `?? ×${mk.boostMult} (${mk.boostLeft}s)` : (d.golden.holding ? `? ${d.golden.inSec}s` : `?? ${d.golden.inSec}s`);
+    document.getElementById('mGold').textContent = mk.boostLeft > 0 ? `🥛 ×${mk.boostMult} (${mk.boostLeft}s)` : (d.golden.holding ? `⏳ ${d.golden.inSec}s` : `🌟 ${d.golden.inSec}s`);
     document.getElementById('mGoldSub').textContent = `+${fShort(d.golden.rewardSession)} · Mléko ${mk.pct || 0}%`;
     document.getElementById('milkBar').style.width = (mk.pct || 0) + '%';
     document.getElementById('mGoldCap').textContent = `${d.golden.perHour || 15}/h · Strop ${d.golden.capPerCps || 900}×`;
@@ -1113,7 +1246,7 @@ async function load(fromUnlock = false) {
     document.getElementById('shopMeta').textContent = `Volné nad rezervu: ${fShort(d.golden.spendable)} · Práh úroku banky: ${ft(d.golden.bankPaybackSec)}`;
     document.getElementById('shopBody').innerHTML = (d.shop || []).map((s, i) => {
       const strat = !s.eligible ? '<span class="sub">Přeskočit</span>'
-        : s.beatsBank ? '<span class="cyan">? Koupit hned</span>'
+        : s.beatsBank ? '<span class="cyan">⚡ Koupit hned</span>'
         : '<span class="pos">Nad rezervu</span>';
       const priceCol = s.cost10 ? `${fShort(s.cost)} <span class="sub">/ ×10: ${fShort(s.cost10)}</span>` : fShort(s.cost);
       const buyAction = s.type === 'tech'
@@ -1136,11 +1269,11 @@ async function load(fromUnlock = false) {
   } catch (e) {
     if (fromUnlock || e.badKey) {
       if (e.badKey) localStorage.removeItem('pu_vault_key');
-      showLock('? ' + e.message);
+      showLock('❌ ' + e.message);
       return false;
     }
     errEl.style.display = 'block';
-    errEl.textContent = '?? Chyba načítání: ' + e.message;
+    errEl.textContent = '⚠️ Chyba načítání: ' + e.message;
     return false;
   }
 }
