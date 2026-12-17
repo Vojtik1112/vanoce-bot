@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#040507">
 <meta name="color-scheme" content="dark">
 <title>Mission Control · Vánoční Bot v16.2</title>
+<script>try{if(localStorage.getItem('pu_ui_classic')==='1')document.documentElement.classList.add('classic-mode');}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -313,6 +314,9 @@
     flex-direction: column;
   }
 
+  .classic-side { display: none; }
+  .deck-wrap { min-width: 0; }
+
   /* Desktop Zero-Scroll Deck */
   @media (min-width: 1024px) {
     html, body {
@@ -320,10 +324,19 @@
       overflow: hidden;
     }
     .shell.unlocked {
-      max-width: 1680px;
+      max-width: 1740px;
       height: 100dvh;
       margin: 0 auto;
       padding: 10px 16px 12px;
+      gap: 9px;
+      overflow: hidden;
+    }
+    .deck-wrap {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
       gap: 9px;
       overflow: hidden;
     }
@@ -353,6 +366,7 @@
   /* Compact desktop height adjustment (1280x720 / short screens) */
   @media (min-width: 1024px) and (max-height: 790px) {
     .shell.unlocked { padding: 7px 12px 8px; gap: 6px; }
+    .deck-wrap { gap: 6px; }
     .deck-main { gap: 6px; }
     .view.active { gap: 7px; }
     .gp-head { padding: 6px 11px; }
@@ -1321,6 +1335,7 @@
       padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(76px + env(safe-area-inset-bottom, 0px));
       gap: 10px;
     }
+    .deck-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .deck-main { display: flex; flex-direction: column; gap: 10px; }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
     .tb-left { flex: 1 1 100%; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
@@ -1386,6 +1401,325 @@
     .prof-meta { display: none; }
     .prof { padding: 2px; gap: 0; }
   }
+
+  /* ---------- Heart Classic Theme Switcher ---------- */
+  .heart-btn {
+    color: var(--text-soft);
+    transition: transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  }
+  .heart-btn svg { width: 14px; height: 14px; }
+  @media (hover: hover) and (pointer: fine) {
+    .heart-btn:hover {
+      border-color: rgba(244, 114, 182, 0.5);
+      background: rgba(244, 114, 182, 0.14);
+      color: #f472b6;
+    }
+  }
+  .lock-heart-btn {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: 16px;
+    z-index: 1000;
+  }
+
+  /* ---------- Classic Sidebar Component (visible in Classic Mode >= 1024px) ---------- */
+  .classic-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .classic-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(167, 139, 250, 0.35);
+  }
+  .classic-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .classic-nav button {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #94a3b8;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: background-color 140ms, color 140ms, border-color 140ms;
+  }
+  .classic-nav button svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.82; }
+  .classic-nav button:hover { background: rgba(255, 255, 255, 0.045); color: #e2e8f0; }
+  .classic-nav button.active {
+    background: linear-gradient(90deg, rgba(167, 139, 250, 0.2), rgba(244, 114, 182, 0.09));
+    color: #fff;
+    border-color: rgba(167, 139, 250, 0.38);
+    box-shadow: inset 3px 0 0 #a78bfa;
+  }
+  .classic-nav button.active svg { opacity: 1; color: #c4b5fd; }
+  .classic-side-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .classic-foot-btn {
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .classic-foot-btn:hover {
+    border-color: rgba(167, 139, 250, 0.45);
+    background: rgba(167, 139, 250, 0.1);
+    color: #fff;
+  }
+  .classic-foot-btn.pink {
+    border-color: rgba(244, 114, 182, 0.42);
+    background: rgba(244, 114, 182, 0.11);
+    color: #f9a8d4;
+  }
+
+  /* ---------- Classic Theme + Scrollable Sidebar Layout (toggled via ♥) ---------- */
+  html.classic-mode {
+    --bg: #07090f;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hi: rgba(167, 139, 250, 0.48);
+    --hairline: rgba(255, 255, 255, 0.06);
+    --text: #e2e8f0;
+    --text-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --ice: #a78bfa;
+    --ice-hi: #c4b5fd;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f472b6;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+  }
+  html.classic-mode,
+  html.classic-mode body {
+    height: auto !important;
+    min-height: 100dvh;
+    overflow-y: auto !important;
+    overflow-x: clip;
+    background:
+      radial-gradient(ellipse at top left, #1e1b4b 0%, transparent 52%),
+      radial-gradient(ellipse at bottom right, #3b0764 0%, transparent 48%),
+      #07090f !important;
+    color: #e2e8f0;
+  }
+  html.classic-mode #ambientBg { display: none !important; }
+  html.classic-mode .heart-btn {
+    background: rgba(244, 114, 182, 0.17);
+    border-color: rgba(244, 114, 182, 0.56);
+    color: #f472b6;
+    box-shadow: 0 0 12px rgba(244, 114, 182, 0.22);
+  }
+  html.classic-mode .heart-btn svg path { fill: currentColor; }
+
+  html.classic-mode .lock-screen {
+    background: rgba(7, 9, 15, 0.9);
+    backdrop-filter: blur(8px);
+  }
+  html.classic-mode .lock-card {
+    background: #0d1220;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  }
+  html.classic-mode .lock-btn {
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    border: none;
+    border-radius: 10px;
+    box-shadow: none;
+    color: #fff;
+  }
+
+  @media (min-width: 1024px) {
+    html.classic-mode .shell.unlocked {
+      display: grid !important;
+      grid-template-columns: 228px minmax(0, 1fr);
+      gap: 16px;
+      max-width: 1480px !important;
+      height: auto !important;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    html.classic-mode .classic-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 18px 14px;
+      background: linear-gradient(180deg, rgba(13, 18, 32, 0.97), rgba(10, 14, 24, 0.95));
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+    html.classic-mode .deck-wrap {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 22px 32px 6px;
+      height: auto !important;
+      min-height: 0;
+      overflow: visible !important;
+    }
+    html.classic-mode .tb-center,
+    html.classic-mode #ambientBtn,
+    html.classic-mode .mc-tag {
+      display: none !important;
+    }
+    html.classic-mode .topbar {
+      min-height: 0;
+      background: #0d1220;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    html.classic-mode .deck-main {
+      flex: 0 0 auto;
+      overflow: visible !important;
+      gap: 14px;
+    }
+    html.classic-mode .view.active {
+      flex: 0 0 auto;
+      overflow: visible !important;
+      gap: 14px;
+    }
+  }
+
+  html.classic-mode .glass-panel {
+    background: #0d1220;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html.classic-mode .glass-panel:hover { border-color: rgba(255, 255, 255, 0.14); }
+  html.classic-mode .gp-head {
+    padding: 11px 14px 8px;
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+  html.classic-mode .gp-body {
+    padding: 11px 14px 14px;
+    overflow: visible !important;
+  }
+  html.classic-mode .hero-val { font-size: 24px !important; }
+  html.classic-mode .lb-row { padding: 6px 8px !important; }
+  html.classic-mode .strat-cell { padding: 8px 10px !important; }
+  html.classic-mode .sys-tile {
+    padding: 9px 11px !important;
+    background: #131a2e;
+  }
+  html.classic-mode .tog,
+  html.classic-mode .branch,
+  html.classic-mode .tnode,
+  html.classic-mode .act-btn,
+  html.classic-mode .mini,
+  html.classic-mode .rb-chip-box {
+    background: #131a2e;
+  }
+  html.classic-mode .cmsg { background: #131a2e; }
+  html.classic-mode .logs,
+  html.classic-mode .code-ed {
+    background: #060911;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  html.classic-mode .bar-f { background: linear-gradient(90deg, #a78bfa, #f472b6); }
+  html.classic-mode .pill.active {
+    background: rgba(167, 139, 250, 0.22);
+    border-color: rgba(167, 139, 250, 0.56);
+    color: #e9d5ff;
+  }
+  html.classic-mode .av {
+    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    border-color: transparent;
+    color: #fff;
+  }
+  html.classic-mode .lb-row.me {
+    background: rgba(167, 139, 250, 0.14);
+    box-shadow: inset 2px 0 0 #a78bfa;
+  }
+  html.classic-mode .lb-row.first .lb-votes {
+    color: #fde68a;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+  }
+  html.classic-mode .branch-h { color: #c4b5fd; }
+  html.classic-mode .tnode.next {
+    border-color: rgba(167, 139, 250, 0.55);
+    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.24);
+  }
+  html.classic-mode tr.best { background: rgba(167, 139, 250, 0.15); }
+  html.classic-mode thead th { background: #131a2e; backdrop-filter: none; }
+  html.classic-mode .tip { background: #0a0f1d; border-color: #a78bfa; }
+
+  html.classic-mode .v-dash { grid-template-rows: auto auto auto; }
+  html.classic-mode .v-ctrl,
+  html.classic-mode .v-tree,
+  html.classic-mode .v-shop,
+  html.classic-mode .v-lb,
+  html.classic-mode .v-code,
+  html.classic-mode .v-log { grid-template-rows: auto; }
+  html.classic-mode .chart-wrap { min-height: 220px; height: 220px; flex: 0 0 auto; }
+  html.classic-mode .lb-list { max-height: 290px; }
+  html.classic-mode .ev-feed { max-height: 240px; }
+  html.classic-mode .table-wrap { max-height: 520px; }
+  html.classic-mode .branch { max-height: 520px; }
+  html.classic-mode .chat-box { min-height: 240px; max-height: 360px; }
+  html.classic-mode .code-ed { min-height: 520px; height: 64vh; }
+  html.classic-mode .logs { min-height: 440px; max-height: 68vh; }
+
+  @media (max-width: 1023px) {
+    html.classic-mode .classic-side { display: none !important; }
+    html.classic-mode #ambientBtn { display: none !important; }
+    html.classic-mode .mobile-dock {
+      background: rgba(13, 18, 32, 0.96);
+      border-top-color: rgba(255, 255, 255, 0.1);
+    }
+    html.classic-mode .mobile-dock button.active {
+      color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.16);
+      border-color: rgba(167, 139, 250, 0.38);
+    }
+  }
 </style>
 </head>
 <body>
@@ -1396,6 +1730,9 @@
 </div>
 
 <div id="lockScreen" class="lock-screen">
+  <button type="button" class="pill-btn icon-only heart-btn lock-heart-btn" id="lockHeartBtn" onclick="toggleClassicMode()" title="Přepnout na klasický styl a rozložení" aria-label="Přepnout klasický styl" aria-pressed="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 13.7s-5.2-3.3-5.2-7A3.1 3.1 0 0 1 8 4.4a3.1 3.1 0 0 1 5.2 2.3c0 3.7-5.2 7-5.2 7z"/></svg>
+  </button>
   <form class="glass-panel lock-card" onsubmit="submitUnlock(event)">
     <div class="lock-kicker"><span class="mc-dot"></span><span>Mission Control · v16.2</span></div>
     <h2>Šifrovaný Trezor</h2>
@@ -1409,6 +1746,55 @@
 </div>
 
 <div id="appShell" class="shell">
+  <aside id="classicSide" class="classic-side" aria-label="Klasická navigace">
+    <div class="classic-brand">
+      <div class="classic-badge">MC</div>
+      <div>
+        <div style="font-weight:700;font-size:13.5px;color:#fff">Mission Control</div>
+        <div style="font-size:11px;color:#94a3b8">Klasický styl · v16.2</div>
+      </div>
+    </div>
+    <nav class="classic-nav">
+      <button class="active" data-v="dash" onclick="setView('dash')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        <span>Přehled</span>
+      </button>
+      <button data-v="ctrl" onclick="setView('ctrl')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="4" x2="13" y2="4"/><line x1="3" y1="8" x2="13" y2="8"/><line x1="3" y1="12" x2="13" y2="12"/><circle cx="6" cy="4" r="1.5" fill="currentColor"/><circle cx="11" cy="8" r="1.5" fill="currentColor"/><circle cx="5" cy="12" r="1.5" fill="currentColor"/></svg>
+        <span>Ovládání & Konfig</span>
+      </button>
+      <button data-v="tree" onclick="setView('tree')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="3" r="1.7"/><circle cx="4" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><path d="M8 4.8v3.2M8 8L4 10.3M8 8l4 2.3"/></svg>
+        <span>Rebirth & Strom</span>
+      </button>
+      <button data-v="shop" onclick="setView('shop')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h2l1.4 6.5h6.6l1.2-4.5H5.2"/><circle cx="6.5" cy="12.8" r="1"/><circle cx="11.5" cy="12.8" r="1"/></svg>
+        <span>Obchod & Tech</span>
+      </button>
+      <button data-v="lb" onclick="setView('lb')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13V8h3v5M6.5 13V3h3v10M10 13V6h3v7"/></svg>
+        <span>Žebříčky & Chat</span>
+      </button>
+      <button data-v="code" onclick="setView('code')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 3.5l-2 9"/></svg>
+        <span>Bot Kód (OTA)</span>
+      </button>
+      <button data-v="log" onclick="setView('log')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2 13 4v4c0 3.2-2.1 5.3-5 6-2.9-.7-5-2.8-5-6V4l5-2z"/></svg>
+        <span>Audit & Fraud</span>
+      </button>
+    </nav>
+    <div class="classic-side-foot">
+      <div class="sub-xs">Zkratky: <code>1–7</code> · <code>R</code> refresh · <code>/</code> log</div>
+      <button class="classic-foot-btn pink" onclick="toggleClassicMode()">♥ Zpět na Liquid Glass</button>
+      <button class="classic-foot-btn" onclick="exportAll(false)">📋 AI Balík (Schránka)</button>
+      <button class="classic-foot-btn" onclick="exportAll(true)">⬇ Stáhnout AI Balík</button>
+      <button class="classic-foot-btn" onclick="downloadDecryptedLog()">📜 Stáhnout audit.log</button>
+      <button class="classic-foot-btn" style="color:#94a3b8" onclick="lockVault()">🔒 Zamknout trezor</button>
+    </div>
+  </aside>
+
+  <div class="deck-wrap">
   <header class="topbar">
     <div class="tb-left">
       <div style="display:flex;align-items:baseline;gap:8px">
@@ -1476,6 +1862,9 @@
       </button>
       <button class="pill-btn icon-only" onclick="load(false, true)" title="Vynutit čerstvý fetch z Gistu (R)">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 8a5 5 0 1 1-1.3-3.4M13 2.5v3h-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="pill-btn icon-only heart-btn" id="themeHeartBtn" onclick="toggleClassicMode()" title="Přepnout na klasický styl a rozložení" aria-label="Přepnout klasický styl" aria-pressed="false">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 13.7s-5.2-3.3-5.2-7A3.1 3.1 0 0 1 8 4.4a3.1 3.1 0 0 1 5.2 2.3c0 3.7-5.2 7-5.2 7z"/></svg>
       </button>
       <button class="pill-btn icon-only" onclick="lockVault()" title="Zamknout trezor">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
@@ -1980,6 +2369,7 @@
       </article>
     </section>
   </main>
+  </div>
 
   <nav class="mobile-dock" id="mobileDock">
     <button class="active" data-v="dash" onclick="setView('dash')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Přehled</span></button>
@@ -2171,6 +2561,7 @@ let gistId = (typeof location !== 'undefined' ? new URLSearchParams(location.sea
 let gistToken = getStore('pu_gist_token');
 let alertsEnabled = getStore('pu_alerts_on') === '1';
 let ambientPaused = getStore('pu_ambient_paused') === '1';
+let classicMode = getStore('pu_ui_classic') === '1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const firstGrapheme = (s) => {
@@ -2266,6 +2657,39 @@ function toggleAmbient() {
   if (syncAmbientLoop) syncAmbientLoop();
 }
 
+function applyClassicMode(isClassic, reRender = true) {
+  classicMode = Boolean(isClassic);
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('classic-mode', classicMode);
+    if (document.body) document.body.classList.toggle('classic-mode', classicMode);
+    const mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute('content', classicMode ? '#07090f' : '#040507');
+    ['themeHeartBtn', 'lockHeartBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.setAttribute('aria-pressed', classicMode ? 'true' : 'false');
+      el.title = classicMode
+        ? 'Vrátit zpět na Liquid Glass Mission Control'
+        : 'Přepnout na klasický styl a rozložení';
+    });
+  }
+  if (syncAmbientLoop) syncAmbientLoop();
+  if (reRender) {
+    requestAnimationFrame(() => {
+      if (curData) renderChart(curData.chart || []);
+    });
+  }
+}
+
+function toggleClassicMode() {
+  const next = !classicMode;
+  setStore('pu_ui_classic', next ? '1' : '0');
+  applyClassicMode(next, true);
+  if (document.getElementById('appShell')?.classList.contains('unlocked')) {
+    showToast(next ? 'Klasický fialový styl aktivní (♥)' : 'Liquid Glass Mission Control aktivní', 'ok');
+  }
+}
+
 function initLiquidGlass() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   syncAmbientBtn();
@@ -2358,13 +2782,13 @@ function initLiquidGlass() {
   const stop = () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } };
   const tick = () => {
     rafId = 0;
-    if (lost || ambientPaused || reducedMotion || tabHidden) return;
+    if (lost || classicMode || ambientPaused || reducedMotion || tabHidden) return;
     drawFrame();
     time += 0.01;
     rafId = requestAnimationFrame(tick);
   };
   syncAmbientLoop = () => {
-    if (lost || ambientPaused || reducedMotion || tabHidden) { stop(); drawFrame(); }
+    if (lost || classicMode || ambientPaused || reducedMotion || tabHidden) { stop(); if (!classicMode) drawFrame(); }
     else if (!rafId) rafId = requestAnimationFrame(tick);
   };
   const resize = () => {
@@ -3461,37 +3885,48 @@ function renderChart(rawPts) {
   const xIdxs = [...new Set([0, Math.floor((pts.length - 1) * 0.5), pts.length - 1])];
   const xLabels = xIdxs.map(i => `<text x="${geom.coords[i].x.toFixed(1)}" y="${H - 3}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(pts[i].l)}</text>`).join('');
 
+  const pGlow = classicMode ? '#a78bfa' : '#9ec5ff';
+  const pStop0 = classicMode ? '#a78bfa' : '#9ec5ff';
+  const pStop1 = classicMode ? '#c4b5fd' : '#f4f8ff';
+  const pStop2 = classicMode ? '#f472b6' : '#cde0ff';
+  const pFillC = classicMode ? '#a78bfa' : '#dce8ff';
+  const pFillOp = classicMode ? '0.22' : '0.16';
+  const pCross = classicMode ? 'rgba(167,139,250,0.42)' : 'rgba(220,232,255,0.28)';
+  const pHalo = classicMode ? 'rgba(167,139,250,0.28)' : 'rgba(200,224,255,0.24)';
+  const pDot = classicMode ? '#c4b5fd' : '#ffffff';
+  const pRival = classicMode ? '#fbbf24' : '#fcd34d';
+
   const rivalHtml = geom.rivalPath
-    ? `<path d="${geom.rivalPath}" fill="none" stroke="#fcd34d" stroke-opacity="0.82" stroke-width="1.6" stroke-dasharray="4 4"/>`
+    ? `<path d="${geom.rivalPath}" fill="none" stroke="${pRival}" stroke-opacity="0.82" stroke-width="1.6" stroke-dasharray="4 4"/>`
     : '';
   const fx = focus ? focus.x.toFixed(1) : '-20', fy = focus ? focus.y.toFixed(1) : '-20';
   const rDotHtml = chartKey === 'v'
-    ? `<circle id="chRivalDot" cx="-20" cy="-20" r="3.4" fill="#fcd34d" opacity="0"/>`
+    ? `<circle id="chRivalDot" cx="-20" cy="-20" r="3.4" fill="${pRival}" opacity="0"/>`
     : '';
 
   svg.innerHTML = `
     <defs>
       <filter id="spGlow" x="-15%" y="-35%" width="130%" height="170%"><feGaussianBlur stdDeviation="4"/></filter>
       <linearGradient id="spFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#dce8ff" stop-opacity="0.16"/>
-        <stop offset="100%" stop-color="#dce8ff" stop-opacity="0"/>
+        <stop offset="0%" stop-color="${pFillC}" stop-opacity="${pFillOp}"/>
+        <stop offset="100%" stop-color="${pFillC}" stop-opacity="0"/>
       </linearGradient>
       <linearGradient id="spStroke" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#9ec5ff"/>
-        <stop offset="55%" stop-color="#f4f8ff"/>
-        <stop offset="100%" stop-color="#cde0ff"/>
+        <stop offset="0%" stop-color="${pStop0}"/>
+        <stop offset="55%" stop-color="${pStop1}"/>
+        <stop offset="100%" stop-color="${pStop2}"/>
       </linearGradient>
     </defs>
     ${gridLines}
     ${xLabels}
     <path d="${geom.areaPath}" fill="url(#spFill)"/>
-    <path d="${geom.linePath}" fill="none" stroke="#9ec5ff" stroke-width="4.2" stroke-opacity="0.24" stroke-linecap="round" filter="url(#spGlow)"/>
+    <path d="${geom.linePath}" fill="none" stroke="${pGlow}" stroke-width="4.2" stroke-opacity="0.24" stroke-linecap="round" filter="url(#spGlow)"/>
     ${rivalHtml}
     <path d="${geom.linePath}" fill="none" stroke="url(#spStroke)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <line id="chCross" x1="${fx}" y1="${geom.padTop}" x2="${fx}" y2="${geom.yBot}" stroke="rgba(220,232,255,0.28)" stroke-width="1" stroke-dasharray="3 3" opacity="${chartHoverIdx !== null ? '1' : '0'}"/>
+    <line id="chCross" x1="${fx}" y1="${geom.padTop}" x2="${fx}" y2="${geom.yBot}" stroke="${pCross}" stroke-width="1" stroke-dasharray="3 3" opacity="${chartHoverIdx !== null ? '1' : '0'}"/>
     ${rDotHtml}
-    <circle id="chHalo" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 8.5 : 7.5}" fill="rgba(200,224,255,0.24)"/>
-    <circle id="chDot" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 3.8 : 3.2}" fill="#ffffff"/>
+    <circle id="chHalo" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 8.5 : 7.5}" fill="${pHalo}"/>
+    <circle id="chDot" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 3.8 : 3.2}" fill="${pDot}"/>
   `;
 
   updateChartReadout(focus.p, pts);
@@ -3866,6 +4301,7 @@ async function load(fromUnlock = false, forceBypass = false) {
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  applyClassicMode(classicMode, false);
   initLiquidGlass();
   updateTopClock();
   clockTimer = setInterval(updateTopClock, 1000);
