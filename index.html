@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#040507">
 <meta name="color-scheme" content="dark">
-<title>Mission Control · Vánoční Bot v16.2</title>
+<title>Mission Control · Vánoční Bot v16.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -361,6 +361,7 @@
     .topbar { min-height: 34px; }
     .nav-btn { padding: 4px 8px; font-size: 11px; }
     .nav-btn svg { display: none; }
+    .chart-legend { margin-top: 2px; min-height: 14px; font-size: 9.5px; }
     .lb-row { padding: 3.5px 6px !important; }
     .strat-cell { padding: 6px 8px !important; }
     .sys-tile { padding: 6px 8px !important; }
@@ -592,6 +593,7 @@
   #profRank { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
 
   @media (max-width: 1540px) {
+    .hide-1540 { display: none !important; }
     .pill-btn .lbl-xl { display: none; }
     .pill-btn.has-lbl-collapse { padding: 0; width: 30px; }
   }
@@ -851,6 +853,48 @@
   }
   .chart-big { font-family: var(--mono); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
   .chart-delta { font-family: var(--mono); font-size: 12px; }
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 4px 5px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    flex-shrink: 0;
+    min-height: 16px;
+  }
+  .chart-legend::-webkit-scrollbar { display: none; }
+  .lg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: var(--text-soft);
+    flex-shrink: 0;
+    transition: opacity 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .lg-item.click { cursor: pointer; }
+  .lg-item.click:hover { border-color: rgba(226, 236, 250, 0.25); }
+  .lg-item.muted { opacity: 0.36; }
+  .lg-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .lg-dash {
+    width: 12px;
+    height: 0;
+    border-top: 1.8px dashed currentColor;
+    flex-shrink: 0;
+  }
   .chart-wrap {
     position: relative;
     flex: 1;
@@ -1397,7 +1441,7 @@
 
 <div id="lockScreen" class="lock-screen">
   <form class="glass-panel lock-card" onsubmit="submitUnlock(event)">
-    <div class="lock-kicker"><span class="mc-dot"></span><span>Mission Control · v16.2</span></div>
+    <div class="lock-kicker"><span class="mc-dot"></span><span>Mission Control · v16.3</span></div>
     <h2>Šifrovaný Trezor</h2>
     <div class="sub">GitHub Gist E2E · ChaCha20 + HMAC-SHA256 · Zero secrets in HTML</div>
     <input id="inKey" class="lock-in" type="password" placeholder="Přístupový klíč (DASHBOARD_KEY)" autocomplete="current-password" required>
@@ -1576,7 +1620,7 @@
             <button class="pill active" id="chBtnC" onclick="setChartMetric('c')">Banka</button>
             <button class="pill" id="chBtnP" onclick="setChartMetric('p')">Pasiv CPS</button>
             <button class="pill" id="chBtnR" onclick="setChartMetric('r')">Eff CPS</button>
-            <button class="pill" id="chBtnV" onclick="setChartMetric('v')">Hlasy</button>
+            <button class="pill" id="chBtnV" onclick="setChartMetric('v')">Hlasy & Hráči</button>
           </div>
         </div>
         <div class="gp-body">
@@ -1592,10 +1636,13 @@
                 <button class="pill xs" id="chRng24h" onclick="setChartRange('24h')">24h</button>
                 <button class="pill xs" id="chRngAll" onclick="setChartRange('all')">Vše</button>
               </div>
+              <button class="pill xs active" id="chPredBtn" onclick="toggleChartPred()" title="Zobrazit nebo skrýt predikci budoucího vývoje">Predikce</button>
+              <button class="pill xs" id="chRivalsBtn" onclick="toggleChartRivals()" title="Zobrazit nebo skrýt ostatní hráče (přepne na Hlasy & Hráči)">Hráči</button>
               <button class="pill xs" id="chScaleBtn" onclick="toggleChartScale()" title="Přepnout měřítko osy Y (Auto / Log / Lin)">Auto</button>
-              <span class="gp-meta hide-1360" id="chartHeadTime">Čekám na data...</span>
+              <span class="gp-meta hide-1540" id="chartHeadTime">Čekám na data...</span>
             </div>
           </div>
+          <div class="chart-legend" id="chartLegend"></div>
           <div class="chart-wrap" id="chartBox">
             <div class="tip" id="chartTip"></div>
             <svg id="chartSvg" role="img" aria-label="Graf telemetrie pekárny"></svg>
@@ -2237,6 +2284,9 @@ let lbTab = 'players', chartKey = 'c', chartRange = '6h', chartScaleMode = 'auto
 let pollTimeout = null, rafLiveId = 0, lastTickDomAt = 0, clockTimer = null, toastTimer = null;
 let pendingCmd = null, fastPollUntil = 0, loadInFlight = false, ghRateRemain = 5000, lastFocusSyncAt = 0;
 let chartHoverIdx = null, lastChartGeom = null;
+let chartPredOn = true, chartRivalsOn = true;
+const hiddenRivalIds = new Set();
+const RIVAL_COLORS = ['#fcd34d', '#fb7185', '#c084fc', '#34d399'];
 
 function setText(id, val) {
   const el = document.getElementById(id);
@@ -3042,6 +3092,32 @@ function setChartMetric(k) {
   chartKey = k;
   chartHoverIdx = null;
   ['c','p','r','v'].forEach(x => document.getElementById('chBtn' + x.toUpperCase()).classList.toggle('active', k === x));
+  const rb = document.getElementById('chRivalsBtn');
+  if (rb) rb.classList.toggle('active', chartKey === 'v' && chartRivalsOn);
+  if (curData) { renderChart(curData.chart || []); tickLiveNumbers(); }
+}
+function toggleChartPred() {
+  chartPredOn = !chartPredOn;
+  chartHoverIdx = null;
+  document.getElementById('chPredBtn')?.classList.toggle('active', chartPredOn);
+  if (curData) { renderChart(curData.chart || []); tickLiveNumbers(); }
+}
+function toggleChartRivals() {
+  if (chartKey !== 'v') {
+    chartRivalsOn = true;
+    setChartMetric('v');
+    return;
+  }
+  chartRivalsOn = !chartRivalsOn;
+  chartHoverIdx = null;
+  document.getElementById('chRivalsBtn')?.classList.toggle('active', chartRivalsOn);
+  if (curData) { renderChart(curData.chart || []); tickLiveNumbers(); }
+}
+function toggleChartRivalId(id) {
+  const numId = Number(id);
+  if (hiddenRivalIds.has(numId)) hiddenRivalIds.delete(numId);
+  else hiddenRivalIds.add(numId);
+  chartHoverIdx = null;
   if (curData) { renderChart(curData.chart || []); tickLiveNumbers(); }
 }
 function setChartRange(r) {
@@ -3127,7 +3203,7 @@ function renderControlPanel(d) {
   if (v14Warn) v14Warn.style.display = String(d.version || '').startsWith('14.') ? 'block' : 'none';
 }
 
-function renderLbRows(list, hiId, limit, isGame) {
+function renderLbRows(list, hiId, limit, isGame, paceMap) {
   if (!list || !list.length) return '<div class="sub">Čekám na načtení...</div>';
   const top1 = list[0]?.votes || 0, top2 = list[1]?.votes || 0;
   return list.slice(0, limit).map(x => {
@@ -3135,17 +3211,24 @@ function renderLbRows(list, hiId, limit, isGame) {
     const isFirst = x.rank === 1;
     const diff = isFirst ? (x.votes - top2) : (x.votes - top1);
     const diffHtml = isFirst ? `<span class="pos">+${diff}</span>` : (diff === 0 ? `<span class="warn">±0</span>` : `<span class="neg">${diff}</span>`);
+    const pRate = !isGame && paceMap ? paceMap.get(x.id) : null;
+    const paceHtml = pRate != null ? `<span class="sub-xs" style="color:var(--cyan)">+${Math.round(pRate)}/h</span>` : '';
     const imgUrl = isGame ? x.thumb : x.avatar;
     const imgHtml = imgUrl ? `<img class="lb-img ${isGame ? 'sq' : ''}" src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-    return `<div class="lb-row ${isMe ? 'me' : ''} ${isFirst ? 'first' : ''}"><span class="rk">${x.rank}</span>${imgHtml}<span class="lb-name" title="${esc(x.name)}">${esc(x.name)}</span><div class="lb-right"><span class="lb-votes">${f(x.votes)} hl.</span><span class="lb-diff">${diffHtml}</span></div></div>`;
+    return `<div class="lb-row ${isMe ? 'me' : ''} ${isFirst ? 'first' : ''}"><span class="rk">${x.rank}</span>${imgHtml}<span class="lb-name" title="${esc(x.name)}">${esc(x.name)}</span><div class="lb-right">${paceHtml}<span class="lb-votes">${f(x.votes)} hl.</span><span class="lb-diff">${diffHtml}</span></div></div>`;
   }).join('');
 }
 
 function renderLb(d) {
   const lb = d.leaderboards || {}, rv = d.rivals || {};
   const pid = d.config?.projectId || 19;
+  const paceMap = new Map();
+  if (rv.windowMin > 0 && rv.myPaceH != null) paceMap.set(59, Number(rv.myPaceH));
+  if (Array.isArray(rv.players)) {
+    rv.players.forEach(p => { if (p.paceH != null) paceMap.set(p.id, Number(p.paceH)); });
+  }
   document.getElementById('lbMini').innerHTML = renderLbRows(lbTab === 'players' ? lb.players : lb.games, lbTab === 'players' ? 59 : pid, 5, lbTab === 'games');
-  document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10, false);
+  document.getElementById('lbFullP').innerHTML = renderLbRows(lb.players, 59, 10, false, paceMap);
   document.getElementById('lbFullG').innerHTML = renderLbRows(lb.games, pid, 10, true);
 
   const bmb = normalizeBombInfo(d);
@@ -3225,7 +3308,7 @@ function renderChat(d) {
   scrollToBottomIfPinned(box);
 }
 
-/* ---------- Luminous SVG Chart (Monotone Cubic Splines · Log/Lin · Time Zoom) ---------- */
+/* ---------- Luminous SVG Chart (Monotone Splines · Predictors · Multi-Player) ---------- */
 function filterChartPointsByRange(rawPts, range) {
   if (!rawPts || rawPts.length <= 2 || range === 'all') return rawPts;
   const durMs = range === '1h' ? 3600000 : range === '6h' ? 21600000 : 86400000;
@@ -3242,7 +3325,7 @@ function filterChartPointsByRange(rawPts, range) {
   return out;
 }
 
-function resampleChartPoints(pts, maxPts = 44) {
+function resampleChartPoints(pts, maxPts = 40) {
   if (!pts || pts.length <= maxPts) return pts;
   const out = [pts[0]];
   const innerCount = maxPts - 2;
@@ -3297,23 +3380,246 @@ function buildMonotonePath(xyPts) {
   return d;
 }
 
-function buildChartGeometry(points, width, height) {
-  const leftM = 58, rightM = 10, padTop = 10, padBot = 20;
-  if (!points || points.length < 2 || width <= leftM + rightM + 10 || height <= padTop + padBot + 10) {
-    return { linePath: '', areaPath: '', rivalPath: '', coords: [], yTicks: [], useLog: false, min: 0, max: 0, leftM, rightM, padTop, yBot: height - padBot };
+function fmtFutureLbl(ts, spanSec) {
+  const dt = new Date(ts);
+  if (spanSec <= 86400) {
+    return dt.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Prague' });
   }
-  let min = Infinity, max = -Infinity;
-  const posVals = [];
-  for (const p of points) {
-    if (p.val < min) min = p.val;
-    if (p.val > max) max = p.val;
-    if (p.val > 0) posVals.push(p.val);
-    if (p.rival > 0) {
-      if (p.rival < min) min = p.rival;
-      if (p.rival > max) max = p.rival;
-      posVals.push(p.rival);
+  return dt.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Prague' }).replace(',', '');
+}
+
+function extractChartRivals(d, rawHist) {
+  const lb = d?.leaderboards || {};
+  const players = Array.isArray(lb.players) ? lb.players : [];
+  const myName = lb.myName || 'Hráč';
+  const meRow = players.find(p => p.name === myName)
+    || players.find(p => p.id === 59)
+    || players.find(p => p.rank === lb.myRank);
+  const myId = meRow ? meRow.id : 59;
+  let baseList = players.filter(p => p.id !== myId).slice(0, 4);
+  if (!baseList.length && rawHist?.length) {
+    const lastP1 = Number(rawHist[rawHist.length - 1]?.p1 || 0);
+    const rvV = Number(d?.rivals?.rivalVotes || lastP1 || 0);
+    if (rvV > 0 || rawHist.some(p => Number(p.p1 || 0) > 0)) {
+      baseList = [{ id: -1, rank: 2, name: d?.rivals?.rivalName || d?.rivals?.p1Name || 'Soupeř #2', votes: rvV }];
     }
   }
+  const rv = d?.rivals || {};
+  const pacePlayers = Array.isArray(rv.players) ? rv.players : [];
+  const topPace = Math.max(0, Number(pacePlayers[0]?.paceH ?? rv.rivalPaceH ?? rv.p1PaceH ?? 0));
+  const topVotes = Math.max(1, Number(baseList[0]?.votes || rv.rivalVotes || 1));
+
+  return baseList.map((r, ri) => {
+    const color = RIVAL_COLORS[ri % RIVAL_COLORS.length];
+    const getHistVal = (pt) => {
+      if (Array.isArray(pt?.o)) {
+        const hit = pt.o.find(pair => pair && pair[0] === r.id);
+        if (hit && Number.isFinite(Number(hit[1]))) return Number(hit[1]);
+      }
+      if (ri === 0 && Number(pt?.p1 || 0) > 0) return Number(pt.p1);
+      return null;
+    };
+    const pEntry = pacePlayers.find(x => x.id === r.id);
+    let paceH = null, estimated = false;
+    if (pEntry && pEntry.paceH !== null && pEntry.paceH !== undefined) {
+      paceH = Number(pEntry.paceH);
+      estimated = !pEntry.measured;
+    } else if (ri === 0 && (rv.windowMin || 0) > 0 && (rv.rivalPaceH != null || rv.p1PaceH != null)) {
+      paceH = Number(rv.rivalPaceH ?? rv.p1PaceH);
+    } else if (rawHist?.length) {
+      const valid = rawHist.map(pt => ({ t: Number(pt.t || 0), v: getHistVal(pt) })).filter(x => x.v !== null && x.t > 0);
+      if (valid.length >= 2) {
+        const spanMs = valid[valid.length - 1].t - valid[0].t;
+        if (spanMs >= 300000) paceH = (valid[valid.length - 1].v - valid[0].v) / (spanMs / 3600000);
+      }
+    }
+    if (paceH === null) {
+      paceH = topPace > 0 ? Number((topPace * Math.min(1, Number(r.votes || 0) / topVotes)).toFixed(1)) : 0;
+      estimated = true;
+    }
+    return {
+      id: r.id,
+      idx: ri,
+      rank: r.rank || (ri + 1),
+      name: r.name || `#${r.rank || (ri + 1)}`,
+      votes: Number(r.votes || 0),
+      color,
+      paceH: Math.max(0, Number(paceH || 0)),
+      estimated,
+      hidden: hiddenRivalIds.has(r.id),
+      getHistVal
+    };
+  });
+}
+
+function getForecastHorizonSec(d, range, histSpanSec) {
+  const remainRaw = d?.contestRemainSec;
+  if (remainRaw !== undefined && remainRaw !== null && Number(remainRaw) <= 0) return 0;
+  const remainSec = (remainRaw !== undefined && remainRaw !== null) ? Math.max(0, Number(remainRaw)) : Infinity;
+  const desired = range === '1h' ? 3600
+    : range === '6h' ? 10800
+    : range === '24h' ? 43200
+    : (Number.isFinite(remainSec) ? remainSec : Math.max(21600, Math.round(histSpanSec * 0.6)));
+  return Number.isFinite(remainSec) ? Math.min(desired, remainSec) : desired;
+}
+
+function buildForecastSeries(d, key, histPts, rivals, futureSec) {
+  if (!d || !futureSec || futureSec < 60 || !histPts?.length) {
+    return { points: [], milestones: [], endTs: 0, futureSec: 0, bmb: normalizeBombInfo(d || {}), gPerH: 0 };
+  }
+  const N = 12;
+  const lastH = histPts[histPts.length - 1];
+  const t0 = Number(lastH.t) > 0 ? Number(lastH.t) : Date.now();
+  const fActive = !!d?.finale?.active;
+  const fMult = Math.max(1, Number(d?.finale?.mult || 2));
+  const tFin = fActive ? 0 : (d?.finale?.inSec != null ? Math.max(0, Number(d.finale.inSec)) : Infinity);
+  const integrateFin = s => (fActive || s <= tFin) ? s : (tFin + (s - tFin) * fMult);
+
+  const worthRb = (d?.config?.autoRebirth && Array.isArray(d?.rebirth?.roadmap))
+    ? d.rebirth.roadmap.filter(x => x.worth && Number(x.etaSec) > 0).sort((a, b) => a.etaSec - b.etaSec)
+    : [];
+  const curRbM = Math.max(1, Number(d?.rebirth?.mult || 1));
+  const nxtRbM = Number(d?.rebirth?.nextMult || (curRbM * 1.3));
+  const rbStep = Math.max(1.05, Math.min(2.5, nxtRbM / curRbM));
+  const rbMultAt = (sec) => {
+    let count = 0;
+    for (const r of worthRb) { if (sec >= Number(r.etaSec)) count++; }
+    return Math.pow(rbStep, count);
+  };
+
+  const bmb = normalizeBombInfo(d);
+  const remainSec = Math.max(0, Number(d?.contestRemainSec || futureSec));
+  const milestones = [];
+  if (key !== 'v') {
+    if (!fActive && Number.isFinite(tFin) && tFin >= futureSec * 0.035 && tFin <= futureSec) {
+      milestones.push({ dtSec: tFin, t: t0 + tFin * 1000, label: `×${fMult}`, kind: 'finale' });
+    }
+    for (const rb of worthRb) {
+      const e = Number(rb.etaSec);
+      if (e >= futureSec * 0.035 && e <= futureSec) milestones.push({ dtSec: e, t: t0 + e * 1000, label: `R${rb.r}`, kind: 'rb' });
+    }
+  } else if (bmb.stealth && bmb.detonateInSec >= futureSec * 0.035 && bmb.detonateInSec <= futureSec) {
+    milestones.push({ dtSec: bmb.detonateInSec, t: t0 + bmb.detonateInSec * 1000, label: '💣', kind: 'bomb' });
+  }
+
+  let gPerH = 0;
+  if (key === 'p' || key === 'r') {
+    const tail = histPts.slice(Math.floor(histPts.length * 0.45)).filter(p => p.val > 0 && p.t > 0);
+    if (tail.length >= 2) {
+      const spanMs = tail[tail.length - 1].t - tail[0].t;
+      if (spanMs >= 300000) {
+        const dtH = spanMs / 3600000;
+        const rate = Math.log(Math.max(1, tail[tail.length - 1].val) / Math.max(1, tail[0].val)) / dtH;
+        gPerH = Math.max(0, Math.min(0.35, Math.exp(rate) - 1));
+      }
+    }
+  }
+
+  const cap = (d?.cap?.active && d?.cap?.value) ? Number(d.cap.value) : Infinity;
+  const c0 = Math.max(0, Number(lastH.val || 0));
+  const baseCps = Math.max(0, Number(d?.cps || 0));
+  const smartCps = Math.max(baseCps, Number(d?.effCps || baseCps));
+  const evalBanka = (dtSec) => {
+    const cuts = [0, tFin, ...worthRb.map(x => Number(x.etaSec)), dtSec]
+      .filter(x => Number.isFinite(x) && x >= 0 && x <= dtSec)
+      .sort((a, b) => a - b);
+    let acc = c0;
+    for (let i = 1; i < cuts.length; i++) {
+      const a = cuts[i - 1], b = cuts[i];
+      if (b <= a) continue;
+      const mid = (a + b) * 0.5;
+      const fFactor = (fActive || mid >= tFin) ? fMult : 1;
+      acc += (b - a) * smartCps * rbMultAt(mid) * fFactor;
+    }
+    return Number.isFinite(cap) ? Math.min(cap, acc) : acc;
+  };
+  let smartScale = 1;
+  if (key === 'c' && d?.contestRemainSec > 0 && futureSec >= remainSec * 0.9 && Number(d?.bomb?.projFinalCookies) > c0) {
+    const rawEnd = evalBanka(futureSec);
+    const targetEnd = Number.isFinite(cap) ? Math.min(cap, Number(d.bomb.projFinalCookies)) : Number(d.bomb.projFinalCookies);
+    if (rawEnd > c0 && targetEnd > c0) {
+      smartScale = Math.max(0.01, Math.min(4, (targetEnd - c0) / (rawEnd - c0)));
+    }
+  }
+
+  const v0 = Number(d?.leaderboards?.myVotes ?? lastH.val ?? 0);
+  const vNowPower = v0 + (bmb.canBuyNow || 0);
+  const targetTotalV = Math.max(vNowPower, Number(bmb.projTotalVotes || vNowPower));
+  const myVisPaceH = Math.max(0, Number(d?.rivals?.myPaceH ?? 1));
+  const points = [];
+
+  for (let k = 1; k <= N; k++) {
+    const dtSec = (k / N) * futureSec;
+    const dtH = dtSec / 3600;
+    const ts = t0 + dtSec * 1000;
+    const l = fmtFutureLbl(ts, futureSec);
+    const rbM = rbMultAt(dtSec);
+    const fStep = (!fActive && dtSec >= tFin) ? fMult : 1;
+    let val = Number(lastH.val || 0), passVal = null, bombVal = null;
+
+    if (key === 'c') {
+      const smartGain = Math.max(0, evalBanka(dtSec) - c0) * smartScale;
+      val = Number.isFinite(cap) ? Math.min(cap, c0 + smartGain) : (c0 + smartGain);
+      const pRaw = c0 + baseCps * integrateFin(dtSec);
+      passVal = Number.isFinite(cap) ? Math.min(cap, pRaw) : pRaw;
+      if (passVal > val) passVal = val;
+    } else if (key === 'p' || key === 'r') {
+      const vStart = Math.max(0, Number(lastH.val || 0));
+      val = vStart * Math.pow(1 + gPerH, dtH * 0.65) * rbM * fStep;
+    } else if (key === 'v') {
+      const fracRem = remainSec > 0 ? Math.min(1, dtSec / remainSec) : (k / N);
+      bombVal = bmb.stealth ? Math.round(vNowPower + (targetTotalV - vNowPower) * fracRem) : null;
+      if (bmb.stealth) {
+        val = (dtSec >= (bmb.detonateInSec || Infinity))
+          ? Math.max(v0 + dtH, Math.round(targetTotalV))
+          : Math.round(v0 + Math.min(myVisPaceH || 1, 2) * dtH);
+      } else {
+        val = Math.round(v0 + (targetTotalV - v0) * fracRem);
+      }
+    }
+
+    const rivalVals = (key === 'v' && chartRivalsOn)
+      ? rivals.map(r => Math.round(r.votes + Math.max(0, r.paceH || 0) * dtH))
+      : [];
+
+    points.push({ t: ts, l, dtSec, val, passVal, bombVal, rivalVals, isPred: true });
+  }
+  return { points, milestones, endTs: t0 + futureSec * 1000, futureSec, bmb, gPerH };
+}
+
+function buildChartGeometry(histPts, predRes, rivals, width, height) {
+  const leftM = 58, rightM = 12, padTop = 14, padBot = 20;
+  const predPts = predRes?.points || [];
+  const hasPred = predPts.length > 0;
+  const showRivals = chartKey === 'v' && chartRivalsOn && rivals.length > 0;
+  if (!histPts || histPts.length < 2 || width <= leftM + rightM + 10 || height <= padTop + padBot + 10) {
+    return { linePath: '', areaPath: '', predLinePath: '', passBandPath: '', bombPredPath: '', rivalPaths: [], milestones: [], coords: [], predCoords: [], allCoords: [], yTicks: [], useLog: false, min: 0, max: 0, leftM, rightM, padTop, yBot: height - padBot, nowX: width - rightM, hasPred: false };
+  }
+
+  let min = Infinity, max = -Infinity;
+  const posVals = [];
+  const consider = (v) => {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return;
+    const nv = Number(v);
+    if (nv < min) min = nv;
+    if (nv > max) max = nv;
+    if (nv > 0) posVals.push(nv);
+  };
+  for (const p of histPts) {
+    consider(p.val);
+    if (showRivals && Array.isArray(p.rivalVals)) {
+      rivals.forEach((r, ri) => { if (!r.hidden && p.rivalVals[ri] > 0) consider(p.rivalVals[ri]); });
+    }
+  }
+  for (const p of predPts) {
+    consider(p.val);
+    if (p.passVal > 0) consider(p.passVal);
+    if (p.bombVal > 0) consider(p.bombVal);
+    if (showRivals && Array.isArray(p.rivalVals)) {
+      rivals.forEach((r, ri) => { if (!r.hidden && p.rivalVals[ri] > 0) consider(p.rivalVals[ri]); });
+    }
+  }
+
   const minPos = posVals.length ? Math.min(...posVals) : 1;
   const ratio = max > 0 && minPos > 0 ? (max / minPos) : 1;
   let useLog = false;
@@ -3326,16 +3632,27 @@ function buildChartGeometry(points, width, height) {
   const invTx = tv => useLog ? Math.pow(10, tv) : tv;
 
   let tMin = Infinity, tMax = -Infinity;
-  for (const p of points) {
-    const tv = tx(p.val);
+  const considerT = (v) => {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return;
+    const tv = tx(Number(v));
     if (tv < tMin) tMin = tv;
     if (tv > tMax) tMax = tv;
-    if (p.rival > 0) {
-      const tr = tx(p.rival);
-      if (tr < tMin) tMin = tr;
-      if (tr > tMax) tMax = tr;
+  };
+  for (const p of histPts) {
+    considerT(p.val);
+    if (showRivals && Array.isArray(p.rivalVals)) {
+      rivals.forEach((r, ri) => { if (!r.hidden && p.rivalVals[ri] > 0) considerT(p.rivalVals[ri]); });
     }
   }
+  for (const p of predPts) {
+    considerT(p.val);
+    if (p.passVal > 0) considerT(p.passVal);
+    if (p.bombVal > 0) considerT(p.bombVal);
+    if (showRivals && Array.isArray(p.rivalVals)) {
+      rivals.forEach((r, ri) => { if (!r.hidden && p.rivalVals[ri] > 0) considerT(p.rivalVals[ri]); });
+    }
+  }
+
   const rawSpan = tMax - tMin;
   const padVal = rawSpan > 0 ? rawSpan * 0.1 : Math.max(0.15, Math.abs(tMax) * 0.08);
   const y0 = useLog ? (tMin - padVal) : Math.max(0, tMin - padVal);
@@ -3343,30 +3660,93 @@ function buildChartGeometry(points, width, height) {
   const span = Math.max(1e-6, y1 - y0);
 
   const plotW = width - leftM - rightM;
+  const nowFrac = !hasPred ? 1.0 : (chartRange === 'all' ? 0.56 : 0.68);
+  const histW = plotW * nowFrac;
+  const nowX = leftM + histW;
+  const predW = plotW - histW;
   const yTop = padTop, yBot = height - padBot, plotH = yBot - yTop;
   const mapY = tv => Math.max(yTop, Math.min(yBot, yTop + ((y1 - tv) / span) * plotH));
 
-  const coords = points.map((p, i) => ({
-    x: leftM + (i / (points.length - 1)) * plotW,
+  const coords = histPts.map((p, i) => ({
+    x: leftM + (i / (histPts.length - 1)) * histW,
     y: mapY(tx(p.val)),
-    ry: p.rival > 0 ? mapY(tx(p.rival)) : null,
+    py: null,
+    by: null,
+    ryList: showRivals ? rivals.map((r, ri) => (!r.hidden && p.rivalVals?.[ri] > 0) ? mapY(tx(p.rivalVals[ri])) : null) : [],
+    isPred: false,
     p
   }));
 
-  const linePath = buildMonotonePath(coords);
-  const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(2)} ${yBot.toFixed(2)} L ${coords[0].x.toFixed(2)} ${yBot.toFixed(2)} Z`;
-
-  let rivalPath = '';
-  if (chartKey === 'v') {
-    const rPts = coords.filter(c => c.ry !== null).map(c => ({ x: c.x, y: c.ry }));
-    if (rPts.length >= 2) rivalPath = buildMonotonePath(rPts);
+  const lastHistC = coords[coords.length - 1];
+  if (hasPred && chartKey === 'v' && predRes.bmb?.stealth) {
+    const curPow = Number(lastHistC.p.val || 0) + (predRes.bmb.canBuyNow || 0);
+    lastHistC.by = mapY(tx(curPow));
   }
+
+  const predCoords = hasPred ? predPts.map((p, k) => ({
+    x: nowX + ((k + 1) / predPts.length) * predW,
+    y: mapY(tx(p.val)),
+    py: p.passVal !== null ? mapY(tx(p.passVal)) : null,
+    by: p.bombVal !== null ? mapY(tx(p.bombVal)) : null,
+    ryList: showRivals ? rivals.map((r, ri) => (!r.hidden && p.rivalVals?.[ri] != null) ? mapY(tx(p.rivalVals[ri])) : null) : [],
+    isPred: true,
+    p
+  })) : [];
+
+  const allCoords = [...coords, ...predCoords];
+  const linePath = buildMonotonePath(coords);
+  const areaPath = `${linePath} L ${lastHistC.x.toFixed(2)} ${yBot.toFixed(2)} L ${coords[0].x.toFixed(2)} ${yBot.toFixed(2)} Z`;
+
+  const predLinePath = hasPred ? buildMonotonePath([lastHistC, ...predCoords]) : '';
+
+  let passBandPath = '';
+  if (hasPred && chartKey === 'c' && predCoords.some(c => c.py !== null)) {
+    const topPts = [lastHistC, ...predCoords];
+    const botPts = [lastHistC, ...predCoords.map(c => ({ x: c.x, y: c.py ?? c.y }))].reverse();
+    passBandPath = `M ${topPts.map(c => `${c.x.toFixed(2)} ${c.y.toFixed(2)}`).join(' L ')} L ${botPts.map(c => `${c.x.toFixed(2)} ${c.y.toFixed(2)}`).join(' L ')} Z`;
+  }
+
+  let bombPredPath = '';
+  if (hasPred && chartKey === 'v' && predRes.bmb?.stealth && lastHistC.by !== null) {
+    const bPts = [{ x: lastHistC.x, y: lastHistC.by }, ...predCoords.filter(c => c.by !== null).map(c => ({ x: c.x, y: c.by }))];
+    if (bPts.length >= 2) bombPredPath = buildMonotonePath(bPts);
+  }
+
+  const rivalPaths = showRivals ? rivals.map((r, ri) => {
+    if (r.hidden) return { r, hidden: true, histPath: '', predPath: '', endCoord: null };
+    const rHistPts = coords.filter(c => c.ryList[ri] !== null).map(c => ({ x: c.x, y: c.ryList[ri] }));
+    const histPath = rHistPts.length >= 2 ? buildMonotonePath(rHistPts) : '';
+    let predPath = '';
+    let endCoord = rHistPts.length ? rHistPts[rHistPts.length - 1] : null;
+    if (hasPred) {
+      const anchorY = mapY(tx(r.votes));
+      const rPredPts = [{ x: nowX, y: anchorY }, ...predCoords.filter(c => c.ryList[ri] !== null).map(c => ({ x: c.x, y: c.ryList[ri] }))];
+      if (rPredPts.length >= 2) {
+        predPath = buildMonotonePath(rPredPts);
+        endCoord = rPredPts[rPredPts.length - 1];
+      }
+    }
+    return { r, hidden: false, histPath, predPath, endCoord };
+  }) : [];
+
+  const milestones = (hasPred && predRes.milestones?.length) ? predRes.milestones.map(m => {
+    const frac = Math.max(0, Math.min(1, m.dtSec / Math.max(1, predRes.futureSec)));
+    const mx = nowX + frac * predW;
+    let bestC = predCoords[0];
+    for (const pc of predCoords) {
+      if (Math.abs(pc.x - mx) < Math.abs(bestC.x - mx)) bestC = pc;
+    }
+    return { ...m, x: mx, y: bestC ? bestC.y : lastHistC.y };
+  }) : [];
 
   const yTicks = [0, 0.333, 0.667, 1].map(r => ({
     y: yTop + r * plotH,
     v: invTx(y1 - r * span)
   }));
-  return { linePath, areaPath, rivalPath, coords, yTicks, useLog, min, max, leftM, rightM, padTop: yTop, yBot };
+  return {
+    linePath, areaPath, predLinePath, passBandPath, bombPredPath, rivalPaths, milestones,
+    coords, predCoords, allCoords, yTicks, useLog, min, max, leftM, rightM, padTop: yTop, yBot, nowX, hasPred
+  };
 }
 
 function fmtChartDelta(val, first, suffix) {
@@ -3384,32 +3764,89 @@ function fmtChartDelta(val, first, suffix) {
   return { text: `${dTxt}${tail}`, cls: 'chart-delta ' + (delta >= 0 ? 'pos' : 'neg') };
 }
 
-function updateChartReadout(pt, allPts) {
+function updateChartReadout(pt, histPts, predRes, rivals) {
   const hv = document.getElementById('chartHeadVal');
   const hd = document.getElementById('chartHeadDelta');
   const ht = document.getElementById('chartHeadTime');
-  if (!allPts || !allPts.length || !pt) {
+  if (!histPts || !histPts.length || !pt) {
     if (hv) hv.textContent = '--';
     if (hd) { hd.textContent = '--'; hd.className = 'chart-delta sub'; }
     if (ht) ht.textContent = 'Bez vzorků';
     return;
   }
-  const val = pt.val;
-  const first = allPts[0].val;
+  const val = Number(pt.val || 0);
+  const nowRef = Number(histPts[histPts.length - 1].val || 0);
+  const baseVal = pt.isPred ? nowRef : Number(histPts[0].val || 0);
   const suffix = chartKey === 'c' ? '' : chartKey === 'v' ? ' hl.' : '/s';
-  if (hv) hv.textContent = (chartKey === 'v' ? `${Math.round(val)} hl.` : fShort(val)) + (suffix && chartKey !== 'v' ? suffix : '');
+  const valPrefix = pt.isPred ? '~' : '';
+
+  if (hv) hv.textContent = valPrefix + (chartKey === 'v' ? `${Math.round(val)} hl.` : fShort(val)) + (suffix && chartKey !== 'v' ? suffix : '');
   if (hd) {
-    if (chartKey === 'v' && pt.rival > 0) {
-      const diff = Math.round(val - pt.rival);
-      hd.textContent = `${diff >= 0 ? '+' : ''}${diff} hl. vs. #2 (${Math.round(pt.rival)} hl.)`;
-      hd.className = 'chart-delta ' + (diff >= 0 ? 'pos' : 'neg');
+    if (chartKey === 'v') {
+      const myEff = pt.bombVal != null ? pt.bombVal : val;
+      const topVisibleRival = (rivals || []).filter(r => !r.hidden).reduce((best, r, idx) => {
+        const rv = pt.rivalVals?.[r.idx] ?? (pt.isPred ? r.votes : null);
+        return (rv != null && rv > best) ? rv : best;
+      }, 0);
+      const cmp = topVisibleRival > 0 ? topVisibleRival : Number(pt.rival || 0);
+      if (cmp > 0) {
+        const diff = Math.round(myEff - cmp);
+        const tag = pt.bombVal != null ? ' s bombou' : '';
+        hd.textContent = `${diff >= 0 ? '+' : ''}${diff} hl.${tag} vs. #2 (${Math.round(cmp)} hl.)`;
+        hd.className = 'chart-delta ' + (diff >= 0 ? 'pos' : 'neg');
+      } else {
+        const d = fmtChartDelta(val, baseVal, suffix);
+        hd.textContent = d.text;
+        hd.className = d.cls;
+      }
     } else {
-      const d = fmtChartDelta(val, first, suffix);
-      hd.textContent = d.text;
+      const d = fmtChartDelta(val, baseVal, suffix);
+      hd.textContent = pt.isPred ? `${d.text} od teď` : d.text;
       hd.className = d.cls;
     }
   }
-  if (ht) ht.textContent = pt.l || '--';
+  if (ht) {
+    ht.textContent = pt.isPred ? `Predikce · ${pt.l || '--'}` : (pt.l || '--');
+  }
+}
+
+function renderChartLegend(rivals, predRes) {
+  const el = document.getElementById('chartLegend');
+  if (!el) return;
+  const predPts = predRes?.points || [];
+  const lastPred = predPts[predPts.length - 1];
+  const myName = esc(curData?.leaderboards?.myName || 'Ty');
+
+  if (chartKey === 'v') {
+    const endTxt = lastPred ? `→${Math.round(lastPred.val)}` : '';
+    const items = [`<span class="lg-item"><span class="lg-dot" style="background:#f4f8ff"></span><span>${myName}</span><span style="color:var(--dim)">${endTxt}</span></span>`];
+    if (predRes?.bmb?.stealth && lastPred?.bombVal != null) {
+      items.push(`<span class="lg-item" title="Viditelné hlasy + Stealth bomba"><span class="lg-dash" style="color:#7dd3fc"></span><span style="color:#7dd3fc">Bomba →${Math.round(lastPred.bombVal)}</span></span>`);
+    }
+    if (chartRivalsOn && rivals.length) {
+      rivals.forEach(r => {
+        const paceTxt = r.paceH > 0 ? `${r.estimated ? '~' : '+'}${Math.round(r.paceH)}/h` : '0/h';
+        const projEnd = lastPred && r.paceH >= 0 ? `→${Math.round(r.votes + r.paceH * (predRes.futureSec / 3600))}` : '';
+        items.push(`<button type="button" class="lg-item click ${r.hidden ? 'muted' : ''}" onclick="toggleChartRivalId(${r.id})" title="Kliknutím skrýt/zobrazit hráče ${esc(r.name)}"><span class="lg-dot" style="background:${r.color}"></span><span>#${r.rank} ${esc(r.name)}</span><span style="color:var(--dim)">${paceTxt} ${projEnd}</span></button>`);
+      });
+    }
+    el.innerHTML = items.join('');
+    return;
+  }
+
+  const labelMap = { c: 'Banka', p: 'Pasiv CPS', r: 'Eff CPS' };
+  const suffix = chartKey === 'c' ? '' : '/s';
+  const items = [`<span class="lg-item"><span class="lg-dot" style="background:#9ec5ff"></span><span>${labelMap[chartKey]} (historie)</span></span>`];
+  if (chartPredOn && lastPred) {
+    items.push(`<span class="lg-item"><span class="lg-dash" style="color:#dce8ff"></span><span>Predikce → ~${fShort(lastPred.val)}${suffix}</span></span>`);
+    if (chartKey === 'c' && lastPred.passVal != null && lastPred.passVal < lastPred.val * 0.96) {
+      items.push(`<span class="lg-item" title="Pasivní spodní hranice bez aktivních komb"><span class="lg-dot" style="background:rgba(158,197,255,0.45)"></span><span style="color:var(--dim)">Pasiv ~${fShort(lastPred.passVal)}</span></span>`);
+    }
+    if (predRes.milestones?.length) {
+      items.push(`<span class="lg-item"><span style="color:#6ee7b7">Milníky: ${predRes.milestones.map(m => esc(m.label)).join(' · ')}</span></span>`);
+    }
+  }
+  el.innerHTML = items.join('');
 }
 
 function renderChart(rawPts) {
@@ -3418,30 +3855,51 @@ function renderChart(rawPts) {
   const tip = document.getElementById('chartTip');
   const scaleBtn = document.getElementById('chScaleBtn');
   if (!svg || !box) return;
+  document.getElementById('chPredBtn')?.classList.toggle('active', chartPredOn);
+  document.getElementById('chRivalsBtn')?.classList.toggle('active', chartKey === 'v' && chartRivalsOn);
+
   if (!rawPts || !rawPts.length) {
     svg.innerHTML = '';
     lastChartGeom = null;
     document.getElementById('chartSub').textContent = '0 vzorků';
     if (scaleBtn) { scaleBtn.textContent = chartKey === 'v' ? 'Lin' : 'Auto'; scaleBtn.classList.remove('active'); }
-    updateChartReadout(null, []);
+    renderChartLegend([], null);
+    updateChartReadout(null, [], null, []);
     return;
   }
 
   const ranged = filterChartPointsByRange(rawPts, chartRange);
+  const rivals = curData ? extractChartRivals(curData, ranged) : [];
   const mapped = ranged.map(p => ({
     t: p.t || 0,
     l: p.l || '',
     val: Number(p[chartKey] || 0),
-    rival: chartKey === 'v' ? Number(p.p1 || 0) : 0
+    rival: chartKey === 'v' ? Number(p.p1 || 0) : 0,
+    rivalVals: chartKey === 'v' ? rivals.map(r => r.getHistVal(p)) : []
   }));
-  const smoothSrc = resampleChartPoints(mapped, 44);
+  if (mapped.length && chartKey === 'v') {
+    const lastM = mapped[mapped.length - 1];
+    rivals.forEach((r, ri) => { if (r.votes > 0) lastM.rivalVals[ri] = r.votes; });
+    if (curData?.leaderboards?.myVotes > 0) lastM.val = Number(curData.leaderboards.myVotes);
+  }
+
+  const histSpanSec = mapped.length >= 2 && mapped[mapped.length - 1].t > mapped[0].t
+    ? (mapped[mapped.length - 1].t - mapped[0].t) / 1000
+    : 3600;
+  const futureSec = chartPredOn && curData ? getForecastHorizonSec(curData, chartRange, histSpanSec) : 0;
+  const smoothSrc = resampleChartPoints(mapped, futureSec > 0 ? 34 : 44);
   const pts = smoothSrc.length === 1 ? [smoothSrc[0], smoothSrc[0]] : smoothSrc;
+
+  const predRes = (futureSec >= 60 && curData)
+    ? buildForecastSeries(curData, chartKey, pts, rivals, futureSec)
+    : { points: [], milestones: [], endTs: 0, futureSec: 0, bmb: normalizeBombInfo(curData || {}), gPerH: 0 };
+
   const W = Math.max(240, Math.round(box.clientWidth || 640));
-  const H = Math.max(100, Math.round(box.clientHeight || 165));
+  const H = Math.max(92, Math.round(box.clientHeight || 160));
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-  const geom = buildChartGeometry(pts, W, H);
-  lastChartGeom = { geom, pts, W, H };
+  const geom = buildChartGeometry(pts, predRes, rivals, W, H);
+  lastChartGeom = { geom, pts, predRes, rivals, W, H };
 
   if (scaleBtn) {
     scaleBtn.textContent = chartKey === 'v'
@@ -3450,24 +3908,59 @@ function renderChart(rawPts) {
     scaleBtn.classList.toggle('active', geom.useLog);
   }
 
-  const last = geom.coords[geom.coords.length - 1];
-  const focus = (chartHoverIdx !== null && geom.coords[chartHoverIdx]) ? geom.coords[chartHoverIdx] : last;
+  const lastHist = geom.coords[geom.coords.length - 1];
+  const focus = (chartHoverIdx !== null && geom.allCoords[chartHoverIdx]) ? geom.allCoords[chartHoverIdx] : lastHist;
+
+  const predZoneHtml = geom.hasPred ? `
+    <rect x="${geom.nowX.toFixed(1)}" y="${geom.padTop}" width="${Math.max(0, W - geom.rightM - geom.nowX).toFixed(1)}" height="${geom.yBot - geom.padTop}" fill="rgba(158,197,255,0.036)"/>
+    <line x1="${geom.nowX.toFixed(1)}" y1="${geom.padTop}" x2="${geom.nowX.toFixed(1)}" y2="${geom.yBot}" stroke="rgba(220,232,255,0.2)" stroke-dasharray="3 3"/>
+    <text x="${(geom.nowX + 4).toFixed(1)}" y="${(geom.padTop + 9).toFixed(1)}" fill="rgba(220,232,255,0.58)" font-family="Roboto Mono, monospace" font-size="8.5" letter-spacing="0.06em">TEĎ → PREDIKCE</text>
+  ` : '';
 
   const gridLines = geom.yTicks.map(t => {
     const lbl = chartKey === 'v' ? `${Math.round(t.v)}` : fShort(t.v);
     return `<line x1="${geom.leftM}" y1="${t.y.toFixed(1)}" x2="${W - geom.rightM}" y2="${t.y.toFixed(1)}" stroke="rgba(255,255,255,0.055)" stroke-dasharray="3 3"/><text x="${geom.leftM - 6}" y="${(t.y + 3.5).toFixed(1)}" text-anchor="end" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(lbl)}</text>`;
   }).join('');
 
-  const xIdxs = [...new Set([0, Math.floor((pts.length - 1) * 0.5), pts.length - 1])];
-  const xLabels = xIdxs.map(i => `<text x="${geom.coords[i].x.toFixed(1)}" y="${H - 3}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(pts[i].l)}</text>`).join('');
+  let xLabelsHtml = '';
+  if (geom.hasPred) {
+    const endPredC = geom.predCoords[geom.predCoords.length - 1];
+    xLabelsHtml = [
+      `<text x="${geom.coords[0].x.toFixed(1)}" y="${H - 3}" text-anchor="start" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(pts[0].l)}</text>`,
+      `<text x="${geom.nowX.toFixed(1)}" y="${H - 3}" text-anchor="middle" fill="#a1a1aa" font-family="Roboto Mono, monospace" font-size="9.5">TEĎ</text>`,
+      endPredC ? `<text x="${endPredC.x.toFixed(1)}" y="${H - 3}" text-anchor="end" fill="#9ec5ff" font-family="Roboto Mono, monospace" font-size="9.5">${esc(endPredC.p.l)}</text>` : ''
+    ].join('');
+  } else {
+    const xIdxs = [...new Set([0, Math.floor((pts.length - 1) * 0.5), pts.length - 1])];
+    xLabelsHtml = xIdxs.map(i => `<text x="${geom.coords[i].x.toFixed(1)}" y="${H - 3}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" fill="#71717a" font-family="Roboto Mono, monospace" font-size="9.5">${esc(pts[i].l)}</text>`).join('');
+  }
 
-  const rivalHtml = geom.rivalPath
-    ? `<path d="${geom.rivalPath}" fill="none" stroke="#fcd34d" stroke-opacity="0.82" stroke-width="1.6" stroke-dasharray="4 4"/>`
-    : '';
+  const passBandHtml = geom.passBandPath ? `<path d="${geom.passBandPath}" fill="rgba(158,197,255,0.085)"/>` : '';
+  const predMainHtml = geom.predLinePath ? `<path d="${geom.predLinePath}" fill="none" stroke="url(#spStroke)" stroke-width="1.8" stroke-dasharray="5 4" stroke-opacity="0.88" stroke-linecap="round"/>` : '';
+  const bombPredHtml = geom.bombPredPath ? `<path d="${geom.bombPredPath}" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-dasharray="2 3" stroke-opacity="0.92" stroke-linecap="round"/>` : '';
+
+  const rivalsSvgHtml = geom.rivalPaths.map(rp => {
+    if (rp.hidden) return '';
+    return `
+      ${rp.histPath ? `<path d="${rp.histPath}" fill="none" stroke="${rp.r.color}" stroke-opacity="0.72" stroke-width="1.45" stroke-linecap="round"/>` : ''}
+      ${rp.predPath ? `<path d="${rp.predPath}" fill="none" stroke="${rp.r.color}" stroke-opacity="0.78" stroke-width="1.45" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${rp.endCoord ? `<circle cx="${rp.endCoord.x.toFixed(1)}" cy="${rp.endCoord.y.toFixed(1)}" r="2.6" fill="${rp.r.color}" opacity="0.92"/>` : ''}
+    `;
+  }).join('');
+
+  const milestonesHtml = geom.milestones.map((m, mi) => {
+    const col = m.kind === 'finale' ? '#fcd34d' : m.kind === 'bomb' ? '#7dd3fc' : '#6ee7b7';
+    const prevM = mi > 0 ? geom.milestones[mi - 1] : null;
+    const crowded = prevM && Math.abs(m.x - prevM.x) < 28;
+    const ly = crowded ? Math.min(geom.yBot - 6, m.y + 13) : Math.max(geom.padTop + 10, m.y - 7);
+    const lx = m.x > W - geom.rightM - 16 ? W - geom.rightM - 8 : m.x;
+    const anchor = m.x > W - geom.rightM - 16 ? 'end' : 'middle';
+    return `<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="3.2" fill="${col}" stroke="#040507" stroke-width="1.2"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="${col}" font-family="Roboto Mono, monospace" font-size="8.5" font-weight="600">${esc(m.label)}</text>`;
+  }).join('');
+
+  const rivalDotsHtml = rivals.map((r, ri) => `<circle id="chRivalDot${ri}" cx="-20" cy="-20" r="3.3" fill="${r.color}" stroke="#040507" stroke-width="1" opacity="0"/>`).join('');
+  const bombDotHtml = chartKey === 'v' ? `<circle id="chBombDot" cx="-20" cy="-20" r="3.5" fill="#7dd3fc" stroke="#040507" stroke-width="1" opacity="0"/>` : '';
   const fx = focus ? focus.x.toFixed(1) : '-20', fy = focus ? focus.y.toFixed(1) : '-20';
-  const rDotHtml = chartKey === 'v'
-    ? `<circle id="chRivalDot" cx="-20" cy="-20" r="3.4" fill="#fcd34d" opacity="0"/>`
-    : '';
 
   svg.innerHTML = `
     <defs>
@@ -3482,67 +3975,102 @@ function renderChart(rawPts) {
         <stop offset="100%" stop-color="#cde0ff"/>
       </linearGradient>
     </defs>
+    ${predZoneHtml}
     ${gridLines}
-    ${xLabels}
+    ${xLabelsHtml}
+    ${passBandHtml}
     <path d="${geom.areaPath}" fill="url(#spFill)"/>
     <path d="${geom.linePath}" fill="none" stroke="#9ec5ff" stroke-width="4.2" stroke-opacity="0.24" stroke-linecap="round" filter="url(#spGlow)"/>
-    ${rivalHtml}
+    ${rivalsSvgHtml}
     <path d="${geom.linePath}" fill="none" stroke="url(#spStroke)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${predMainHtml}
+    ${bombPredHtml}
+    ${milestonesHtml}
     <line id="chCross" x1="${fx}" y1="${geom.padTop}" x2="${fx}" y2="${geom.yBot}" stroke="rgba(220,232,255,0.28)" stroke-width="1" stroke-dasharray="3 3" opacity="${chartHoverIdx !== null ? '1' : '0'}"/>
-    ${rDotHtml}
+    ${rivalDotsHtml}
+    ${bombDotHtml}
     <circle id="chHalo" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 8.5 : 7.5}" fill="rgba(200,224,255,0.24)"/>
     <circle id="chDot" cx="${fx}" cy="${fy}" r="${chartHoverIdx !== null ? 3.8 : 3.2}" fill="#ffffff"/>
   `;
 
-  updateChartReadout(focus.p, pts);
+  renderChartLegend(rivals, predRes);
+  updateChartReadout(focus.p, pts, predRes, rivals);
+  const visRCnt = chartRivalsOn ? rivals.filter(r => !r.hidden).length : 0;
   document.getElementById('chartSub').textContent = chartKey === 'v'
-    ? `${ranged.length} vz. · Ty vs. #2`
-    : `${ranged.length} vz. (${smoothSrc.length}b.) · ${geom.useLog ? 'Log' : 'Lin'}`;
+    ? `${ranged.length} vz.${visRCnt ? ` · ${visRCnt} soupeři` : ''}${geom.hasPred ? ' · +pred' : ''}`
+    : `${ranged.length} vz. (${smoothSrc.length}b.) · ${geom.useLog ? 'Log' : 'Lin'}${geom.hasPred ? ' · +pred' : ''}`;
 
   const handlePointer = (clientX) => {
     const rect = box.getBoundingClientRect();
-    const x = Math.max(geom.leftM, Math.min(W - geom.rightM, ((clientX - rect.left) / Math.max(1, rect.width)) * W));
+    const maxX = geom.hasPred ? (W - geom.rightM) : geom.nowX;
+    const x = Math.max(geom.leftM, Math.min(maxX, ((clientX - rect.left) / Math.max(1, rect.width)) * W));
     let best = 0, bestD = Infinity;
-    for (let i = 0; i < geom.coords.length; i++) {
-      const d = Math.abs(geom.coords[i].x - x);
+    for (let i = 0; i < geom.allCoords.length; i++) {
+      const d = Math.abs(geom.allCoords[i].x - x);
       if (d < bestD) { bestD = d; best = i; }
     }
     chartHoverIdx = best;
-    const c = geom.coords[best];
+    const c = geom.allCoords[best];
     const cx = c.x.toFixed(1), cy = c.y.toFixed(1);
-    const cross = document.getElementById('chCross'), halo = document.getElementById('chHalo'), dot = document.getElementById('chDot'), rdot = document.getElementById('chRivalDot');
+    const cross = document.getElementById('chCross'), halo = document.getElementById('chHalo'), dot = document.getElementById('chDot'), bdot = document.getElementById('chBombDot');
     if (cross) { cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('opacity', '1'); }
     if (halo) { halo.setAttribute('cx', cx); halo.setAttribute('cy', cy); halo.setAttribute('r', '8.5'); }
     if (dot) { dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', '3.8'); }
-    if (rdot) {
-      if (c.ry !== null) { rdot.setAttribute('cx', cx); rdot.setAttribute('cy', c.ry.toFixed(1)); rdot.setAttribute('opacity', '1'); }
-      else rdot.setAttribute('opacity', '0');
+    if (bdot) {
+      if (c.by !== null) { bdot.setAttribute('cx', cx); bdot.setAttribute('cy', c.by.toFixed(1)); bdot.setAttribute('opacity', '1'); }
+      else bdot.setAttribute('opacity', '0');
     }
-    updateChartReadout(c.p, pts);
+    rivals.forEach((r, ri) => {
+      const rd = document.getElementById('chRivalDot' + ri);
+      if (!rd) return;
+      if (chartKey === 'v' && chartRivalsOn && !r.hidden && c.ryList?.[ri] != null) {
+        rd.setAttribute('cx', cx); rd.setAttribute('cy', c.ryList[ri].toFixed(1)); rd.setAttribute('opacity', '1');
+      } else rd.setAttribute('opacity', '0');
+    });
+
+    updateChartReadout(c.p, pts, predRes, rivals);
     tip.style.display = 'block';
+    const timeTitle = c.isPred ? `Predikce · ${c.p.l}` : c.p.l;
     if (chartKey === 'v') {
-      const rLine = c.p.rival ? `<div class="warn">Soupeř: ${c.p.rival} hl.</div>` : '';
-      tip.innerHTML = `<div class="sub-xs">${esc(c.p.l)}</div><strong>Ty: ${Math.round(c.p.val)} hl.</strong>${rLine}`;
+      const rows = [{ name: curData?.leaderboards?.myName || 'Ty', val: Math.round(c.p.val), col: '#ffffff', me: true }];
+      if (c.p.bombVal != null) rows.push({ name: 'Ty (s bombou)', val: Math.round(c.p.bombVal), col: '#7dd3fc', me: false });
+      if (chartRivalsOn) {
+        rivals.forEach(r => {
+          const rv = c.p.rivalVals?.[r.idx];
+          if (!r.hidden && rv != null) rows.push({ name: r.name, val: Math.round(rv), col: r.color, me: false });
+        });
+      }
+      rows.sort((a, b) => b.val - a.val);
+      const rowsHtml = rows.map(rw => `<div style="display:flex;justify-content:space-between;gap:10px;color:${rw.col}"><span>${esc(rw.name)}</span><strong class="num">${f(rw.val)} hl.</strong></div>`).join('');
+      tip.innerHTML = `<div class="sub-xs" style="margin-bottom:2px">${esc(timeTitle)}</div>${rowsHtml}`;
     } else {
       const u = chartKey === 'c' ? '' : '/s';
-      tip.innerHTML = `<div class="sub-xs">${esc(c.p.l)}</div><strong>${fShort(c.p.val)}${u}</strong>`;
+      const passLine = (chartKey === 'c' && c.p.passVal != null && c.p.passVal < c.p.val * 0.98)
+        ? `<div class="sub-xs">Pasiv spodní mez: ~${fShort(c.p.passVal)}</div>`
+        : '';
+      tip.innerHTML = `<div class="sub-xs">${esc(timeTitle)}</div><strong>${c.isPred ? '~' : ''}${fShort(c.p.val)}${u}</strong>${passLine}`;
     }
-    tip.style.left = Math.min(rect.width - 140, Math.max(geom.leftM, (c.x / W) * rect.width - 48)) + 'px';
-    tip.style.top = Math.max(4, (c.y / H) * rect.height - 46) + 'px';
+    const tipW = tip.offsetWidth || 150;
+    const tipLeft = (c.x > W * 0.54)
+      ? Math.max(8, (c.x / W) * rect.width - tipW - 12)
+      : Math.min(rect.width - tipW - 6, (c.x / W) * rect.width + 12);
+    tip.style.left = tipLeft + 'px';
+    tip.style.top = Math.max(4, Math.min(rect.height - 68, (c.y / H) * rect.height - 28)) + 'px';
   };
   const resetPointer = () => {
     chartHoverIdx = null;
     tip.style.display = 'none';
-    const cross = document.getElementById('chCross'), halo = document.getElementById('chHalo'), dot = document.getElementById('chDot'), rdot = document.getElementById('chRivalDot');
+    const cross = document.getElementById('chCross'), halo = document.getElementById('chHalo'), dot = document.getElementById('chDot'), bdot = document.getElementById('chBombDot');
     const lastC = geom.coords[geom.coords.length - 1];
     if (lastC) {
       const lx = lastC.x.toFixed(1), ly = lastC.y.toFixed(1);
       if (halo) { halo.setAttribute('cx', lx); halo.setAttribute('cy', ly); halo.setAttribute('r', '7.5'); }
       if (dot) { dot.setAttribute('cx', lx); dot.setAttribute('cy', ly); dot.setAttribute('r', '3.2'); }
-      updateChartReadout(lastC.p, pts);
+      updateChartReadout(lastC.p, pts, predRes, rivals);
     }
     if (cross) cross.setAttribute('opacity', '0');
-    if (rdot) rdot.setAttribute('opacity', '0');
+    if (bdot) bdot.setAttribute('opacity', '0');
+    rivals.forEach((r, ri) => { document.getElementById('chRivalDot' + ri)?.setAttribute('opacity', '0'); });
     tickLiveNumbers();
   };
   box.onmousemove = (e) => handlePointer(e.clientX);
