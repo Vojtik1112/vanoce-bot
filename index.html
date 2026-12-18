@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#040507">
 <meta name="color-scheme" content="dark">
-<title>Mission Control · Vánoční Bot v17.1</title>
+<title>Mission Control · Vánoční Bot v18.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -103,15 +103,15 @@
     width: 100%;
     height: 100%;
     background: #000;
-    opacity: 0.6;
-    filter: blur(2px);
+    opacity: 0.34;
+    filter: blur(2.5px);
   }
   .ambient-vignette {
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: radial-gradient(circle at center, transparent 0%, #000 100%);
-    opacity: 0.6;
+    opacity: 0.72;
   }
 
   /* ---------- Liquid Glass Surfaces (matching Homepage) ---------- */
@@ -119,13 +119,13 @@
     position: relative;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.06) 0%,
-      rgba(255, 255, 255, 0.015) 28%,
-      rgba(6, 10, 18, 0.28) 100%
+      rgba(16, 20, 30, 0.74) 0%,
+      rgba(9, 12, 20, 0.78) 38%,
+      rgba(6, 9, 16, 0.84) 100%
     );
-    -webkit-backdrop-filter: blur(14px) saturate(155%);
-    backdrop-filter: blur(14px) saturate(155%);
-    border: 1px solid var(--border);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(214, 224, 240, 0.16);
     border-radius: 16px;
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
@@ -142,12 +142,11 @@
   .glass-capsule {
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.065) 0%,
-      rgba(255, 255, 255, 0.015) 35%,
-      rgba(3, 5, 10, 0.52) 100%
+      rgba(16, 20, 30, 0.76) 0%,
+      rgba(8, 11, 18, 0.82) 100%
     );
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
     border: 1px solid rgba(214, 224, 240, 0.15);
     border-radius: 999px;
     box-shadow:
@@ -1444,7 +1443,7 @@
 
 <div id="lockScreen" class="lock-screen">
   <form class="glass-panel lock-card" onsubmit="submitUnlock(event)">
-    <div class="lock-kicker"><span class="mc-dot"></span><span>Mission Control · v17.1</span></div>
+    <div class="lock-kicker"><span class="mc-dot"></span><span>Mission Control · v18.0</span></div>
     <h2>Šifrovaný Trezor</h2>
     <div class="sub">GitHub Gist E2E · ChaCha20 + HMAC-SHA256 · Zero secrets in HTML</div>
     <input id="inKey" class="lock-in" type="password" placeholder="Přístupový klíč (DASHBOARD_KEY)" autocomplete="current-password" required>
@@ -1741,7 +1740,7 @@
               <div class="kv-sub" id="finaleText">Od úterý 22. 12. 12:00</div>
             </div>
             <div class="sys-tile">
-              <div class="sys-top"><span class="kv-lbl">Bot & Hra</span><span class="sys-val" id="sysUptimeVal">v17.1</span></div>
+              <div class="sys-top"><span class="kv-lbl">Bot & Hra</span><span class="sys-val" id="sysUptimeVal">v18.0</span></div>
               <div class="kv-sub" id="sysUptimeSub">-</div>
             </div>
           </div>
@@ -1965,7 +1964,7 @@
             <h2 class="gp-title">OTA nasazení bot.js na VPS (E2E přes Gist)</h2>
             <span class="gp-meta" id="otaInfo">Načítám info...</span>
           </div>
-          <span class="badge green">GitHub Pages E2E</span>
+          <span class="badge green" id="otaStatusBadge">GitHub Pages E2E</span>
         </div>
         <div class="gp-body" style="gap:8px">
           <div id="otaV14Warn" class="alert-bar amber" style="display:none;flex-shrink:0">
@@ -1973,7 +1972,7 @@
               <strong>Na VPS stále běží v14.x (OTA na Node 22+ blokováno chybou .new)</strong>
               <button class="btn-sm green" onclick="copySshUpgradeCmd()">Kopírovat SSH příkaz</button>
             </div>
-            <div class="sub" style="color:#fde68a;margin-top:3px">Běžící v14.1 spouští <code>node -c bot.js.new</code>, což Node.js 22+ odmítá. První nasazení v17.1 proveď jednorázově přes SSH:</div>
+            <div class="sub" style="color:#fde68a;margin-top:3px">Běžící v14.1 spouští <code>node -c bot.js.new</code>, což Node.js 22+ odmítá. První nasazení v18.0 proveď jednorázově přes SSH:</div>
             <pre id="otaSshCmd" style="margin:6px 0 0;padding:6px 9px;border-radius:7px;background:rgba(0,0,0,0.45);font-family:var(--mono);font-size:11px;overflow-x:auto;color:#f4f6fa">~/bot/stop.sh &amp;&amp; cp ~/bot/bot.js ~/bot/bot.js.bak &amp;&amp; cat &gt; ~/bot/bot.js &amp;&amp; node -c ~/bot/bot.js &amp;&amp; rm -f ~/bot/STOP &amp;&amp; ~/bot/start.sh</pre>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;flex-shrink:0">
@@ -2370,7 +2369,7 @@ function initLiquidGlass() {
       float liquid = smoothstep(0.4, 0.5, f) - smoothstep(0.5, 0.6, f);
       float vignette = 1.0 - length(gl_FragCoord.xy / u_resolution.xy - 0.5) * 0.8;
       liquid *= vignette;
-      gl_FragColor = vec4(vec3(liquid), 1.0);
+      gl_FragColor = vec4(vec3(liquid * 0.72, liquid * 0.78, liquid * 0.88), 1.0);
     }
   `;
   const compile = (type, src) => {
@@ -2722,7 +2721,7 @@ function tickLiveNumbers() {
     setText('milkPctBadge', `Mléko ${d.milk?.pct || 0}%`);
   }
 
-  setText('sysUptimeVal', `v${d.version || '17.1'} · ${ft((d.uptimeSec || 0) + elapsed)}`);
+  setText('sysUptimeVal', `v${d.version || '18.0'} · ${ft((d.uptimeSec || 0) + elapsed)}`);
   const cl = d.clicks || {};
   const hrReset = Math.max(0, (cl.hourResetSec || 0) - elapsed);
   const minReset = Math.max(0, (cl.minResetSec || 0) - elapsed);
@@ -2827,10 +2826,37 @@ async function sendCmd(action, params = {}, confirmMsg = null) {
   }
 }
 
+function projectRivalVotes(curVotes, paceH, dtH) {
+  if (curVotes === null || curVotes === undefined) return null;
+  if (paceH === null || paceH === undefined || !Number.isFinite(Number(paceH)) || dtH <= 0) return Math.round(curVotes);
+  const p = Math.max(0, Number(paceH));
+  const freePart = Math.min(p, 1.0) * dtH;
+  const bonusBurst = Math.max(0, p - 1.0);
+  const k = 9.0;
+  const bonusPart = bonusBurst > 0 ? k * Math.log(1 + (bonusBurst * dtH) / k) : 0;
+  return Math.round(Number(curVotes) + freePart + bonusPart);
+}
+
 function normalizeBombInfo(d) {
-  if (d?.bomb) return d.bomb;
-  const dumpMin = d?.config?.dumpBeforeEndMin ?? 25;
+  const rv = d?.rivals || {};
+  const lb = d?.leaderboards || {};
   const remainSec = Math.max(0, Number(d?.contestRemainSec || 0));
+  const rivalNow = (lb.players || []).find(p => p.id !== 59)?.votes ?? rv.rivalVotes ?? ((lb.myVotes ?? 0) - (lb.playerLead || 0));
+  const rivalPace = Number(rv.rivalPaceH ?? ((rv.p1Name && rv.p1Name !== lb.myName) ? rv.p1PaceH : 0) ?? 0);
+
+  if (d?.bomb) {
+    if (!d.bomb.rivalProjectionModel && rivalNow > 0 && rivalPace > 1.0 && remainSec > 0) {
+      const dampedRival = projectRivalVotes(rivalNow, rivalPace, remainSec / 3600);
+      const projV = d.bomb.projTotalVotes;
+      return {
+        ...d.bomb,
+        rivalProjVotes: dampedRival,
+        projWinMargin: projV != null ? (projV - dampedRival) : null
+      };
+    }
+    return d.bomb;
+  }
+  const dumpMin = d?.config?.dumpBeforeEndMin ?? 25;
   const detonateInSec = Math.max(0, Math.floor(remainSec - dumpMin * 60));
   const detonateTs = (d?.updatedAtTs || Date.now()) + detonateInSec * 1000;
   const detonateAtStr = new Date(detonateTs).toLocaleString('cs-CZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -2844,13 +2870,8 @@ function normalizeBombInfo(d) {
     canBuyNow++;
   }
   const fc = d?.forecast || {};
-  const rv = d?.rivals || {};
-  const lb = d?.leaderboards || {};
-  const meVotes = lb.myVotes ?? 0;
-  const rivalNow = (lb.players || []).find(p => p.id !== 59)?.votes ?? (meVotes - (lb.playerLead || 0));
-  const rivalPace = Number(rv.rivalPaceH ?? ((rv.p1Name && rv.p1Name !== lb.myName) ? rv.p1PaceH : 0) ?? 0);
-  const rivalProjVotes = rivalNow ? Math.round(rivalNow + Math.max(0, rivalPace) * (remainSec / 3600)) : null;
-  const projTotalVotes = fc.estTotalVotes ?? (meVotes + Math.floor(remainSec / 3600) + canBuyNow);
+  const rivalProjVotes = rivalNow ? projectRivalVotes(rivalNow, rivalPace, remainSec / 3600) : null;
+  const projTotalVotes = fc.estTotalVotes ?? ((lb.myVotes ?? 0) + Math.floor(remainSec / 3600) + canBuyNow);
   return {
     active: remainSec <= dumpMin * 60,
     stealth: !!(d?.config?.secretBomb ?? d?.secretBomb),
@@ -3209,10 +3230,25 @@ function renderControlPanel(d) {
       showToast(`${d.lastCmd.ok ? `Provedeno za ${lat}s` : `Chyba za ${lat}s`} (${d.lastCmd.at}): ${d.lastCmd.msg}`, d.lastCmd.ok ? 'ok' : 'err');
     }
   }
+  const verNum = parseFloat(d.version || '0') || 0;
+  const otaReady = verNum >= 17.1;
   if (d.ota) {
     const bKb = d.ota.bundleBytes ? ` · AI Balík ${(d.ota.bundleBytes/1024).toFixed(0)} KB` : '';
-    document.getElementById('otaInfo').textContent = `bot.js ${(d.ota.botBytes/1024).toFixed(1)} KB (${d.ota.botHash})${bKb} · .bak ${d.ota.hasBotBak ? 'OK' : 'žádná'}`;
+    document.getElementById('otaInfo').textContent = `bot.js ${(d.ota.botBytes/1024).toFixed(1)} KB (${d.ota.botHash})${bKb} · .bak ${d.ota.hasBotBak ? 'OK' : 'CHYBÍ'} · ${otaReady ? 'OTA Ready' : 'Nutné SSH'}`;
     document.getElementById('btnRollback').style.opacity = d.ota.hasBotBak ? '1' : '0.45';
+  }
+  const otaBadgeEl = document.getElementById('otaStatusBadge');
+  if (otaBadgeEl) {
+    if (!otaReady) {
+      otaBadgeEl.textContent = 'SSH Upgrade nutný';
+      otaBadgeEl.className = 'badge amber';
+    } else if (d.ota && !d.ota.hasBotBak) {
+      otaBadgeEl.textContent = 'OTA OK · bez .bak';
+      otaBadgeEl.className = 'badge amber';
+    } else {
+      otaBadgeEl.textContent = `OTA OK · v${esc(d.version || '18.0')}`;
+      otaBadgeEl.className = 'badge green';
+    }
   }
   const v14Warn = document.getElementById('otaV14Warn');
   if (v14Warn) v14Warn.style.display = String(d.version || '').startsWith('14.') ? 'block' : 'none';
@@ -3343,7 +3379,7 @@ function renderLb(d) {
     document.getElementById('pMyPace').textContent = `+${rv.myPaceH} hl./h`;
     document.getElementById('pOvertake').textContent = d.config?.secretBomb ? `Stealth: +${bmb.canBuyNow || 0} hl. (cíl ~${bmb.projTotalVotes || '?'} hl.)` : `Náskok: ${fSigned(lb.playerLead)} hl.`;
     document.getElementById('pRivalPace').textContent = `+${rPace} hl./h`;
-    document.getElementById('pRivalName').textContent = `${rName} (odhad 23.12.: ~${bmb.rivalProjVotes ?? '?'} hl.)`;
+    document.getElementById('pRivalName').textContent = `${rName} (realist. odhad 23.12.: ~${bmb.rivalProjVotes ?? '?'} hl.)`;
     document.getElementById('gMyPace').textContent = `+${rv.myGamePaceH} hl./h`;
     document.getElementById('gOvertake').textContent = lb.gameRank === 1 ? `1. místo (+${lb.gameLead} hl.)` : `Ztráta: ${fSigned(lb.gameLead)} hl.`;
     document.getElementById('gRivalPace').textContent = `+${rv.g1PaceH} hl./h`;
@@ -3685,7 +3721,7 @@ function buildForecastSeries(d, key, histPts, rivals, futureSec) {
     }
 
     const rivalVals = (key === 'v' && chartRivalsOn)
-      ? rivals.map(r => Math.round(r.votes + Math.max(0, r.paceH || 0) * dtH))
+      ? rivals.map(r => projectRivalVotes(r.votes, r.paceH, dtH))
       : [];
 
     points.push({ t: ts, l, dtSec, val, passVal, bombVal, rivalVals, isPred: true });
@@ -4275,7 +4311,12 @@ function renderLog(forceScroll = false) {
 }
 
 function normalizeStrategyCompare(d, bmb) {
-  if (d?.strategyCompare) return d.strategyCompare;
+  if (d?.strategyCompare) {
+    if (!d?.bomb?.rivalProjectionModel && bmb?.rivalProjVotes != null) {
+      return { ...d.strategyCompare, rivalProjVotes: bmb.rivalProjVotes };
+    }
+    return d.strategyCompare;
+  }
   const smartV = bmb?.projTotalVotes ?? d?.forecast?.estTotalVotes ?? 0;
   const smartB = bmb?.projFinalCookies ?? d?.forecast?.capCookies ?? d?.cookies ?? 0;
   return {
@@ -4369,7 +4410,7 @@ async function load(fromUnlock = false, forceBypass = false) {
     fb.classList.toggle('finale-on', !!fin.active);
     document.getElementById('finaleText').innerHTML = fin.active
       ? `<strong>VÁNOČNÍ ×${fin.mult || 2} BĚŽÍ</strong>`
-      : `Úterý 22. 12. 12:00 · v${esc(d.version || '17.1')}`;
+      : `Úterý 22. 12. 12:00 · v${esc(d.version || '18.0')}`;
     document.getElementById('finaleTime').textContent = fin.active ? 'AKTIVNÍ ×2' : ft(fin.inSec);
 
     const ca = document.getElementById('codeAlert');
@@ -4501,9 +4542,15 @@ async function load(fromUnlock = false, forceBypass = false) {
       : (fr.score > 0 ? `Fraud ${fr.score}/${fr.limit}` : '0 Fraud OK');
     csEl.className = cl.killedByFraud ? 'neg' : (fr.score > 0 ? (fr.score < 200 ? 'warn' : 'neg') : 'pos');
 
-    const rpm = d.httpRpm || 0, rpmMax = d.httpRpmMax || 68;
-    document.getElementById('sysHttpVal').textContent = `${rpm}/${rpmMax}/m`;
-    document.getElementById('sysHttpBar').style.width = Math.min(100, Math.round((rpm / Math.max(1, rpmMax)) * 100)) + '%';
+    const rpm = tel.httpReqPerMin ?? d.httpRpm ?? 0;
+    const rpmMax = tel.httpMaxPerMin || d.httpRpmMax || 54;
+    const throttled = !!tel.httpThrottled;
+    const sysHttpEl = document.getElementById('sysHttpVal');
+    sysHttpEl.textContent = `${rpm}/${rpmMax}/m${throttled ? ' ⏳' : ''}`;
+    sysHttpEl.style.color = throttled ? 'var(--amber)' : '';
+    const sysHttpBarEl = document.getElementById('sysHttpBar');
+    sysHttpBarEl.style.width = Math.min(100, Math.round((rpm / Math.max(1, rpmMax)) * 100)) + '%';
+    sysHttpBarEl.className = 'bar-f ' + (throttled ? 'amber' : 'cyan');
     document.getElementById('mFraudSub').textContent = `Min kliky ${f(cl.leftMin)}/${f(cl.maxMin||600)}`;
 
     const chLeft = cl.leftHour ?? 0, chMax = cl.maxHour || 30000;
@@ -4515,25 +4562,27 @@ async function load(fromUnlock = false, forceBypass = false) {
       ? `${tel.komboGoldens||0}✓ ${tel.nonKomboGoldens||0}× · ${tel.doubleKombos||0} 2× · ${tel.missedGoldens||0} miss`
       : 'Čekám na zlaté vzorky';
 
-    document.getElementById('sysUptimeVal').textContent = `v${d.version || '17.1'} · ${ft(d.uptimeSec || 0)}`;
+    document.getElementById('sysUptimeVal').textContent = `v${d.version || '18.0'} · ${ft(d.uptimeSec || 0)}`;
     const upSub = document.getElementById('sysUptimeSub');
     upSub.textContent = `${d.votes?.project || 'CodeBreaker'} (#${d.leaderboards?.gameRank || '?'})`;
     const au = d.autonomy || {};
     upSub.title = `Autonomie: ${au.mode || 'FULL_AUTO'} | Heal: ${au.selfHeals || 0}× | Relace: ${au.sessionRecoveries || 0}× | Gist: ${au.gistStatus || 'OK'} | Finále: ${au.finaleSource || 'schedule'}`;
 
-    document.getElementById('fraudHead').textContent = `${fr.score} / ${fr.limit} bodů · HTTP ${rpm}/${rpmMax} req/m`;
+    document.getElementById('fraudHead').textContent = `${fr.score} / ${fr.limit} bodů · HTTP ${rpm}/${rpmMax} req/m${throttled ? ' (429 throttle)' : ''}`;
     document.getElementById('clickBudgetLine').textContent = `Hodina: ${f(chLeft)} / ${f(chMax)} (reset ${ft(cl.hourResetSec)}) · Minuta: ${f(cl.leftMin)} / ${f(cl.maxMin || 600)} (reset ${ft(cl.minResetSec)}) · Relace: ${f(cl.sessionSent)}`;
-    document.getElementById('telemetryLine').textContent = `Kombo: ${tel.komboGoldens||0}✓ / ${tel.nonKomboGoldens||0}× (${tel.doubleKombos||0}× 2×, ${tel.lateClaims||0}× late, ${tel.missedGoldens||0} uteklo) · Burst: max ${tel.maxBurstSec||0}s / 120s (${tel.clickBursts||0} vln, avg ${tel.avgClickRate||0}/s)`;
+    const httpStatExtra = (tel.rateLimitHits || tel.transientRetries) ? ` · 429:${tel.rateLimitHits||0}× Retry:${tel.transientRetries||0}×` : '';
+    document.getElementById('telemetryLine').textContent = `Kombo: ${tel.komboGoldens||0}✓ / ${tel.nonKomboGoldens||0}× (${tel.doubleKombos||0}× 2×, ${tel.lateClaims||0}× late, ${tel.missedGoldens||0} uteklo) · Burst: max ${tel.maxBurstSec||0}s / 120s (${tel.clickBursts||0} vln, avg ${tel.avgClickRate||0}/s)${httpStatExtra}`;
     document.getElementById('fraudFlagsBox').innerHTML = (fr.flags || []).map(fl =>
       `<div class="mini"><div class="sub-xs">${esc(fl.label)}</div><div class="mini-v" style="font-size:14px;color:${fl.count>0?'var(--red)':'var(--green)'}">${fl.count}× · ${fl.points} b.</div></div>`
     ).join('') || '<div class="sub">Žádné záznamy vlajek.</div>';
 
     document.getElementById('shopMeta').textContent = `Nad rezervu: ${fShort(d.golden?.spendable)} · Úrok: ${ft(d.golden?.bankPaybackSec)}`;
     document.getElementById('shopBody').innerHTML = (d.shop || []).map((s, i) => {
+      const mBadge = s.milestoneTarget ? ` <span class="badge amber" style="font-size:9px;padding:1px 5px">→${s.milestoneTarget} ×2</span>` : '';
       const strat = !s.eligible
         ? (s.skipReason ? `<span class="cyan">${esc(s.skipReason)}</span>` : '<span class="sub-xs">Přeskočit</span>')
-        : s.beatsBank ? '<span class="cyan">Rychlý start</span>'
-        : '<span class="pos">Nad rezervu</span>';
+        : s.beatsBank ? `<span class="cyan">Rychlý start</span>${mBadge}`
+        : `<span class="pos">Nad rezervu</span>${mBadge}`;
       const priceCol = s.cost10 ? `${fShort(s.cost)} <span class="sub-xs">/ ×10: ${fShort(s.cost10)}</span>` : fShort(s.cost);
       const buyAction = s.type === 'tech'
         ? `<button class="btn-sm" onclick="sendCmd('BUY_TECH',{key:'${esc(s.key)}'})">Koupit</button>`
